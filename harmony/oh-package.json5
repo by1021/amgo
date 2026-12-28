@@ -1,7 +1,7 @@
 {
   "modelVersion": "5.0.0",
   "name": "amgo-harmony",
-  "version": "0.1.1",
+  "version": "0.1.0",
   "description": "amgo HarmonyOS NEXT shell",
   "main": "",
   "author": "amgo",

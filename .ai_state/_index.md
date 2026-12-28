@@ -1,12 +1,12 @@
 ---
 schema: athena-state/2
 version: "10.1"
-path: ""
-stage: ""
-sprint: ""
+path: "Quick"
+stage: "ship"
+sprint: "republish-0-1-0"
 roadmap: "amgo-platform"
-next_action: ""
-route: ["2026-12-28 shipped release-0-1-1","2026-12-28 Quick release-0-1-1","2026-12-28 shipped amgo-identity-readme"]
+next_action: "write design.md acceptance lines (- ACn:)"
+route: ["2026-12-28 Quick republish-0-1-0","2026-12-28 shipped release-0-1-1","2026-12-28 Quick release-0-1-1"]
 parallel_writers: 1
 exemptions: []
 flags: {}

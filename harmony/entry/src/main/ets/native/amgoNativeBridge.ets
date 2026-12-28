@@ -269,7 +269,7 @@ export class amgoNativeBridge {
   }
 
   getAppInfo(): string {
-    let version = '0.1.1';
+    let version = '0.1.0';
     let build = '1';
     try {
       const bundleInfo = bundleManager.getBundleInfoForSelfSync(bundleManager.BundleFlag.GET_BUNDLE_INFO_DEFAULT);
