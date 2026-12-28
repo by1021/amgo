@@ -1,0 +1,10 @@
+sprint: "2026-12-28-platform-host-contract"
+shipped: "2026-12-28T02:28:06.647Z"
+tree_sha: "1b1a27c5a375dac576d0fd88189ff699a7e04620"
+review: {run: "9778dc50-312b-4186-bf46-159d4e97b772", verdict: "PASS"}
+final: {id: "a47603909666", command: "npm run build", kind: "build", exit: 0}
+acceptance:
+  - {id: AC1, text: "amgo 工作树包含 MindFS 上游代码基线、适用许可证和来源记录；上游 `.git` 不被导入，当前 `.ai_state/` 与 `.mindfs/` 内容未被覆盖或删除。验证: `athena run --covers AC1 -- go test ./...`（`server/app/base_import", evidence: ["fb4314c5b628"]}
+  - {id: AC2, text: "Go 模块和主要构建/开发命令以 amgo 为项目身份；项目本地构建可生成 amgo 可执行文件，启动后健康检查成功。验证: `athena run --covers AC2 -- go test ./...`（测试内执行 `go build`、`amgo --version` 和临时目录 `/health` smok", evidence: ["fb4314c5b628"]}
+  - {id: AC3, text: "Web 资源可类型检查、构建并由 amgo 开发/生产服务提供。验证: `athena run --covers AC3 -- npm run typecheck`、`athena run --covers AC3 -- npm run build`（在 `web/`），以及 `athena run --covers ", evidence: ["fb4314c5b628","548a1196fad7","a47603909666"]}
+  - {id: AC4, text: "MindFS 原有项目数据目录兼容策略在本切片中保持非破坏性：不迁移、不删除、不覆盖现存 `.mindfs/`；新建配置/路径不会硬编码新的发布仓库地址。验证: `athena run --covers AC4 -- go test ./...`（同一基线契约测试运行 `verify-base-import.sh`，并", evidence: ["fb4314c5b628"]}

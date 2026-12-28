@@ -1,0 +1,76 @@
+roadmap_slug: amgo-platform
+created: "2026-12-28"
+items:
+  - slug: platform-host-contract
+    title: "仓库基线、控制面/Agent Host 架构契约与最小部署骨架"
+    status: "done"
+    sprint: "2026-12-28-platform-host-contract"
+    path: System
+    depends_on: []
+    write_set: ["服务端骨架", "Host IPC/WS 契约", "部署/配置/安全文档"]
+    ac:
+      - "AC1：从干净 Linux 环境按文档可启动控制面和 Host，并通过健康检查确认版本与状态。"
+      - "AC2：Host 控制面仅回环可达；用户数据、Agent 数据、密钥的路径和权限边界有自动化测试或检查。"
+      - "AC3：Host 与控制面通过版本化、可测试的契约通信，关闭/重启时不产生孤儿进程。"
+    done: {"after":"","review":"9778dc50-312b-4186-bf46-159d4e97b772"}
+  - slug: host-agent-connectors
+    title: "常驻 Host、远程会话生命周期与 Codex/Claude/Pi/DSH 连接器"
+    status: pending
+    sprint: ""
+    path: System
+    depends_on: [platform-host-contract]
+    write_set: ["Agent Host", "连接器", "会话事件与恢复"]
+    ac:
+      - "AC1：Host 可探测 Agent 安装/版本/登录状态，并返回可操作的错误诊断。"
+      - "AC2：Codex、Claude Code、Pi、DSH 均能新建会话并流式传输输出、工具状态和权限请求。"
+      - "AC3：客户端断线后 Host 保持会话；重连能回放稳定事件并继续接收后续事件。"
+      - "AC4：任务取消和用户插话行为按连接器能力正确实现；未知提交结果不自动重发。"
+      - "AC5：DSH ACP 适配可由 amgo 自动初始化/诊断，无需用户手写 ACP 命令或配置文件。"
+  - slug: web-remote-workbench
+    title: "浏览器/PWA 配对、项目和远程 Agent 工作台"
+    status: pending
+    sprint: ""
+    path: System
+    depends_on: [host-agent-connectors]
+    write_set: ["Web/PWA", "远程 API/WS", "设备配对"]
+    ac:
+      - "AC1：设备可在局域网或 SSH 隧道下配对 Host；配对后列出 Agent 和状态。"
+      - "AC2：用户能选择项目/工作目录、创建会话、查看流式内容、输入消息、取消和处理权限请求。"
+      - "AC3：断网、刷新和浏览器重启后可找回 Host 会话，不重复发送未确认消息。"
+      - "AC4：可撤销单设备凭据；未经配对设备无法读取项目、会话和文件。"
+  - slug: provider-profiles
+    title: "Provider 档案、Agent 原生配置适配与安全回滚"
+    status: pending
+    sprint: ""
+    path: System
+    depends_on: [platform-host-contract, host-agent-connectors]
+    write_set: ["Provider 数据模型", "各 Agent Adapter", "供应商管理 UI/API"]
+    ac:
+      - "AC1：能为各 Agent 创建/编辑/复制/删除多个 Provider 档案，密钥独立加密存储且接口脱敏。"
+      - "AC2：切换前展示目标和字段差异；应用只改 Adapter 拥有字段，保留未知/用户字段。"
+      - "AC3：配置写入原子化且生成备份；探测失败可回滚到原配置。"
+      - "AC4：明确支持切换式与共存式语义；既有会话的 Provider 绑定状态表达准确。"
+      - "AC5：覆盖 Codex、Claude Code、Pi；DSH Adapter 仅修改 DSH 原生配置支持的字段。"
+  - slug: relay-and-deployment
+    title: "可选 Relay、升级回滚与远程部署加固"
+    status: pending
+    sprint: ""
+    path: System
+    depends_on: [web-remote-workbench]
+    write_set: ["Relay 服务/客户端", "设备和令牌管理", "安装升级运维"]
+    ac:
+      - "AC1：服务器主动连出建立 Relay；远程设备访问 Host 不要求公网开放 Host 入站端口。"
+      - "AC2：Relay 链路加密、设备可单独撤销、过期/重放配对凭据失效。"
+      - "AC3：Relay 不可用时局域网/SSH 方式仍可使用；连接诊断区分本机、网络和 Relay 故障。"
+      - "AC4：Host 升级具备版本检查、失败回滚和会话中升级保护。"
+  - slug: android-client
+    title: "Android 原生客户端（PWA 闭环后评估实施）"
+    status: deferred
+    deferred: {reason: "先验证 Web/PWA 与 Host 会话闭环", resume_when: "after web-remote-workbench"}
+    sprint: ""
+    path: Feature
+    depends_on: [web-remote-workbench]
+    write_set: ["Android 客户端", "推送/深链与移动系统集成"]
+    ac:
+      - "AC1：Android 可配对、切换 Host、列出 Agent 并完成与 PWA 一致的基本会话操作。"
+      - "AC2：应用后台/网络变化不导致服务器 Host 终止；重连后同步当前会话状态。"
