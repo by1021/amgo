@@ -1,0 +1,8 @@
+sprint: "amgo-meta-only"
+shipped: "2026-12-28T13:10:42.897Z"
+tree_sha: "0c80d47921603ba75a11a63ac147eb3f0225ba28"
+review: {run: "6efc2290-2076-4172-a069-4e9b2ce59836", verdict: "PASS"}
+final: {id: "de61afa9917c", command: "go test ./...", kind: "test", exit: 0}
+acceptance:
+  - {id: AC1, text: "旧目录不影响位置选择及自动发现；两种模式分别读写项目内 .amgo 与 ~/.amgo/<rootID>，旧数据原样保留。对应回归测试先红后绿。", evidence: ["39a104922d28","de61afa9917c"]}
+  - {id: AC2, text: "home 仅认可 .amgo-project.json，拒绝只有旧身份文件的非空目录；现有优先级、冲突保护和改名用例通过。", evidence: ["39a104922d28","de61afa9917c"]}

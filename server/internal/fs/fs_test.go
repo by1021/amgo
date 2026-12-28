@@ -119,30 +119,6 @@ func TestEmptyMetaLocationDefaultsToProject(t *testing.T) {
 	}
 }
 
-func TestLegacyProjectMetadataRemainsAttached(t *testing.T) {
-	rootDir := t.TempDir()
-	legacyMeta := filepath.Join(rootDir, ".mindfs")
-	if err := os.MkdirAll(legacyMeta, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(legacyMeta, "state.json"), []byte(`{"kept":true}`), 0o600); err != nil {
-		t.Fatal(err)
-	}
-
-	root := NewRootInfo("project", "project", rootDir)
-	if got := root.MetaDir(); got != legacyMeta {
-		t.Fatalf("MetaDir = %q, want existing legacy directory %q", got, legacyMeta)
-	}
-	location, err := MetaLocationForNewRoot(rootDir, MetaLocationHome)
-	if err != nil || location != MetaLocationProject {
-		t.Fatalf("MetaLocationForNewRoot() = %q, %v; want project metadata", location, err)
-	}
-	data, err := root.ReadMetaFile("state.json")
-	if err != nil || !strings.Contains(string(data), `"kept":true`) {
-		t.Fatalf("legacy project metadata not preserved: %q, %v", data, err)
-	}
-}
-
 func TestEnsureMetaDirAddsGitExcludeEntry(t *testing.T) {
 	rootDir := t.TempDir()
 	gitInfoDir := filepath.Join(rootDir, ".git", "info")
@@ -195,47 +171,82 @@ func TestEnsureHomeMetaDirDoesNotChangeGitExclude(t *testing.T) {
 	}
 }
 
-func TestLegacyHomeMetadataIdentityRemainsRecognized(t *testing.T) {
+func TestLegacyMetadataIgnored(t *testing.T) {
 	originalHome := userHomeDir
 	home := t.TempDir()
 	userHomeDir = func() (string, error) { return home, nil }
 	t.Cleanup(func() { userHomeDir = originalHome })
 
-	rootDir := filepath.Join(t.TempDir(), "project")
-	if err := os.MkdirAll(rootDir, 0o700); err != nil {
-		t.Fatal(err)
-	}
-	legacyMeta := filepath.Join(home, ".mindfs", "project")
-	if err := os.MkdirAll(legacyMeta, 0o700); err != nil {
-		t.Fatal(err)
-	}
-	canonical, err := canonicalProjectPath(rootDir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	identity, err := json.Marshal(homeMetaIdentity{RootPath: canonical})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(legacyMeta, legacyHomeMetaIdentityFile), identity, 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(legacyMeta, "state.json"), []byte(`{"kept":true}`), 0o600); err != nil {
-		t.Fatal(err)
-	}
+	for _, location := range []string{MetaLocationProject, MetaLocationHome} {
+		t.Run(location, func(t *testing.T) {
+			project := filepath.Join(t.TempDir(), location)
+			if err := os.Mkdir(project, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			legacy, want := filepath.Join(project, ".mindfs"), filepath.Join(project, ".amgo")
+			preferred := MetaLocationHome
+			if location == MetaLocationHome {
+				legacy, want = filepath.Join(home, ".mindfs", location), filepath.Join(home, ".amgo", location)
+				preferred = MetaLocationProject
+			}
+			if err := os.MkdirAll(legacy, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			identity, err := json.Marshal(homeMetaIdentity{RootPath: project})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(legacy, ".mindfs-project.json"), identity, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			oldState := filepath.Join(legacy, "state.json")
+			if err := os.WriteFile(oldState, []byte("old"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if got, err := MetaLocationForNewRoot(project, preferred); err != nil || got != preferred {
+				t.Errorf("location = %q, %v; want %q", got, err, preferred)
+			}
 
-	location, err := MetaLocationForNewRoot(rootDir, MetaLocationProject)
-	if err != nil || location != MetaLocationHome {
-		t.Fatalf("MetaLocationForNewRoot() = %q, %v; want home metadata", location, err)
+			root := NewRootInfo(location, location, project)
+			root.MetaLocation = location
+			if got, err := root.EnsureMetaDir(); err != nil || got != want {
+				t.Fatalf("EnsureMetaDir = %q, %v; want %q", got, err, want)
+			}
+			if data, err := root.ReadMetaFile("state.json"); err == nil {
+				t.Fatalf("unexpected existing state %q", data)
+			}
+			if err := root.WriteMetaFile("state.json", []byte("new")); err != nil {
+				t.Fatal(err)
+			}
+			for path, expected := range map[string]string{oldState: "old", filepath.Join(want, "state.json"): "new"} {
+				if data, err := os.ReadFile(path); err != nil || string(data) != expected {
+					t.Errorf("%s = %q, %v; want %q", path, data, err, expected)
+				}
+			}
+		})
 	}
-	root := NewRootInfo("project", "project", rootDir)
+}
+
+func TestLegacyIdentityRejectedInHomeMetadata(t *testing.T) {
+	originalHome := userHomeDir
+	home := t.TempDir()
+	userHomeDir = func() (string, error) { return home, nil }
+	t.Cleanup(func() { userHomeDir = originalHome })
+
+	root := NewRootInfo("project", "project", t.TempDir())
 	root.MetaLocation = MetaLocationHome
-	if _, err := root.EnsureMetaDir(); err != nil {
-		t.Fatalf("EnsureMetaDir rejected existing home metadata: %v", err)
+	if err := os.MkdirAll(root.MetaDir(), 0o700); err != nil {
+		t.Fatal(err)
 	}
-	data, err := root.ReadMetaFile("state.json")
-	if err != nil || !strings.Contains(string(data), `"kept":true`) {
-		t.Fatalf("legacy home metadata not preserved: %q, %v", data, err)
+	identity, err := json.Marshal(homeMetaIdentity{RootPath: root.RootPath})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root.MetaDir(), ".mindfs-project.json"), identity, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := root.EnsureMetaDir(); err == nil {
+		t.Fatal("accepted legacy identity in a non-empty home metadata directory")
 	}
 }
 

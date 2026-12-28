@@ -1,12 +1,12 @@
 ---
 schema: athena-state/2
 version: "10.1"
-path: "Bugfix"
-stage: "design"
-sprint: "amgo-meta-only"
+path: ""
+stage: ""
+sprint: ""
 roadmap: "amgo-platform"
-next_action: "write design.md acceptance lines (- ACn:)"
-route: ["2026-12-28 Bugfix amgo-meta-only","2026-12-28 shipped port-9881","2026-12-28 Refactor port-9881"]
+next_action: ""
+route: ["2026-12-28 shipped amgo-meta-only","2026-12-28 Bugfix amgo-meta-only","2026-12-28 shipped port-9881"]
 parallel_writers: 1
 exemptions: []
 flags: {}

@@ -83,6 +83,22 @@ func TestResolveStaticDirFromExecutableUsesBuiltWebDistWhenSourceWebIsPresent(t 
 	}
 }
 
+func TestHasProjectMetadataDirOnlyRecognizesAmgo(t *testing.T) {
+	project := t.TempDir()
+	if err := os.Mkdir(filepath.Join(project, ".mindfs"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if hasProjectMetadataDir(project) {
+		t.Fatal("legacy directory should not prevent project discovery")
+	}
+	if err := os.Mkdir(filepath.Join(project, ".amgo"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if !hasProjectMetadataDir(project) {
+		t.Fatal("missing project .amgo directory")
+	}
+}
+
 func TestAutoAddExternalProjectRootsSkipsGitWorktrees(t *testing.T) {
 	if _, err := exec.LookPath("git"); err != nil {
 		t.Skip("git not found")

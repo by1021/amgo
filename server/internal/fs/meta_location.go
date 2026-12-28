@@ -11,7 +11,6 @@ import (
 )
 
 const homeMetaIdentityFile = ".amgo-project.json"
-const legacyHomeMetaIdentityFile = ".mindfs-project.json"
 
 type homeMetaIdentity struct {
 	RootPath string `json:"root_path"`
@@ -58,13 +57,6 @@ func (r RootInfo) ensureHomeMetaIdentity() error {
 	}
 	identityPath := filepath.Join(metaDir, homeMetaIdentityFile)
 	payload, err := os.ReadFile(identityPath)
-	if os.IsNotExist(err) {
-		legacyIdentityPath := filepath.Join(metaDir, legacyHomeMetaIdentityFile)
-		legacyPayload, legacyErr := os.ReadFile(legacyIdentityPath)
-		if legacyErr == nil {
-			payload, err = legacyPayload, nil
-		}
-	}
 	if err == nil {
 		var identity homeMetaIdentity
 		if json.Unmarshal(payload, &identity) != nil || !sameProjectIdentityPath(identity.RootPath, r.RootPath) {
@@ -136,12 +128,6 @@ func MetaLocationForNewRoot(rootPath, preferred string) (string, error) {
 	if !os.IsNotExist(lstatErr) {
 		return "", lstatErr
 	}
-	legacyLocal := filepath.Join(filepath.Clean(rootPath), legacyMetaDirName)
-	if _, legacyErr := os.Lstat(legacyLocal); legacyErr == nil {
-		return MetaLocationProject, nil
-	} else if !os.IsNotExist(legacyErr) {
-		return "", legacyErr
-	}
 	rootID := filepath.Base(filepath.Clean(rootPath))
 	homeDir, homeErr := homeMetaDir(rootID)
 	if homeErr != nil {
@@ -151,12 +137,6 @@ func MetaLocationForNewRoot(rootPath, preferred string) (string, error) {
 		return preferred, nil
 	}
 	identityPayload, identityErr := os.ReadFile(filepath.Join(homeDir, homeMetaIdentityFile))
-	if os.IsNotExist(identityErr) {
-		legacyDir, legacyDirErr := legacyHomeMetaDir(rootID)
-		if legacyDirErr == nil {
-			identityPayload, identityErr = os.ReadFile(filepath.Join(legacyDir, legacyHomeMetaIdentityFile))
-		}
-	}
 	if identityErr == nil {
 		var identity homeMetaIdentity
 		if json.Unmarshal(identityPayload, &identity) == nil && sameProjectIdentityPath(identity.RootPath, rootPath) {
@@ -193,9 +173,6 @@ func renameHomeMeta(old RootInfo, nextID, nextRootPath string) (func(), error) {
 		}
 	}
 	identityPath := filepath.Join(nextDir, homeMetaIdentityFile)
-	if _, err := os.Stat(identityPath); os.IsNotExist(err) {
-		identityPath = filepath.Join(nextDir, legacyHomeMetaIdentityFile)
-	}
 	previous, err := os.ReadFile(identityPath)
 	if err != nil {
 		if oldDir != nextDir {

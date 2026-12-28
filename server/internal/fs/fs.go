@@ -23,7 +23,6 @@ import (
 
 const (
 	metaDirName         = ".amgo"
-	legacyMetaDirName   = ".mindfs"
 	MetaLocationProject = "project"
 	MetaLocationHome    = "home"
 	stateFileName       = "state.json"
@@ -124,27 +123,6 @@ func homeMetaDir(rootID string) (string, error) {
 	return filepath.Join(home, metaDirName, rootID), nil
 }
 
-func legacyHomeMetaDir(rootID string) (string, error) {
-	if !validRootID(rootID) {
-		return "", errors.New("invalid root id")
-	}
-	home, err := userHomeDir()
-	if err != nil {
-		return "", err
-	}
-	return filepath.Join(home, legacyMetaDirName, rootID), nil
-}
-
-func existingMetaDir(current, legacy string) string {
-	if _, err := os.Lstat(current); err == nil {
-		return current
-	}
-	if _, err := os.Lstat(legacy); err == nil {
-		return legacy
-	}
-	return current
-}
-
 func (r RootInfo) relativeFromAbsolute(absPath string) (string, error) {
 	root, err := r.rootDir()
 	if err != nil {
@@ -214,17 +192,13 @@ func (r RootInfo) MetaDir() string {
 		if err != nil {
 			return ""
 		}
-		legacyDir, err := legacyHomeMetaDir(r.ID)
-		if err != nil {
-			return metaDir
-		}
-		return existingMetaDir(metaDir, legacyDir)
+		return metaDir
 	}
 	rootAbs, err := r.rootDir()
 	if err != nil {
 		return ""
 	}
-	return existingMetaDir(filepath.Join(rootAbs, metaDirName), filepath.Join(rootAbs, legacyMetaDirName))
+	return filepath.Join(rootAbs, metaDirName)
 }
 
 func (r RootInfo) StatRoot() (os.FileInfo, error) {

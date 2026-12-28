@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "run": "6efc2290-2076-4172-a069-4e9b2ce59836",
+  "scope": "implementation",
+  "base_commit": "03312e2",
+  "tree_sha": "0c80d47921603ba75a11a63ac147eb3f0225ba28",
+  "ignore": [],
+  "packet_sha": "555339ebdb106e7fa9520e67f9115e1f9192d59ac58ff6f7f649815f1cd021b3",
+  "ac_sha": "1c2fbc2b8dbe3e604e629df91fb715f23fc1c3610b6bbc38afe29acbc2e42004",
+  "output_sha": "3d1c86074fc4997da1a82f66ae79d2eb508a736b801d237693ffd38f04b24415",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "sev": "P3",
+      "loc": "server/app/server_test.go:91",
+      "text": "自动发现回归测试只直接验证 `hasProjectMetadataDir`：输入仅含 `.mindfs` 的项目目录时断言应返回 false；尚未覆盖 `autoAddExternalProjectRoots` 实际流程将该项目加入 registry 的集成行为。当前调用路径与 helper 断言一致，属非阻塞覆盖范围观察。"
+    }
+  ],
+  "reviewer": {
+    "platform": null,
+    "agent_id": null,
+    "family": "openai"
+  },
+  "accepted_at": "2026-12-28T13:10:31.315Z"
+}

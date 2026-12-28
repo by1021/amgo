@@ -349,13 +349,8 @@ func hasProjectMetadataDir(projectPath string) bool {
 	if projectPath == "" {
 		return false
 	}
-	for _, name := range []string{".amgo", ".mindfs"} {
-		info, err := os.Stat(filepath.Join(projectPath, name))
-		if err == nil && info.IsDir() {
-			return true
-		}
-	}
-	return false
+	info, err := os.Stat(filepath.Join(projectPath, ".amgo"))
+	return err == nil && info.IsDir()
 }
 
 func startExternalProjectDiscoveryLoop(ctx context.Context, registry *fs.Registry, prefs *preferences.Store) {
