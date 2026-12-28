@@ -7,7 +7,7 @@ NPM ?= npm
 WEB_DIR ?= web
 ANDROID_DIR ?= android
 HARMONY_DIR ?= harmony
-ADDR ?= :7331
+ADDR ?= :9881
 ROOT ?= .
 PREFIX ?= $(HOME)/.local
 

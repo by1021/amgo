@@ -136,7 +136,7 @@ func localCLITokenKey(addr string) string {
 		addr = net.JoinHostPort(u.Hostname(), u.Port())
 	}
 	if addr == "" {
-		return "127.0.0.1:7331"
+		return "127.0.0.1:9881"
 	}
 	host, port, err := net.SplitHostPort(addr)
 	if err != nil {
@@ -147,7 +147,7 @@ func localCLITokenKey(addr string) string {
 		host = "127.0.0.1"
 	}
 	if strings.TrimSpace(port) == "" {
-		port = "7331"
+		port = "9881"
 	}
 	return net.JoinHostPort(host, port)
 }

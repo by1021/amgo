@@ -76,7 +76,7 @@ func main() {
 	}
 
 	orchestrationHelp := flag.Bool("orchestration", false, "print task and conversation orchestration guide as Markdown; no service required")
-	addr := flag.String("addr", "127.0.0.1:7331", "listen address")
+	addr := flag.String("addr", "127.0.0.1:9881", "listen address")
 	noRelayer := flag.Bool("no-relayer", false, "disable relay integration")
 	e2eeFlag := flag.Bool("e2ee", false, "enable end-to-end encryption for sensitive data")
 	webPushFlag := flag.Bool("web-push", true, "enable PWA Web Push notifications")
@@ -1236,7 +1236,7 @@ func addrToURL(addr, path string, useTLS bool) string {
 		host = "127.0.0.1"
 	}
 	if port == "" {
-		port = "7331"
+		port = "9881"
 	}
 	scheme := "http"
 	if useTLS {

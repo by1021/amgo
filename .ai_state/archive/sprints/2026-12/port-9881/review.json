@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "run": "b6d9b30b-6889-484a-9f49-bd3183b876ed",
+  "scope": "implementation",
+  "base_commit": "fc7e62a",
+  "tree_sha": "6b82f57266f8f0bd83c4851397ead94f859a0b96",
+  "ignore": [],
+  "packet_sha": "30682908ab0b2367d99bbdc855642969c24092bc6e4e7be4fd3a2a5529bd3f08",
+  "ac_sha": "72d8e238af83775213ebb0dbd9fb0d6065c46d44101307a73a7c1612c68e63d6",
+  "output_sha": "932b9e1095932468eacd8b9ee0c05578e14f5a1c5b5b361ef86c6ca1b6427578",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "sev": "P2",
+      "loc": "cli/cmd/amgo.go, server/cmd/amgo-server/main.go, web/vite.config.ts",
+      "text": "已核对默认端口 9881、显式覆盖、空端口回退测试，以及 Makefile、配置、Relay、Web 代理与中英文文档；未发现具体缺陷。"
+    }
+  ],
+  "reviewer": {
+    "platform": null,
+    "agent_id": null,
+    "family": "openai"
+  },
+  "accepted_at": "2026-12-28T11:06:41.056Z"
+}

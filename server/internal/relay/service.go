@@ -575,7 +575,7 @@ func addrToURL(addr, path string, useTLS bool) string {
 		host = "127.0.0.1"
 	}
 	if port == "" {
-		port = "7331"
+		port = "9881"
 	}
 	scheme := "http"
 	if useTLS {

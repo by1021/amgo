@@ -68,17 +68,17 @@ make build
 ./amgo --foreground
 ```
 
-The default listener is `127.0.0.1:7331`. Use `./amgo --status`, `./amgo --restart`, and `./amgo --stop` to manage a background service. `./amgo --autostart` registers startup for the current user.
+The default listener is `127.0.0.1:9881`. Use `./amgo --status`, `./amgo --restart`, and `./amgo --stop` to manage a background service. `./amgo --autostart` registers startup for the current user.
 
 ## Network and security
 
 Keep the default loopback listener when using amgo locally. To access it from another device, an SSH local forward is a straightforward option:
 
 ```sh
-ssh -L 7331:127.0.0.1:7331 USER@SERVER
+ssh -L 9881:127.0.0.1:9881 USER@SERVER
 ```
 
-Then open `http://127.0.0.1:7331` on the client. For direct network access, configure the listener and firewall deliberately. `./amgo --addr 0.0.0.0:7331 --tls` enables TLS; when no certificate is supplied, amgo creates a self-signed certificate that clients will not trust automatically. Do not expose an unencrypted listener to an untrusted network.
+Then open `http://127.0.0.1:9881` on the client. For direct network access, configure the listener and firewall deliberately. `./amgo --addr 0.0.0.0:9881 --tls` enables TLS; when no certificate is supplied, amgo creates a self-signed certificate that clients will not trust automatically. Do not expose an unencrypted listener to an untrusted network.
 
 ## Build, test, and develop
 

@@ -146,7 +146,7 @@ func TestPrepareLocalProxyHeadersKeepsRelayedHeaderForNodeProxy(t *testing.T) {
 	}
 	original.Host = "relay.example.com"
 	original.Header.Set("X-amgo-Relayed", "1")
-	targetURL, err := url.Parse("http://127.0.0.1:7331/")
+	targetURL, err := url.Parse("http://127.0.0.1:9881/")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -166,7 +166,7 @@ func TestServicePollBind(t *testing.T) {
 	configRoot := t.TempDir()
 	testutil.IsolateUserDirs(t, configRoot)
 
-	svc, err := NewService(":7331", false)
+	svc, err := NewService(":9881", false)
 	if err != nil {
 		t.Fatalf("NewService() error = %v", err)
 	}
@@ -206,7 +206,7 @@ func TestServiceStoreRelayNodeNameFromHandshake(t *testing.T) {
 	configRoot := t.TempDir()
 	testutil.IsolateUserDirs(t, configRoot)
 
-	svc, err := NewService(":7331", false)
+	svc, err := NewService(":9881", false)
 	if err != nil {
 		t.Fatalf("NewService() error = %v", err)
 	}
@@ -233,7 +233,7 @@ func TestManagerStartBindingGeneratesPendingCode(t *testing.T) {
 	configRoot := t.TempDir()
 	testutil.IsolateUserDirs(t, configRoot)
 
-	manager, err := NewManager(":7331", false, "https://relay.example.com", false)
+	manager, err := NewManager(":9881", false, "https://relay.example.com", false)
 	if err != nil {
 		t.Fatalf("NewManager() error = %v", err)
 	}
@@ -268,7 +268,7 @@ func TestManagerNoRelayerDoesNotGeneratePendingCode(t *testing.T) {
 	configRoot := t.TempDir()
 	testutil.IsolateUserDirs(t, configRoot)
 
-	manager, err := NewManager(":7331", true, "https://relay.example.com", false)
+	manager, err := NewManager(":9881", true, "https://relay.example.com", false)
 	if err != nil {
 		t.Fatalf("NewManager() error = %v", err)
 	}
@@ -290,7 +290,7 @@ func TestManagerPollConfirmedStartsRelay(t *testing.T) {
 	configRoot := t.TempDir()
 	testutil.IsolateUserDirs(t, configRoot)
 
-	manager, err := NewManager(":7331", false, "https://relay.example.com", false)
+	manager, err := NewManager(":9881", false, "https://relay.example.com", false)
 	if err != nil {
 		t.Fatalf("NewManager() error = %v", err)
 	}
@@ -307,7 +307,7 @@ func TestManagerPollConfirmedStartsRelay(t *testing.T) {
 					Header:     http.Header{"Content-Type": []string{"application/json"}},
 					Body:       io.NopCloser(strings.NewReader(`{"status":"confirmed","device_token":"dev_live","node_id":"node_live","node_name":"Office Mac","endpoint":"wss://relay.example.com/ws/connector"}`)),
 				}, nil
-			case req.URL.String() == "http://localhost:7331/health":
+			case req.URL.String() == "http://localhost:9881/health":
 				return &http.Response{
 					StatusCode: http.StatusOK,
 					Status:     "200 OK",
@@ -334,7 +334,7 @@ func TestManagerPollConfirmedStartsRelay(t *testing.T) {
 	for {
 		select {
 		case raw := <-requests:
-			if raw == "http://localhost:7331/health" {
+			if raw == "http://localhost:9881/health" {
 				creds, err := manager.service.store.Load()
 				if err != nil {
 					t.Fatalf("Load() error = %v", err)
@@ -357,7 +357,7 @@ func TestManagerPollTerminalBindStatusStopsPolling(t *testing.T) {
 	configRoot := t.TempDir()
 	testutil.IsolateUserDirs(t, configRoot)
 
-	manager, err := NewManager(":7331", false, "https://relay.example.com", false)
+	manager, err := NewManager(":9881", false, "https://relay.example.com", false)
 	if err != nil {
 		t.Fatalf("NewManager() error = %v", err)
 	}
@@ -414,7 +414,7 @@ func TestManagerWithoutRelayConfigStaysDisabled(t *testing.T) {
 	testutil.IsolateUserDirs(t, configRoot)
 
 	t.Setenv("AMGO_RELAY_BASE_URL", "")
-	manager, err := NewManager(":7331", false, "", false)
+	manager, err := NewManager(":9881", false, "", false)
 	if err != nil {
 		t.Fatalf("NewManager() error = %v", err)
 	}
@@ -439,7 +439,7 @@ func TestManagerUsesExplicitAmgoRelayEnvironment(t *testing.T) {
 	configRoot := t.TempDir()
 	testutil.IsolateUserDirs(t, configRoot)
 	t.Setenv("AMGO_RELAY_BASE_URL", "https://relay.example.com/")
-	manager, err := NewManager(":7331", false, "", false)
+	manager, err := NewManager(":9881", false, "", false)
 	if err != nil {
 		t.Fatalf("NewManager() error = %v", err)
 	}
@@ -456,7 +456,7 @@ func TestManagerPermanentRelayErrorClearsCredentialsAndWaitsForExplicitRebind(t 
 	configRoot := t.TempDir()
 	testutil.IsolateUserDirs(t, configRoot)
 
-	manager, err := NewManager(":7331", false, "https://relay.example.com", false)
+	manager, err := NewManager(":9881", false, "https://relay.example.com", false)
 	if err != nil {
 		t.Fatalf("NewManager() error = %v", err)
 	}
@@ -473,7 +473,7 @@ func TestManagerPermanentRelayErrorClearsCredentialsAndWaitsForExplicitRebind(t 
 	manager.service.client = &http.Client{
 		Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
 			switch {
-			case strings.HasPrefix(req.URL.String(), "http://localhost:7331/health"):
+			case strings.HasPrefix(req.URL.String(), "http://localhost:9881/health"):
 				return &http.Response{
 					StatusCode: http.StatusOK,
 					Status:     "200 OK",
@@ -516,7 +516,7 @@ func TestManagerStartClearsCredentialsWhenRelayBaseChanges(t *testing.T) {
 	configRoot := t.TempDir()
 	testutil.IsolateUserDirs(t, configRoot)
 
-	manager, err := NewManager(":7331", false, "https://relay-new.example.com", false)
+	manager, err := NewManager(":9881", false, "https://relay-new.example.com", false)
 	if err != nil {
 		t.Fatalf("NewManager() error = %v", err)
 	}
@@ -599,11 +599,11 @@ func TestNewRelayDialErrorReadsErrorCode(t *testing.T) {
 }
 
 func TestLocalTargetURL(t *testing.T) {
-	target, err := localTargetURL("http://127.0.0.1:7331", mustParseURL("/api/file?root=a"))
+	target, err := localTargetURL("http://127.0.0.1:9881", mustParseURL("/api/file?root=a"))
 	if err != nil {
 		t.Fatalf("localTargetURL() error = %v", err)
 	}
-	if target.String() != "http://127.0.0.1:7331/api/file?root=a" {
+	if target.String() != "http://127.0.0.1:9881/api/file?root=a" {
 		t.Fatalf("localTargetURL() = %s", target.String())
 	}
 }

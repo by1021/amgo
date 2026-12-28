@@ -3,7 +3,7 @@
 // 断言: A 左抽屉滑动收起 B 竖滚不误伤 C 右抽屉滑动收起 D chips 横滚不误伤 E 边缘拉开
 import { chromium } from "playwright-core";
 
-const BASE = process.argv[2] || "http://127.0.0.1:7331";
+const BASE = process.argv[2] || "http://127.0.0.1:9881";
 const SHOT = process.env.SHOT || "/tmp/drawer-verify";
 const results = [];
 const check = (name, ok, detail) => {

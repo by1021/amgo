@@ -58,7 +58,7 @@ func processExistsPlatform(pid int) bool {
 }
 
 func findListeningamgoPID(addr string) (int, error) {
-	port := "7331"
+	port := "9881"
 	if idx := strings.LastIndex(addr, ":"); idx >= 0 && idx+1 < len(addr) {
 		port = strings.TrimSpace(addr[idx+1:])
 	}

@@ -1,0 +1,9 @@
+sprint: "port-9881"
+shipped: "2026-12-28T11:06:52.446Z"
+tree_sha: "6b82f57266f8f0bd83c4851397ead94f859a0b96"
+review: {run: "b6d9b30b-6889-484a-9f49-bd3183b876ed", verdict: "PASS"}
+final: {id: "d51abdb81073", command: "python3 -m unittest discover -s .ai_state/.runtime -p test_port_9881_test.py", kind: "test", exit: 0}
+acceptance:
+  - {id: AC1, text: "CLI、独立服务及缺省端口回退使用 9881，显式地址覆盖行为不变，Go 测试通过。", evidence: ["726f8d84302a"]}
+  - {id: AC2, text: "Makefile、配置、Web HTTP/WS 代理、验证脚本、相关测试及中英文文档统一为 9881；受管源码和文档不再含旧端口，前端构建成功。", evidence: ["734e5600bce2"]}
+  - {id: AC3, text: "本机源码构建安装并启动服务；status 正常，HTTP 首页与 /health 在 127.0.0.1:9881 可用，MindFS 仍占用原端口。", evidence: ["d51abdb81073"]}

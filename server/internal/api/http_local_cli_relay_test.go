@@ -22,7 +22,7 @@ func TestLocalCLIRelayStatusWithE2EE(t *testing.T) {
 	}}); err != nil {
 		t.Fatal(err)
 	}
-	manager, err := relay.NewManager(":7331", false, "https://relay.example.com", false)
+	manager, err := relay.NewManager(":9881", false, "https://relay.example.com", false)
 	if err != nil {
 		t.Fatal(err)
 	}

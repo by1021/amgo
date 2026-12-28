@@ -240,7 +240,7 @@ func TestSetConnectionModeReconnectsRelay(t *testing.T) {
 		}
 	}))
 	defer server.Close()
-	manager, err := NewManager(":7331", false, server.URL, false)
+	manager, err := NewManager(":9881", false, server.URL, false)
 	if err != nil {
 		t.Fatal(err)
 	}

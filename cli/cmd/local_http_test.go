@@ -128,7 +128,7 @@ func TestLocalCLICommandProcess(t *testing.T) {
 }
 
 func TestResolveClientTLSExplicitScheme(t *testing.T) {
-	for _, addr := range []string{"https://127.0.0.1:7331", "http://127.0.0.1:7331"} {
+	for _, addr := range []string{"https://127.0.0.1:9881", "http://127.0.0.1:9881"} {
 		want := strings.HasPrefix(addr, "https://")
 		if got, err := resolveClientTLS(addr, !want, true); err != nil || got != want {
 			t.Fatalf("%s: TLS = %v, %v", addr, got, err)
@@ -138,9 +138,10 @@ func TestResolveClientTLSExplicitScheme(t *testing.T) {
 
 func TestAddrToURLIPv6(t *testing.T) {
 	for addr, want := range map[string]string{
-		"[::1]:7331": "https://[::1]:7331/health",
-		"[::]:7331":  "https://127.0.0.1:7331/health",
-		":7331":      "https://localhost:7331/health",
+		"[::1]:9881": "https://[::1]:9881/health",
+		"[::]:9881":  "https://127.0.0.1:9881/health",
+		":9881":      "https://localhost:9881/health",
+		":":          "https://localhost:9881/health",
 	} {
 		if got := addrToURL(addr, "/health", true); got != want {
 			t.Fatalf("%s: got %s, want %s", addr, got, want)

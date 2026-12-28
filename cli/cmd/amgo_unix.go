@@ -46,7 +46,7 @@ func findListeningamgoPID(addr string) (int, error) {
 		port = strings.TrimPrefix(addr, ":")
 	}
 	if strings.TrimSpace(port) == "" {
-		port = "7331"
+		port = "9881"
 	}
 
 	cmd := exec.Command("lsof", "-nP", "-iTCP:"+port, "-sTCP:LISTEN", "-Fpct")
