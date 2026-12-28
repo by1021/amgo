@@ -5,3 +5,6 @@
 | 旧路径 | 新路径 |
 |---|---|
 | sprints/2026-12-28-platform-host-contract/ | archive/sprints/2026-12/2026-12-28-platform-host-contract/ |
+| sprints/readme-deployment/ | archive/sprints/2026-12/readme-deployment/ |
+| sprints/readme-local-install/ | archive/sprints/2026-12/readme-local-install/ |
+| sprints/release-notes/ | archive/sprints/2026-12/release-notes/ |

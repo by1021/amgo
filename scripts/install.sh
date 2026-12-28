@@ -1,20 +1,37 @@
 #!/usr/bin/env bash
 # amgo installer for macOS and Linux.
 # Downloads the correct release from GitHub and installs it.
-# Usage:  bash install.sh [--version VERSION] [--prefix PREFIX] [--uninstall] [--purge]
+# Usage:  curl -fsSL https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.sh | bash
+#         bash install.sh [--repo OWNER/REPO] [--version VERSION] [--prefix PREFIX] [--uninstall] [--purge]
 set -euo pipefail
 
-REPO="${AMGO_REPO:-}"
+REPO="${AMGO_REPO:-by1021/amgo}"
 VERSION=""
 PREFIX="${HOME}/.local"
 UNINSTALL=0
 PURGE=0
 
+usage() {
+  cat <<'EOF'
+Install the latest amgo GitHub Release:
+  curl -fsSL https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.sh | bash
+
+Options:
+  --repo OWNER/REPO   GitHub repository (default: by1021/amgo)
+  --version VERSION   Pin a release version (for example: 0.1.0)
+  --prefix DIR        Install prefix (default: ~/.local)
+  --uninstall         Remove the program; keep user data
+  --purge             With --uninstall, also remove user config and state
+EOF
+}
+
 # ── Parse arguments ────────────────────────────────────────────────────────
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --version)  VERSION="$2";  shift 2 ;;
-    --prefix)   PREFIX="$2";   shift 2 ;;
+    --help|-h) usage; exit 0 ;;
+    --repo)     [[ $# -ge 2 ]] || { echo "Error: --repo requires OWNER/REPO." >&2; exit 1; }; REPO="$2"; shift 2 ;;
+    --version)  [[ $# -ge 2 ]] || { echo "Error: --version requires a version." >&2; exit 1; }; VERSION="$2"; shift 2 ;;
+    --prefix)   [[ $# -ge 2 ]] || { echo "Error: --prefix requires a directory." >&2; exit 1; }; PREFIX="$2"; shift 2 ;;
     --uninstall) UNINSTALL=1; shift ;;
     --purge) PURGE=1; shift ;;
     *) echo "Unknown option: $1" >&2; exit 1 ;;
@@ -23,11 +40,6 @@ done
 
 if [[ "$PURGE" -eq 1 && "$UNINSTALL" -ne 1 ]]; then
   echo "Error: --purge can only be used with --uninstall." >&2
-  exit 1
-fi
-
-if [[ "$UNINSTALL" -eq 0 && -z "$REPO" ]]; then
-  echo "Error: set AMGO_REPO=OWNER/REPO to install; no amgo release repository is configured." >&2
   exit 1
 fi
 

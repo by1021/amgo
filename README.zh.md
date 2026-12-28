@@ -23,6 +23,58 @@ go build -o amgo ./cli/cmd
 
 本地可用 `go run ./cli/cmd -foreground` 或 `make dev` 启动。
 
+## 部署（Linux/macOS）
+
+### 从源码构建并运行
+
+需要 Go 1.25+、Node.js 和 npm。构建 Web 静态资源与 CLI：
+
+```sh
+make build
+./amgo --foreground
+```
+
+默认监听 `127.0.0.1:7331`，适合本机访问。也可省略 `--foreground` 以后台服务方式启动；首次启动后用以下命令查看或管理服务：
+
+```sh
+./amgo --status
+./amgo --restart
+./amgo --stop
+```
+
+若希望当前用户登录时自动启动，可运行 `./amgo --autostart`。要通过其他设备访问，优先使用 SSH 本地转发（在客户端执行 `ssh -L 7331:127.0.0.1:7331 USER@SERVER`，然后打开 `http://127.0.0.1:7331`）。直接监听网卡时需自行配置防火墙；可用 `./amgo --addr 0.0.0.0:7331 --tls` 启用 HTTPS（未提供证书时使用自动生成的自签名证书，浏览器会提示证书不受信任）。不要将未加 TLS 的端口暴露到不可信网络。
+
+### 安装当前源码
+
+在当前源码目录下执行以下命令，将 CLI 和 Web 静态资源安装到 `~/.local`：
+
+```sh
+make install PREFIX="$HOME/.local"
+export PATH="$HOME/.local/bin:$PATH"
+amgo --foreground
+```
+
+可用 `amgo --status` 查看后台服务状态。安装目标需要 Go 1.25+、Node.js 和 npm，并会先构建 Web 静态资源。
+
+### 从已有 GitHub Release 安装
+
+发布包安装脚本适用于 Linux/macOS。安装最新已发布版本只需一条命令：
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.sh | bash
+# 固定安装 0.1.0，或自定义安装目录
+curl -fsSL https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.sh | bash -s -- --version 0.1.0 --prefix "$HOME/.local"
+```
+
+若安装其他 fork，可将 `AMGO_REPO` 设置为 `OWNER/REPO` 覆盖默认仓库 `by1021/amgo`：
+
+```sh
+AMGO_REPO=OWNER/REPO bash scripts/install.sh
+AMGO_REPO=OWNER/REPO bash scripts/install.sh --version vX.Y.Z --prefix "$HOME/.local"
+```
+
+安装后运行 `amgo` 启动，或运行 `amgo --status` 检查状态。卸载二进制与程序文件可执行 `bash scripts/install.sh --prefix "$HOME/.local" --uninstall`；默认保留用户配置和状态。确认要一并删除用户级配置/日志时再追加 `--purge`。项目目录中的 `.amgo` 数据不会被该选项删除。
+
 ## 上游与许可
 
 初始代码基线及外部设计参考见 [`docs/upstreams.md`](docs/upstreams.md)。源自 MindFS 的代码遵循 AGPL-3.0；详见 [`LICENSE`](LICENSE) 与 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。

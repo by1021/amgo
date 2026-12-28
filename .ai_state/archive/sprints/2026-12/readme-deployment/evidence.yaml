@@ -1,0 +1,8 @@
+sprint: "readme-deployment"
+shipped: "2026-12-28T03:24:54.588Z"
+tree_sha: "57026920cffd1e112630ee4e3a5ef99598254e3c"
+review: {run: "", verdict: ""}
+final: {id: "e6d479e68756", command: "grep -F -q 'SSH 本地转发' README.zh.md", kind: "docs", exit: 0}
+acceptance:
+  - {id: AC1, text: "README.md 与 README.zh.md 均包含互相对应的部署章节，给出安装、启动、状态/停止/重启、自启动及卸载命令；命令选项与当前 CLI/安装脚本一致。验证: `athena run --covers AC1 -- bash -c 'grep -q \"Deployment\" README.md && gr", evidence: ["4400283a4b1c","db30cbbc1b88"]}
+  - {id: AC2, text: "部署说明指出默认仅监听本机地址，并对远程访问给出可操作的 TLS 或 SSH 隧道建议，且不声称未交付的 Relay/Host 能力。验证: `athena run --covers AC2 -- grep -nE '127\\.0\\.0\\.1|SSH|TLS|回环|隧道' README.md README.zh.md`", evidence: ["915f81131a06","e6d479e68756"]}

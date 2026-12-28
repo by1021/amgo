@@ -1,0 +1,8 @@
+sprint: "readme-local-install"
+shipped: "2026-12-28T03:40:26.617Z"
+tree_sha: "e1464057847972866a88d45b063f415cd8d8e312"
+review: {run: "", verdict: ""}
+final: {id: "faf510fbf03d", command: "grep -F -q '已发布 Release 安装包' README.zh.md", kind: "docs", exit: 0}
+acceptance:
+  - {id: AC1, text: "README.md 与 README.zh.md 均给出可直接用于源码 checkout 的本地安装命令、安装前缀/PATH 和启动/状态验证，且与 Makefile 当前 install 目标一致。验证：`athena run --covers AC1 -- bash -c 'grep -Fq \"make insta", evidence: []}
+  - {id: AC2, text: "发布安装示例明确依赖已发布的 GitHub Release，避免让使用者误认为当前仓库已有可安装 release。验证：`athena run --covers AC2 -- grep -nE 'Release|发布|AMGO_REPO' README.md README.zh.md`", evidence: ["f57f2c02fa6a","faf510fbf03d"]}
