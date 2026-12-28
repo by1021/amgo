@@ -2,6 +2,8 @@
 
 amgo is a self-hosted remote workspace for operating coding agents on your own server. This repository starts from the Go-based MindFS codebase and is being adapted for amgo.
 
+For the complete installation guide, see [`README.zh.md`](README.zh.md) (primary documentation; Chinese).
+
 ## Current development baseline
 
 - Go backend and CLI, with the existing React + TypeScript web/PWA.
@@ -23,7 +25,48 @@ go build -o amgo ./cli/cmd
 
 Run the local app with `go run ./cli/cmd -foreground` or `make dev`.
 
-## Deployment (Linux/macOS)
+## Deployment
+
+### Install a Windows release (PowerShell)
+
+One-line install (defaults to `%LOCALAPPDATA%\Programs\amgo`, adds the current user's PATH, and requires no Go, Node.js, or administrator rights):
+
+```powershell
+irm https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.ps1 | iex
+```
+
+To pin a version, use another fork, or uninstall, download the script first; run only the operation you need:
+
+```powershell
+$installer = Join-Path $env:TEMP 'amgo-install.ps1'
+irm https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.ps1 -OutFile $installer
+```
+
+```powershell
+# Pin a release version
+& $installer -Version '0.1.0'
+```
+
+```powershell
+# Install a pinned release from another fork
+& $installer -Repo 'OWNER/REPO' -Version 'vX.Y.Z'
+```
+
+```powershell
+# Uninstall and keep user-level config/logs
+& $installer -Uninstall
+```
+
+```powershell
+# Also remove user-level config/logs; project .amgo data is kept.
+& $installer -Uninstall -Purge
+```
+
+After uninstalling, remove the downloaded script with `Remove-Item $installer -ErrorAction SilentlyContinue`.
+
+The installer supports Windows x64 and ARM64. It updates PATH in the current PowerShell session; new terminals inherit the user PATH. Start and check the service with `amgo` and `amgo --status`. For a custom installation directory, pass `-Prefix 'D:\Tools\amgo'` and use the same prefix when uninstalling.
+
+### Install a Linux/macOS release
 
 ### Build from source and run
 
@@ -58,7 +101,7 @@ Check the background service with `amgo --status`. The install target requires G
 
 ### Install from an existing GitHub Release
 
-The release installer supports Linux/macOS. Install the latest published release with one command:
+Install the latest published release with one command:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.sh | bash

@@ -1,0 +1,9 @@
+sprint: "oneclick-install-docs"
+shipped: "2026-12-28T07:53:38.544Z"
+tree_sha: "94cc7d5decd68a5ca8cb97bb5a9316a9e44ee85b"
+review: {run: "2eaad95a-9af6-4384-bdbd-d5e23e5b10cc", verdict: "PASS"}
+final: {id: "1818e679325a", command: "bash -n scripts/install.sh && bash scripts/install.sh --help > /tmp/amgo-install-help && grep -Fq \"irm https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.ps1 | iex\" README.md && grep -Fq \"irm https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.ps1 | iex\" README.zh.md && grep -Fq \"curl -fsSL https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.sh | bash\" README.md && grep -Fq \"curl -fsSL https://raw.githubusercontent.com/by1021/amgo/main/scripts/instal", kind: "test", exit: 0}
+acceptance:
+  - {id: AC1, text: "README.zh.md 和 README.md 均提供 Windows、Linux/macOS 的单行 Release 安装命令，且附可用的固定版本/自定义仓库方式。", evidence: ["1818e679325a"]}
+  - {id: AC2, text: "两份 README 的平台支持、默认安装路径、启动/检查和卸载语义一致；中文说明完整且明确为主文档。", evidence: ["1818e679325a"]}
+  - {id: AC3, text: "文档命令/脚本引用与现有 `scripts/install.ps1`、`scripts/install.sh` 一致，静态文档检查、Go 测试和 diff whitespace 检查通过。", evidence: ["1818e679325a"]}

@@ -27,20 +27,40 @@ go build -o amgo ./cli/cmd
 
 ### Windows Release 安装（PowerShell）
 
-在 PowerShell 中下载并运行安装器（默认安装到 `%LOCALAPPDATA%\Programs\amgo`，并加入当前用户 PATH；不需要 Go、Node.js 或管理员权限）：
+PowerShell 一行安装（默认安装到 `%LOCALAPPDATA%\Programs\amgo`，并加入当前用户 PATH；不需要 Go、Node.js 或管理员权限）：
+
+```powershell
+irm https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.ps1 | iex
+```
+
+固定版本、安装其他 fork 或卸载时，先下载脚本；下面的操作按需**单独执行**：
 
 ```powershell
 $installer = Join-Path $env:TEMP 'amgo-install.ps1'
-Invoke-WebRequest 'https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.ps1' -OutFile $installer
-& $installer
+irm https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.ps1 -OutFile $installer
 ```
-
-固定版本或安装其他 fork 时，将参数传给脚本：
 
 ```powershell
+# 固定安装版本
 & $installer -Version '0.1.0'
+```
+
+```powershell
+# 安装其他 fork 的指定版本
 & $installer -Repo 'OWNER/REPO' -Version 'vX.Y.Z'
 ```
+
+```powershell
+# 普通卸载（保留用户级配置/日志）
+& $installer -Uninstall
+```
+
+```powershell
+# 完全卸载（也删除用户级配置/日志）
+& $installer -Uninstall -Purge
+```
+
+卸载后可清理下载的脚本：`Remove-Item $installer -ErrorAction SilentlyContinue`。
 
 安装器支持 Windows x64 与 ARM64。安装完成后**新开的** PowerShell/终端会自动读取 PATH；当前终端也会更新。启动并查看服务状态：
 
@@ -49,15 +69,7 @@ amgo
 amgo --status
 ```
 
-卸载程序会保留用户配置和项目数据；确认要删除用户级配置/日志时再加 `-Purge`（项目中的 `.amgo` 目录不会删除）：
-
-```powershell
-& $installer -Uninstall
-& $installer -Uninstall -Purge
-Remove-Item $installer -ErrorAction SilentlyContinue
-```
-
-自定义安装目录可用 `-Prefix 'D:\Tools\amgo'`；卸载时传入相同 `-Prefix`。
+卸载默认保留用户配置和项目数据；`-Purge` 只删除用户级配置/日志，不删除项目中的 `.amgo` 目录。自定义安装目录可用 `-Prefix 'D:\Tools\amgo'`；卸载时传入相同 `-Prefix`。
 
 ### Linux/macOS
 
@@ -94,7 +106,7 @@ amgo --foreground
 
 ### 从已有 GitHub Release 安装
 
-发布包安装脚本适用于 Linux/macOS。安装最新已发布版本只需一条命令：
+安装最新已发布版本只需一条命令：
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.sh | bash
@@ -110,6 +122,8 @@ AMGO_REPO=OWNER/REPO bash scripts/install.sh --version vX.Y.Z --prefix "$HOME/.l
 ```
 
 安装后运行 `amgo` 启动，或运行 `amgo --status` 检查状态。卸载二进制与程序文件可执行 `bash scripts/install.sh --prefix "$HOME/.local" --uninstall`；默认保留用户配置和状态。确认要一并删除用户级配置/日志时再追加 `--purge`。项目目录中的 `.amgo` 数据不会被该选项删除。
+
+英文说明见 [`README.md`](README.md)；本文件是安装步骤的完整主说明。
 
 ## 上游与许可
 

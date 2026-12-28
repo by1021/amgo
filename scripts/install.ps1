@@ -1,5 +1,6 @@
 # amgo installer for Windows (PowerShell)
 # Downloads the correct release from GitHub and installs it.
+# One-line install: irm https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.ps1 | iex
 # Usage:  .\install.ps1 [-Version VERSION] [-Prefix PATH] [-Uninstall] [-Purge]
 [CmdletBinding()]
 param(
