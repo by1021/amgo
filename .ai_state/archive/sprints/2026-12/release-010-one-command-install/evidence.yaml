@@ -1,0 +1,9 @@
+sprint: "release-010-one-command-install"
+shipped: "2026-12-28T05:35:57.070Z"
+tree_sha: "0ea6827cb51af3b11ba218612cf5c2fa132a48eb"
+review: {run: "b18ae4e9-d547-424f-b49f-3a26937c5471", verdict: "PASS"}
+final: {id: "eae852af1ef7", command: "go test ./...", kind: "test", exit: 0}
+acceptance:
+  - {id: AC1, text: "安装脚本默认使用 `by1021/amgo`，并允许 `AMGO_REPO` 或 `--repo` 覆盖；参数帮助可用。验证: `athena run --covers AC1 -- grep -F -q 'REPO=\"${AMGO_REPO:-by1021/amgo}\"' scripts/install.sh`", evidence: ["8455623c8e38","82551804f537","eae852af1ef7"]}
+  - {id: AC2, text: "README 中英文均提供免克隆的一行安装命令与 v0.1.0 固定版本命令。验证: `athena run --covers AC2 -- grep -F -q 'raw.githubusercontent.com/by1021/amgo/main/scripts/install.sh' README.md`", evidence: ["8cdd1302d0d4","e9993583d37f","8455623c8e38","eae852af1ef7"]}
+  - {id: AC3, text: "`v0.1.0` Release 在 GitHub 公开发布并包含通过签名校验的各平台包及说明。验证: `athena run --covers AC3 -- gh release view v0.1.0 --repo by1021/amgo`", evidence: ["924613c1d040","eae852af1ef7"]}

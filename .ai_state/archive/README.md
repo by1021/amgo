@@ -8,3 +8,4 @@
 | sprints/readme-deployment/ | archive/sprints/2026-12/readme-deployment/ |
 | sprints/readme-local-install/ | archive/sprints/2026-12/readme-local-install/ |
 | sprints/release-notes/ | archive/sprints/2026-12/release-notes/ |
+| sprints/release-010-one-command-install/ | archive/sprints/2026-12/release-010-one-command-install/ |

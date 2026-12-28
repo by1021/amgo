@@ -1,12 +1,12 @@
 ---
 schema: athena-state/2
 version: "10.1"
-path: "Feature"
-stage: "impl"
-sprint: "release-010-one-command-install"
+path: ""
+stage: ""
+sprint: ""
 roadmap: "amgo-platform"
-next_action: "write design.md acceptance lines (- ACn:)"
-route: ["2026-12-28 Feature release-010-one-command-install","2026-12-28 shipped release-notes","2026-12-28 Quick release-notes"]
+next_action: ""
+route: ["2026-12-28 shipped release-010-one-command-install","2026-12-28 Feature release-010-one-command-install","2026-12-28 shipped release-notes"]
 parallel_writers: 1
 exemptions: []
 flags: {}
