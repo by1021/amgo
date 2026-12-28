@@ -6,7 +6,7 @@ stage: ""
 sprint: ""
 roadmap: "amgo-platform"
 next_action: ""
-route: ["2026-12-28 shipped release-010-one-command-install","2026-12-28 Feature release-010-one-command-install","2026-12-28 shipped release-notes"]
+route: ["2026-12-28 shipped windows-install","2026-12-28 Feature windows-install","2026-12-28 shipped release-010-one-command-install"]
 parallel_writers: 1
 exemptions: []
 flags: {}

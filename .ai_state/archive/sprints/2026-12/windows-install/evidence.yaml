@@ -1,0 +1,9 @@
+sprint: "windows-install"
+shipped: "2026-12-28T07:30:29.447Z"
+tree_sha: "bdf887b842df52d37cc4164ffa37349b10682b52"
+review: {run: "c93d3fa1-9a4e-4726-b7c4-04711663c266", verdict: "PASS"}
+final: {id: "02e7b044b37a", command: "go test ./... && GOOS=windows GOARCH=amd64 go build -o /tmp/amgo-windows-amd64.exe ./cli/cmd && GOOS=windows GOARCH=arm64 go build -o /tmp/amgo-windows-arm64.exe ./cli/cmd && unzip -Z1 dist/amgo_v0.1.0_windows_amd64.zip > /tmp/amgo-win-zip-files && grep -Fq \"amgo_v0.1.0_windows_amd64/amgo.exe\" /tmp/amgo-win-zip-files && grep -Fq \"by1021/amgo\" scripts/install.ps1 && grep -Fq \"Test-PathEntry\" scripts/install.ps1 && grep -Fq \"Invoke-WebRequest\" README.zh.md && git diff --check", kind: "test", exit: 0}
+acceptance:
+  - {id: AC1, text: "Windows PowerShell 安装器未设置仓库环境变量时默认使用 `by1021/amgo`，支持 x64/ARM64 归档名及显式版本/仓库参数，并将安装目录精确加入当前用户 PATH。", evidence: ["02e7b044b37a"]}
+  - {id: AC2, text: "`README.zh.md` 提供可复制的 Windows Release 安装、启动/状态检查、固定版本/自定义仓库和卸载命令，说明新终端 PATH 行为。", evidence: ["02e7b044b37a"]}
+  - {id: AC3, text: "Go 全量测试、Windows amd64/arm64 CLI 交叉构建及现有 Windows Release ZIP 结构检查通过，且 Linux/macOS 安装路径未改动。", evidence: ["02e7b044b37a"]}

@@ -5,17 +5,12 @@
 param(
     [string]$Version = "",
     [string]$Prefix  = "$env:LOCALAPPDATA\Programs\amgo",
-    [string]$Repo = "$env:AMGO_REPO",
+    [string]$Repo = "$(if ($env:AMGO_REPO) { $env:AMGO_REPO } else { 'by1021/amgo' })",
     [switch]$Uninstall,
     [switch]$Purge
 )
 
 $ErrorActionPreference = "Stop"
-
-if (-not $Uninstall -and -not $Repo) {
-    Write-Error "Set AMGO_REPO=OWNER/REPO (or -Repo); no amgo release repository is configured."
-    exit 1
-}
 
 if ($Purge -and -not $Uninstall) {
     Write-Error "-Purge can only be used with -Uninstall."
@@ -48,6 +43,17 @@ function Remove-FromUserPath([string]$Dir) {
         Broadcast-EnvironmentChange
         Write-Host "  Removed $Dir from your user PATH."
     }
+}
+
+function Test-PathEntry([string]$PathValue, [string]$Dir) {
+    if (-not $PathValue -or -not $Dir) { return $false }
+    $target = [Environment]::ExpandEnvironmentVariables($Dir).TrimEnd('\')
+    foreach ($entry in ($PathValue -split ';')) {
+        if (-not $entry) { continue }
+        $expanded = [Environment]::ExpandEnvironmentVariables($entry.Trim()).TrimEnd('\')
+        if ($expanded -ieq $target) { return $true }
+    }
+    return $false
 }
 
 function Uninstall-amgo {
@@ -226,8 +232,9 @@ try {
 
     # ── Add to user PATH (if not already present) ────────────────────────────
     $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
-    if ($UserPath -notlike "*$BinDir*") {
-        [Environment]::SetEnvironmentVariable("Path", "$BinDir;$UserPath", "User")
+    if (-not (Test-PathEntry $UserPath $BinDir)) {
+        $NewUserPath = if ([string]::IsNullOrWhiteSpace($UserPath)) { $BinDir } else { "$BinDir;$UserPath" }
+        [Environment]::SetEnvironmentVariable("Path", $NewUserPath, "User")
         Add-ToCurrentSessionPath $BinDir
         Broadcast-EnvironmentChange
         Write-Host "  Added $BinDir to your user PATH."

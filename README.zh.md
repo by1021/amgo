@@ -23,7 +23,43 @@ go build -o amgo ./cli/cmd
 
 本地可用 `go run ./cli/cmd -foreground` 或 `make dev` 启动。
 
-## 部署（Linux/macOS）
+## 部署
+
+### Windows Release 安装（PowerShell）
+
+在 PowerShell 中下载并运行安装器（默认安装到 `%LOCALAPPDATA%\Programs\amgo`，并加入当前用户 PATH；不需要 Go、Node.js 或管理员权限）：
+
+```powershell
+$installer = Join-Path $env:TEMP 'amgo-install.ps1'
+Invoke-WebRequest 'https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.ps1' -OutFile $installer
+& $installer
+```
+
+固定版本或安装其他 fork 时，将参数传给脚本：
+
+```powershell
+& $installer -Version '0.1.0'
+& $installer -Repo 'OWNER/REPO' -Version 'vX.Y.Z'
+```
+
+安装器支持 Windows x64 与 ARM64。安装完成后**新开的** PowerShell/终端会自动读取 PATH；当前终端也会更新。启动并查看服务状态：
+
+```powershell
+amgo
+amgo --status
+```
+
+卸载程序会保留用户配置和项目数据；确认要删除用户级配置/日志时再加 `-Purge`（项目中的 `.amgo` 目录不会删除）：
+
+```powershell
+& $installer -Uninstall
+& $installer -Uninstall -Purge
+Remove-Item $installer -ErrorAction SilentlyContinue
+```
+
+自定义安装目录可用 `-Prefix 'D:\Tools\amgo'`；卸载时传入相同 `-Prefix`。
+
+### Linux/macOS
 
 ### 从源码构建并运行
 

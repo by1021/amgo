@@ -9,3 +9,4 @@
 | sprints/readme-local-install/ | archive/sprints/2026-12/readme-local-install/ |
 | sprints/release-notes/ | archive/sprints/2026-12/release-notes/ |
 | sprints/release-010-one-command-install/ | archive/sprints/2026-12/release-010-one-command-install/ |
+| sprints/windows-install/ | archive/sprints/2026-12/windows-install/ |
