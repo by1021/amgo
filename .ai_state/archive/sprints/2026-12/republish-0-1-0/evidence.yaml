@@ -1,0 +1,9 @@
+sprint: "republish-0-1-0"
+shipped: "2026-12-28T09:51:19.637Z"
+tree_sha: "c74084aaa1d9449049f95b9256e8eae300894876"
+review: {run: "", verdict: ""}
+final: {id: "02e72a8cf45a", command: "go test ./...", kind: "test", exit: 0}
+acceptance:
+  - {id: AC1, text: "版本标识与 release notes 均为 0.1.0，当前代码检查通过。验证: athena run --covers AC1 -- go test ./...", evidence: ["d32e60266327","02e72a8cf45a"]}
+  - {id: AC2, text: "v0.1.0 产物 manifest 使用新 key 签名且校验通过。验证: athena run --covers AC2 -- make verify-release TAG=v0.1.0", evidence: []}
+  - {id: AC3, text: "远端 v0.1.0 Release 指向当前代码，并含已验证构建产物。验证: athena run --covers AC3 -- gh release view v0.1.0", evidence: []}
