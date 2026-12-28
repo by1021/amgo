@@ -101,15 +101,15 @@ const KEY_LAUNCHER_NODES = 'launcherNodes';
 const KEY_CLEAR_WEBVIEW_CACHE = 'clearWebViewCacheOnNextLaunch';
 const KEY_REPLY_POLLER_CONFIG = 'replyPollerConfig';
 const DOMAIN = 0x4d46;
-const REPLY_ALERT_SOUND_RAWFILE = 'mindfs_reply_alert.wav';
-const PREFERENCES_NAME = 'mindfs_native_bridge';
-const E2EE_HEADER = 'X-MindFS-E2EE';
-const CLIENT_ID_HEADER = 'X-MindFS-Client-ID';
-const PROOF_HEADER = 'X-MindFS-Proof';
-const TS_HEADER = 'X-MindFS-TS';
+const REPLY_ALERT_SOUND_RAWFILE = 'amgo_reply_alert.wav';
+const PREFERENCES_NAME = 'amgo_native_bridge';
+const E2EE_HEADER = 'X-amgo-E2EE';
+const CLIENT_ID_HEADER = 'X-amgo-Client-ID';
+const PROOF_HEADER = 'X-amgo-Proof';
+const TS_HEADER = 'X-amgo-TS';
 
-export class MindFSNativeBridge {
-  private static activeBridge?: MindFSNativeBridge;
+export class amgoNativeBridge {
+  private static activeBridge?: amgoNativeBridge;
   private static appForeground: boolean = true;
   private static safeAreaTop: number = 0;
   private static safeAreaBottom: number = 0;
@@ -132,23 +132,23 @@ export class MindFSNativeBridge {
   private nodeViewActive: boolean = false;
 
   constructor() {
-    MindFSNativeBridge.activeBridge = this;
+    amgoNativeBridge.activeBridge = this;
   }
 
   setContext(context: common.UIAbilityContext): void {
     this.context = context;
-    MindFSNativeBridge.activeBridge = this;
+    amgoNativeBridge.activeBridge = this;
     this.ensurePreferences();
   }
 
   static resumeConfiguredReplyPolling(reason: string): void {
-    const bridge = MindFSNativeBridge.activeBridge;
+    const bridge = amgoNativeBridge.activeBridge;
     if (!bridge) {
-      hilog.warn(DOMAIN, 'MindFS', 'reply poller resume skipped: no active bridge, reason=%{public}s', reason);
-      console.warn(`MindFS reply poller resume skipped: no active bridge (${reason})`);
+      hilog.warn(DOMAIN, 'amgo', 'reply poller resume skipped: no active bridge, reason=%{public}s', reason);
+      console.warn(`amgo reply poller resume skipped: no active bridge (${reason})`);
       return;
     }
-    const syncer = MindFSNativeBridge.replyPollerConfigSyncer;
+    const syncer = amgoNativeBridge.replyPollerConfigSyncer;
     if (syncer) {
       let resumed = false;
       const resume = (): void => {
@@ -163,15 +163,15 @@ export class MindFSNativeBridge {
         setTimeout(resume, 500);
         return;
       } catch (error) {
-        hilog.warn(DOMAIN, 'MindFS', 'reply poller config sync before resume failed: %{public}s', JSON.stringify(error));
+        hilog.warn(DOMAIN, 'amgo', 'reply poller config sync before resume failed: %{public}s', JSON.stringify(error));
       }
     }
     bridge.resumeStoredReplyPolling(reason);
   }
 
   static setAppForeground(foreground: boolean): void {
-    MindFSNativeBridge.appForeground = foreground;
-    const bridge = MindFSNativeBridge.activeBridge;
+    amgoNativeBridge.appForeground = foreground;
+    const bridge = amgoNativeBridge.activeBridge;
     if (bridge && foreground) {
       bridge.stopReplyPolling();
       bridge.clearReplyStateAndNotifications('foreground');
@@ -179,20 +179,20 @@ export class MindFSNativeBridge {
   }
 
   static setSystemSafeArea(top: number, bottom: number): void {
-    MindFSNativeBridge.safeAreaTop = Math.max(0, Math.round(top));
-    MindFSNativeBridge.safeAreaBottom = Math.max(0, Math.round(bottom));
+    amgoNativeBridge.safeAreaTop = Math.max(0, Math.round(top));
+    amgoNativeBridge.safeAreaBottom = Math.max(0, Math.round(bottom));
   }
 
   static setPendingReplySessionDispatcher(dispatcher?: (rawSession: string) => void): void {
-    MindFSNativeBridge.pendingReplySessionDispatcher = dispatcher;
-    const pending = MindFSNativeBridge.pendingReplySession;
+    amgoNativeBridge.pendingReplySessionDispatcher = dispatcher;
+    const pending = amgoNativeBridge.pendingReplySession;
     if (dispatcher && pending) {
       dispatcher(JSON.stringify(pending));
     }
   }
 
   static setReplyPollerConfigSyncer(syncer?: (reason: string, done: () => void) => void): void {
-    MindFSNativeBridge.replyPollerConfigSyncer = syncer;
+    amgoNativeBridge.replyPollerConfigSyncer = syncer;
   }
 
   static handleLaunchWant(want?: Want): void {
@@ -201,9 +201,9 @@ export class MindFSNativeBridge {
     if (!rootId || !sessionKey) {
       return;
     }
-    MindFSNativeBridge.pendingReplySession = { rootId, sessionKey };
-    MindFSNativeBridge.pendingReplySessionCreatedAt = Date.now();
-    MindFSNativeBridge.pendingReplySessionDispatcher?.(JSON.stringify(MindFSNativeBridge.pendingReplySession));
+    amgoNativeBridge.pendingReplySession = { rootId, sessionKey };
+    amgoNativeBridge.pendingReplySessionCreatedAt = Date.now();
+    amgoNativeBridge.pendingReplySessionDispatcher?.(JSON.stringify(amgoNativeBridge.pendingReplySession));
   }
 
   download(rawInput: string): string {
@@ -263,20 +263,20 @@ export class MindFSNativeBridge {
       action: 'ohos.want.action.viewData',
       uri: value
     }).catch((error: Error) => {
-      console.warn(`MindFS open external URL failed: ${JSON.stringify(error)}`);
+      console.warn(`amgo open external URL failed: ${JSON.stringify(error)}`);
     });
     return '';
   }
 
   getAppInfo(): string {
-    let version = '0.1.0';
+    let version = '0.1.1';
     let build = '1';
     try {
       const bundleInfo = bundleManager.getBundleInfoForSelfSync(bundleManager.BundleFlag.GET_BUNDLE_INFO_DEFAULT);
       version = bundleInfo.versionName || version;
       build = `${bundleInfo.versionCode}`;
     } catch (error) {
-      console.warn(`MindFS get bundle info failed: ${JSON.stringify(error)}`);
+      console.warn(`amgo get bundle info failed: ${JSON.stringify(error)}`);
     }
     const output: AppInfoOutput = {
       version,
@@ -289,8 +289,8 @@ export class MindFSNativeBridge {
     const input = parseReplyPollerConfig(rawInput);
     const apiBaseUrl = `${input.apiBaseUrl ?? ''}`.trim().replace(/\/+$/, '');
     if (!/^https?:\/\//i.test(apiBaseUrl)) {
-      hilog.warn(DOMAIN, 'MindFS', 'configureReplyPoller rejected invalid apiBaseUrl=%{public}s', apiBaseUrl);
-      console.warn(`MindFS configureReplyPoller rejected invalid apiBaseUrl=${apiBaseUrl}`);
+      hilog.warn(DOMAIN, 'amgo', 'configureReplyPoller rejected invalid apiBaseUrl=%{public}s', apiBaseUrl);
+      console.warn(`amgo configureReplyPoller rejected invalid apiBaseUrl=${apiBaseUrl}`);
       return 'apiBaseUrl is required';
     }
     const stored: ReplyPollerConfig = {
@@ -304,16 +304,16 @@ export class MindFSNativeBridge {
     this.setStoreValue(KEY_REPLY_POLLER_CONFIG, JSON.stringify(stored));
     hilog.info(
       DOMAIN,
-      'MindFS',
+      'amgo',
       'reply poller configured apiBaseUrl=%{public}s e2eeRequired=%{public}s e2eeReady=%{public}s foreground=%{public}s',
       apiBaseUrl,
       `${stored.e2eeRequired === true}`,
       `${hasReplyPollerE2EESession(stored)}`,
-      `${MindFSNativeBridge.appForeground}`
+      `${amgoNativeBridge.appForeground}`
     );
 
     this.ensureNotificationPermission();
-    if (MindFSNativeBridge.appForeground) {
+    if (amgoNativeBridge.appForeground) {
       this.stopReplyPolling();
       this.clearReplyNotifications('configure-foreground');
     } else {
@@ -324,35 +324,35 @@ export class MindFSNativeBridge {
       }
     }
     // Notification taps must eventually run JS:
-    // window.dispatchEvent(new CustomEvent('mindfs:open-reply-session', { detail: { rootId, sessionKey } }))
+    // window.dispatchEvent(new CustomEvent('amgo:open-reply-session', { detail: { rootId, sessionKey } }))
     return '';
   }
 
   setNodeViewActive(active: boolean): void {
     this.nodeViewActive = active;
-    if (active && MindFSNativeBridge.appForeground) {
+    if (active && amgoNativeBridge.appForeground) {
       this.clearReplyNotifications('node-active');
     }
   }
 
   setAppVisibility(visibility: string): void {
     const visible = `${visibility ?? ''}` !== 'hidden';
-    MindFSNativeBridge.setAppForeground(visible);
+    amgoNativeBridge.setAppForeground(visible);
   }
 
   consumePendingReplySession(): string {
-    const pending = MindFSNativeBridge.pendingReplySession;
+    const pending = amgoNativeBridge.pendingReplySession;
     if (!pending) {
       return '';
     }
-    if (Date.now() - MindFSNativeBridge.pendingReplySessionCreatedAt > 30000) {
-      hilog.warn(DOMAIN, 'MindFS', 'pending reply session expired rootId=%{public}s sessionKey=%{public}s', pending.rootId, pending.sessionKey);
-      MindFSNativeBridge.pendingReplySession = undefined;
-      MindFSNativeBridge.pendingReplySessionCreatedAt = 0;
+    if (Date.now() - amgoNativeBridge.pendingReplySessionCreatedAt > 30000) {
+      hilog.warn(DOMAIN, 'amgo', 'pending reply session expired rootId=%{public}s sessionKey=%{public}s', pending.rootId, pending.sessionKey);
+      amgoNativeBridge.pendingReplySession = undefined;
+      amgoNativeBridge.pendingReplySessionCreatedAt = 0;
       return '';
     }
-    MindFSNativeBridge.pendingReplySession = undefined;
-    MindFSNativeBridge.pendingReplySessionCreatedAt = 0;
+    amgoNativeBridge.pendingReplySession = undefined;
+    amgoNativeBridge.pendingReplySessionCreatedAt = 0;
     this.clearReplyNotifications('consume-pending-reply-session');
     return JSON.stringify(pending);
   }
@@ -391,8 +391,8 @@ export class MindFSNativeBridge {
 
   getSystemSafeArea(): string {
     const output: SafeAreaOutput = {
-      top: MindFSNativeBridge.safeAreaTop,
-      bottom: MindFSNativeBridge.safeAreaBottom
+      top: amgoNativeBridge.safeAreaTop,
+      bottom: amgoNativeBridge.safeAreaBottom
     };
     return JSON.stringify(output);
   }
@@ -414,7 +414,7 @@ export class MindFSNativeBridge {
     const launcherNodes = parseLauncherNodes(this.getStoreValue(KEY_LAUNCHER_NODES, '[]'));
     const mergedNodes = mergeRelayNodesIntoLauncherNodes(launcherNodes, nodes);
     this.setStoreValue(KEY_LAUNCHER_NODES, JSON.stringify(mergedNodes));
-    hilog.info(DOMAIN, 'MindFS', 'storeRelayNodes count=%{public}d launcherCount=%{public}d', nodes.length, mergedNodes.length);
+    hilog.info(DOMAIN, 'amgo', 'storeRelayNodes count=%{public}d launcherCount=%{public}d', nodes.length, mergedNodes.length);
     const output: StoredOutput = {
       stored: true,
       count: nodes.length
@@ -428,7 +428,7 @@ export class MindFSNativeBridge {
       pasteboard.getSystemPasteboard().setDataSync(data);
       return true;
     } catch (error) {
-      console.warn(`MindFS clipboard write failed: ${JSON.stringify(error)}`);
+      console.warn(`amgo clipboard write failed: ${JSON.stringify(error)}`);
       return false;
     }
   }
@@ -445,7 +445,7 @@ export class MindFSNativeBridge {
     try {
       this.preferences = preferences.getPreferencesSync(this.context, { name: PREFERENCES_NAME });
     } catch (error) {
-      console.warn(`MindFS preferences unavailable: ${JSON.stringify(error)}`);
+      console.warn(`amgo preferences unavailable: ${JSON.stringify(error)}`);
     }
   }
 
@@ -458,7 +458,7 @@ export class MindFSNativeBridge {
         return value;
       }
     } catch (error) {
-      console.warn(`MindFS preferences get failed: ${key} ${JSON.stringify(error)}`);
+      console.warn(`amgo preferences get failed: ${key} ${JSON.stringify(error)}`);
     }
     return this.store.get(key) ?? fallback;
   }
@@ -470,7 +470,7 @@ export class MindFSNativeBridge {
       this.preferences?.putSync(key, value);
       this.preferences?.flushSync();
     } catch (error) {
-      console.warn(`MindFS preferences set failed: ${key} ${JSON.stringify(error)}`);
+      console.warn(`amgo preferences set failed: ${key} ${JSON.stringify(error)}`);
     }
   }
 
@@ -481,7 +481,7 @@ export class MindFSNativeBridge {
       this.preferences?.deleteSync(key);
       this.preferences?.flushSync();
     } catch (error) {
-      console.warn(`MindFS preferences delete failed: ${key} ${JSON.stringify(error)}`);
+      console.warn(`amgo preferences delete failed: ${key} ${JSON.stringify(error)}`);
     }
   }
 
@@ -518,14 +518,14 @@ export class MindFSNativeBridge {
       await this.publishBasicNotification(notificationId, '下载完成', `已保存到：${targetPath}`, false, true);
     } catch (error) {
       const detail = errorSummary(error);
-      console.warn(`MindFS start download failed: ${detail}`);
+      console.warn(`amgo start download failed: ${detail}`);
       await this.publishBasicNotification(notificationId, '下载失败', `${filename}，${detail}`, false, true);
     } finally {
       if (file) {
         try {
           fileIo.closeSync(file);
         } catch (error) {
-          console.warn(`MindFS close download file failed: ${errorSummary(error)}`);
+          console.warn(`amgo close download file failed: ${errorSummary(error)}`);
         }
       }
       requestTask.destroy();
@@ -541,8 +541,8 @@ export class MindFSNativeBridge {
     try {
       await notificationManager.requestEnableNotification(context);
     } catch (error) {
-      hilog.warn(DOMAIN, 'MindFS', 'request notification permission failed: %{public}s', errorSummary(error));
-      console.warn(`MindFS notification permission request failed: ${JSON.stringify(error)}`);
+      hilog.warn(DOMAIN, 'amgo', 'request notification permission failed: %{public}s', errorSummary(error));
+      console.warn(`amgo notification permission request failed: ${JSON.stringify(error)}`);
     }
   }
 
@@ -591,8 +591,8 @@ export class MindFSNativeBridge {
       await notificationManager.publish(notificationRequest);
       this.publishedNotificationSignatures.set(id, signature);
     } catch (error) {
-      hilog.warn(DOMAIN, 'MindFS', 'publish notification failed id=%{public}d error=%{public}s', id, errorSummary(error));
-      console.warn(`MindFS publish notification failed: ${JSON.stringify(error)}`);
+      hilog.warn(DOMAIN, 'amgo', 'publish notification failed id=%{public}d error=%{public}s', id, errorSummary(error));
+      console.warn(`amgo publish notification failed: ${JSON.stringify(error)}`);
     }
   }
 
@@ -620,7 +620,7 @@ export class MindFSNativeBridge {
         wantAgentFlags: [wantAgent.WantAgentFlags.UPDATE_PRESENT_FLAG]
       });
     } catch (error) {
-      console.warn(`MindFS create notification wantAgent failed: ${errorSummary(error)}`);
+      console.warn(`amgo create notification wantAgent failed: ${errorSummary(error)}`);
       return undefined;
     }
   }
@@ -634,29 +634,29 @@ export class MindFSNativeBridge {
   private resumeStoredReplyPolling(reason: string): void {
     const raw = this.getStoreValue(KEY_REPLY_POLLER_CONFIG, '');
     if (!raw) {
-      hilog.warn(DOMAIN, 'MindFS', 'reply poller resume skipped: no config, reason=%{public}s', reason);
-      console.warn(`MindFS reply poller resume skipped: no config (${reason})`);
+      hilog.warn(DOMAIN, 'amgo', 'reply poller resume skipped: no config, reason=%{public}s', reason);
+      console.warn(`amgo reply poller resume skipped: no config (${reason})`);
       return;
     }
     const config = parseReplyPollerConfig(raw);
     const apiBaseUrl = `${config.apiBaseUrl ?? ''}`.trim();
     if (!/^https?:\/\//i.test(apiBaseUrl)) {
-      hilog.warn(DOMAIN, 'MindFS', 'reply poller resume skipped: invalid apiBaseUrl=%{public}s reason=%{public}s', apiBaseUrl, reason);
-      console.warn(`MindFS reply poller resume skipped: invalid apiBaseUrl (${reason})`);
+      hilog.warn(DOMAIN, 'amgo', 'reply poller resume skipped: invalid apiBaseUrl=%{public}s reason=%{public}s', apiBaseUrl, reason);
+      console.warn(`amgo reply poller resume skipped: invalid apiBaseUrl (${reason})`);
       return;
     }
-    if (MindFSNativeBridge.appForeground) {
+    if (amgoNativeBridge.appForeground) {
       return;
     }
     if (!this.nodeViewActive) {
-      hilog.info(DOMAIN, 'MindFS', 'reply poller resume skipped: node view inactive, reason=%{public}s', reason);
+      hilog.info(DOMAIN, 'amgo', 'reply poller resume skipped: node view inactive, reason=%{public}s', reason);
       return;
     }
     if (this.replyPollRunning) {
-      hilog.info(DOMAIN, 'MindFS', 'reply poller resume skipped: already running, reason=%{public}s', reason);
+      hilog.info(DOMAIN, 'amgo', 'reply poller resume skipped: already running, reason=%{public}s', reason);
       return;
     }
-    hilog.info(DOMAIN, 'MindFS', 'reply poller resume config apiBaseUrl=%{public}s reason=%{public}s', apiBaseUrl, reason);
+    hilog.info(DOMAIN, 'amgo', 'reply poller resume config apiBaseUrl=%{public}s reason=%{public}s', apiBaseUrl, reason);
     this.replyPollRunning = true;
     void this.pollReplySessions(config);
   }
@@ -671,7 +671,7 @@ export class MindFSNativeBridge {
 
   private scheduleReplyPoll(config: ReplyPollerConfig, delayMilliseconds: number): void {
     if (!this.replyPollRunning) {
-      hilog.warn(DOMAIN, 'MindFS', 'reply poll schedule skipped: not running');
+      hilog.warn(DOMAIN, 'amgo', 'reply poll schedule skipped: not running');
       return;
     }
     if (this.replyPollTimerId >= 0) {
@@ -684,7 +684,7 @@ export class MindFSNativeBridge {
 
   private async pollReplySessions(config: ReplyPollerConfig): Promise<void> {
     if (!this.replyPollRunning) {
-      hilog.warn(DOMAIN, 'MindFS', 'reply poll skipped: not running');
+      hilog.warn(DOMAIN, 'amgo', 'reply poll skipped: not running');
       return;
     }
     let nextDelay = 15000;
@@ -692,8 +692,8 @@ export class MindFSNativeBridge {
       const sessions = await this.fetchReplyingSessions(config);
       nextDelay = this.applyReplyingSessions(sessions) ? 5000 : 15000;
     } catch (error) {
-      hilog.warn(DOMAIN, 'MindFS', 'reply poll failed: %{public}s', errorSummary(error));
-      console.warn(`MindFS reply poll failed: ${JSON.stringify(error)}`);
+      hilog.warn(DOMAIN, 'amgo', 'reply poll failed: %{public}s', errorSummary(error));
+      console.warn(`amgo reply poll failed: ${JSON.stringify(error)}`);
       nextDelay = 15000;
     } finally {
       this.scheduleReplyPoll(config, nextDelay);
@@ -737,11 +737,11 @@ export class MindFSNativeBridge {
       const localTlsHost = localHttpsHostFromURL(requestUrl);
       if (localTlsHost) {
         requestOptions.remoteValidation = 'skip';
-        hilog.info(DOMAIN, 'MindFS', 'reply poll local tls validation skipped host=%{public}s', localTlsHost);
+        hilog.info(DOMAIN, 'amgo', 'reply poll local tls validation skipped host=%{public}s', localTlsHost);
       }
       hilog.info(
         DOMAIN,
-        'MindFS',
+        'amgo',
         'reply poll request url=%{public}s hasCookie=%{public}s e2ee=%{public}s auth=%{public}s clientId=%{public}s ts=%{public}s proof=%{public}s',
         requestUrl,
         `${!!cookie}`,
@@ -755,7 +755,7 @@ export class MindFSNativeBridge {
       if (response.responseCode < 200 || response.responseCode >= 300) {
         hilog.warn(
           DOMAIN,
-          'MindFS',
+          'amgo',
           'reply poll http=%{public}d url=%{public}s',
           response.responseCode,
           requestUrl
@@ -770,7 +770,7 @@ export class MindFSNativeBridge {
         body = await decryptProtectedBody(config, body);
       }
       const parsed = JSON.parse(body) as ReplyingSessionsResponse;
-      hilog.info(DOMAIN, 'MindFS', 'reply poll ok url=%{public}s bodyLength=%{public}d', requestUrl, body.length);
+      hilog.info(DOMAIN, 'amgo', 'reply poll ok url=%{public}s bodyLength=%{public}d', requestUrl, body.length);
       return (parsed.sessions ?? []).map((item: ReplyState): ReplyState => {
         const sessionKey = `${item.sessionKey ?? ''}`.trim();
         return {
@@ -887,7 +887,7 @@ export class MindFSNativeBridge {
     this.publishedNotificationSignatures.clear();
     for (const id of ids) {
       notificationManager.cancel(id).catch((error: Error) => {
-        hilog.warn(DOMAIN, 'MindFS', 'cancel notification failed id=%{public}d error=%{public}s', id, errorSummary(error));
+        hilog.warn(DOMAIN, 'amgo', 'cancel notification failed id=%{public}d error=%{public}s', id, errorSummary(error));
       });
     }
   }
@@ -915,7 +915,7 @@ export class MindFSNativeBridge {
         usage: 'notification'
       });
     } catch (error) {
-      hilog.warn(DOMAIN, 'MindFS', 'reply completion vibration failed: %{public}s', errorSummary(error));
+      hilog.warn(DOMAIN, 'amgo', 'reply completion vibration failed: %{public}s', errorSummary(error));
     }
   }
 }
@@ -954,7 +954,7 @@ function replyPollerCookieFor(requestUrl: string): string {
       return cookie;
     }
   } catch (error) {
-    hilog.warn(DOMAIN, 'MindFS', 'reply poll cookie unavailable for url=%{public}s error=%{public}s', requestUrl, errorSummary(error));
+    hilog.warn(DOMAIN, 'amgo', 'reply poll cookie unavailable for url=%{public}s error=%{public}s', requestUrl, errorSummary(error));
   }
   const origin = originFromURL(requestUrl);
   if (!origin) {
@@ -963,7 +963,7 @@ function replyPollerCookieFor(requestUrl: string): string {
   try {
     return webview.WebCookieManager.fetchCookieSync(origin);
   } catch (error) {
-    hilog.warn(DOMAIN, 'MindFS', 'reply poll origin cookie unavailable for origin=%{public}s error=%{public}s', origin, errorSummary(error));
+    hilog.warn(DOMAIN, 'amgo', 'reply poll origin cookie unavailable for origin=%{public}s error=%{public}s', origin, errorSummary(error));
     return '';
   }
 }
@@ -1056,7 +1056,7 @@ async function buildRequestProof(
   ts: string,
   clientId: string
 ): Promise<string> {
-  const digest = await sha256Bytes(['mindfs-request-proof', method, path, ts, clientId].join('\u001f'));
+  const digest = await sha256Bytes(['amgo-request-proof', method, path, ts, clientId].join('\u001f'));
   const macKey = cryptoFramework.createSymKeyGenerator('HMAC').convertKeySync({ data: key });
   const macSpec: cryptoFramework.HmacSpec = { algName: 'HMAC', mdName: 'SHA256' };
   const mac = cryptoFramework.createMac(macSpec);
@@ -1140,7 +1140,7 @@ function parseLauncherNodes(input: string): Array<LauncherNode> {
     }
     return normalizeLauncherNodes(items);
   } catch (error) {
-    hilog.warn(DOMAIN, 'MindFS', 'parseLauncherNodes failed: %{public}s', errorSummary(error));
+    hilog.warn(DOMAIN, 'amgo', 'parseLauncherNodes failed: %{public}s', errorSummary(error));
     return new Array<LauncherNode>();
   }
 }
@@ -1307,7 +1307,7 @@ function replyNotificationTarget(state: ReplyState): PendingReplySession {
 }
 
 function replyTitlePrefix(state: ReplyState): string {
-  const root = state.rootTitle || state.rootId || 'MindFS';
+  const root = state.rootTitle || state.rootId || 'amgo';
   const title = state.sessionTitle || '会话';
   return `${root} · ${title}`;
 }

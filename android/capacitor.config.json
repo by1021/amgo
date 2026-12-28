@@ -1,6 +1,6 @@
 {
-  "appId": "com.mindfs.app",
-  "appName": "MindFS",
+  "appId": "com.amgo.app",
+  "appName": "amgo",
   "webDir": "app/src/main/assets/public",
   "server": {
     "androidScheme": "http",

@@ -10,7 +10,7 @@ import (
 
 func TestDetachSessionPreservesHistoryAndDescendants(t *testing.T) {
 	ctx := context.Background()
-	root := rootfs.NewRootInfo("mindfs", "mindfs", t.TempDir())
+	root := rootfs.NewRootInfo("amgo", "amgo", t.TempDir())
 	m := session.NewManager(root)
 	create := func(in session.CreateInput) *session.Session {
 		t.Helper()

@@ -68,6 +68,7 @@ import {
   type BlueRingGestureConfig,
 } from "./services/quickSwitch";
 import { recordRecentDir } from "./services/recentDirs";
+import { getStoredString, setStoredString, removeStoredString } from "./services/storage";
 import {
   loadFontSizePreferences,
   persistFontSizePreferences,
@@ -222,7 +223,7 @@ type WSStatus = "connecting" | "connected" | "reconnecting" | "disconnected";
 const CHILD_SESSION_PAGE_SIZE = 100;
 const MULTI_PROJECT_SESSION_LIMIT = 6;
 const SESSION_PAGE_SIZE = 50;
-const MULTI_PROJECT_SESSION_STORAGE_KEY = "mindfs-multi-project-session-list";
+const MULTI_PROJECT_SESSION_STORAGE_KEY = "amgo-multi-project-session-list";
 // Capture the server-rendered title before relay status updates add a node name.
 const APP_DOCUMENT_TITLE =
   (typeof document !== "undefined" ? document.title.trim() : "") || "amgo";
@@ -709,15 +710,15 @@ function managedDirAddErrorMessage(error: unknown, fallback: string, t: (key: Me
   return message || fallback;
 }
 
-const RELAY_LAST_NODE_ID_STORAGE_KEY = "mindfs.relay.last_node_id";
+const RELAY_LAST_NODE_ID_STORAGE_KEY = "amgo.relay.last_node_id";
 const PLUGIN_QUERY_STORAGE_PREFIX = "vp-progress:";
-const TREE_SORT_STORAGE_KEY = "mindfs-tree-sort-mode";
-const DIRECTORY_SORT_OVERRIDES_STORAGE_KEY = "mindfs-directory-sort-overrides";
-const FILE_SCROLL_STORAGE_KEY = "mindfs-file-scroll-positions";
-const LAST_ROOT_STORAGE_KEY = "mindfs-last-root-id";
-const GIT_STATUS_EXPANDED_STORAGE_KEY = "mindfs-git-status-expanded";
-const GIT_HISTORY_EXPANDED_STORAGE_KEY = "mindfs-git-history-expanded";
-const TASK_TEMPLATE_SELECTION_STORAGE_KEY = "mindfs-task-template-selection";
+const TREE_SORT_STORAGE_KEY = "amgo-tree-sort-mode";
+const DIRECTORY_SORT_OVERRIDES_STORAGE_KEY = "amgo-directory-sort-overrides";
+const FILE_SCROLL_STORAGE_KEY = "amgo-file-scroll-positions";
+const LAST_ROOT_STORAGE_KEY = "amgo-last-root-id";
+const GIT_STATUS_EXPANDED_STORAGE_KEY = "amgo-git-status-expanded";
+const GIT_HISTORY_EXPANDED_STORAGE_KEY = "amgo-git-history-expanded";
+const TASK_TEMPLATE_SELECTION_STORAGE_KEY = "amgo-task-template-selection";
 const TASK_TEMPLATE_ALL_FILTER = "__all__";
 const CANDIDATE_FETCH_DEBOUNCE_MS = 512;
 const FILE_TOKEN_PATTERN = /\[(?:read file|file):\s*[^\]]+\]/i;
@@ -919,7 +920,7 @@ function loadPersistedFileScrollPositions(): Record<string, number> {
     return {};
   }
   try {
-    const raw = window.localStorage.getItem(FILE_SCROLL_STORAGE_KEY);
+    const raw = getStoredString(FILE_SCROLL_STORAGE_KEY);
     if (!raw) {
       return {};
     }
@@ -946,7 +947,7 @@ function persistFileScrollPositions(positions: Record<string, number>): void {
     return;
   }
   try {
-    window.localStorage.setItem(
+    setStoredString(
       FILE_SCROLL_STORAGE_KEY,
       JSON.stringify(positions),
     );
@@ -1296,7 +1297,7 @@ function loadLastRootId(): string {
   if (typeof window === "undefined") {
     return "";
   }
-  return window.localStorage.getItem(LAST_ROOT_STORAGE_KEY) || "";
+  return getStoredString(LAST_ROOT_STORAGE_KEY) || "";
 }
 
 function loadBooleanRecord(key: string): Record<string, boolean> {
@@ -1304,7 +1305,7 @@ function loadBooleanRecord(key: string): Record<string, boolean> {
     return {};
   }
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(key) || "{}") as Record<string, unknown>;
+    const parsed = JSON.parse(getStoredString(key) || "{}") as Record<string, unknown>;
     return Object.fromEntries(
       Object.entries(parsed).filter(([, value]) => typeof value === "boolean"),
     ) as Record<string, boolean>;
@@ -1318,7 +1319,7 @@ function loadStringBooleanRecord(key: string): Record<string, Record<string, boo
     return {};
   }
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(key) || "{}") as Record<string, unknown>;
+    const parsed = JSON.parse(getStoredString(key) || "{}") as Record<string, unknown>;
     return Object.fromEntries(
       Object.entries(parsed).map(([root, value]) => [
         root,
@@ -1438,12 +1439,12 @@ type AppProps = {
   onGoHome?: () => void;
 };
 
-const MOBILE_ENTER_KEY_SEND_STORAGE_KEY = "mindfs-mobile-enter-key-sends";
-const SIDEBARS_SWAPPED_STORAGE_KEY = "mindfs-sidebars-swapped";
-const GIT_DIFF_SIDE_BY_SIDE_STORAGE_KEY = "mindfs-git-diff-side-by-side";
-const TASK_CREATE_WORKTREE_PREF_STORAGE_KEY = "mindfs-task-create-worktree-pref";
-const MAIN_CONTENT_VIEW_STORAGE_KEY = "mindfs-main-content-view";
-const DEFAULT_MAIN_CONTENT_VIEW_STORAGE_KEY = "mindfs-default-main-content-view";
+const MOBILE_ENTER_KEY_SEND_STORAGE_KEY = "amgo-mobile-enter-key-sends";
+const SIDEBARS_SWAPPED_STORAGE_KEY = "amgo-sidebars-swapped";
+const GIT_DIFF_SIDE_BY_SIDE_STORAGE_KEY = "amgo-git-diff-side-by-side";
+const TASK_CREATE_WORKTREE_PREF_STORAGE_KEY = "amgo-task-create-worktree-pref";
+const MAIN_CONTENT_VIEW_STORAGE_KEY = "amgo-main-content-view";
+const DEFAULT_MAIN_CONTENT_VIEW_STORAGE_KEY = "amgo-default-main-content-view";
 
 type TaskCreateWorktreePreference = {
   createWorktree: boolean;
@@ -1458,7 +1459,7 @@ function isMainContentViewMode(value: unknown): value is MainContentViewMode {
 function loadMainContentViewByRoot(): Record<string, MainContentViewMode> {
   if (typeof window === "undefined") return {};
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(MAIN_CONTENT_VIEW_STORAGE_KEY) || "{}") as Record<string, unknown>;
+    const parsed = JSON.parse(getStoredString(MAIN_CONTENT_VIEW_STORAGE_KEY) || "{}") as Record<string, unknown>;
     return Object.fromEntries(
       Object.entries(parsed).filter(([, value]) => isMainContentViewMode(value)),
     ) as Record<string, MainContentViewMode>;
@@ -1470,7 +1471,7 @@ function loadMainContentViewByRoot(): Record<string, MainContentViewMode> {
 function loadDefaultMainContentView(): MainContentViewMode {
   if (typeof window === "undefined") return "task-kanban";
   try {
-    const saved = window.localStorage.getItem(DEFAULT_MAIN_CONTENT_VIEW_STORAGE_KEY);
+    const saved = getStoredString(DEFAULT_MAIN_CONTENT_VIEW_STORAGE_KEY);
     return isMainContentViewMode(saved) ? saved : "task-kanban";
   } catch {
     return "task-kanban";
@@ -1482,7 +1483,7 @@ function loadMobileEnterKeySends(): boolean {
     return false;
   }
   try {
-    return window.localStorage.getItem(MOBILE_ENTER_KEY_SEND_STORAGE_KEY) === "1";
+    return getStoredString(MOBILE_ENTER_KEY_SEND_STORAGE_KEY) === "1";
   } catch {
     return false;
   }
@@ -1493,7 +1494,7 @@ function loadSidebarsSwapped(): boolean {
     return false;
   }
   try {
-    return window.localStorage.getItem(SIDEBARS_SWAPPED_STORAGE_KEY) === "1";
+    return getStoredString(SIDEBARS_SWAPPED_STORAGE_KEY) === "1";
   } catch {
     return false;
   }
@@ -1504,7 +1505,7 @@ function loadGitDiffSideBySide(): boolean {
     return false;
   }
   try {
-    return window.localStorage.getItem(GIT_DIFF_SIDE_BY_SIDE_STORAGE_KEY) === "1";
+    return getStoredString(GIT_DIFF_SIDE_BY_SIDE_STORAGE_KEY) === "1";
   } catch {
     return false;
   }
@@ -1515,7 +1516,7 @@ function loadTaskCreateWorktreePreference(rootId: string): TaskCreateWorktreePre
     return { createWorktree: false, worktreeBranchMode: "new", worktreeBranch: "" };
   }
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(TASK_CREATE_WORKTREE_PREF_STORAGE_KEY) || "{}") as Record<string, unknown>;
+    const parsed = JSON.parse(getStoredString(TASK_CREATE_WORKTREE_PREF_STORAGE_KEY) || "{}") as Record<string, unknown>;
     const value = parsed[rootId] as Record<string, unknown> | undefined;
     return {
       createWorktree: value?.createWorktree === true,
@@ -1530,8 +1531,8 @@ function loadTaskCreateWorktreePreference(rootId: string): TaskCreateWorktreePre
 function saveTaskCreateWorktreePreference(rootId: string, pref: TaskCreateWorktreePreference): void {
   if (typeof window === "undefined" || !rootId) return;
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(TASK_CREATE_WORKTREE_PREF_STORAGE_KEY) || "{}") as Record<string, unknown>;
-    window.localStorage.setItem(TASK_CREATE_WORKTREE_PREF_STORAGE_KEY, JSON.stringify({
+    const parsed = JSON.parse(getStoredString(TASK_CREATE_WORKTREE_PREF_STORAGE_KEY) || "{}") as Record<string, unknown>;
+    setStoredString(TASK_CREATE_WORKTREE_PREF_STORAGE_KEY, JSON.stringify({
       ...parsed,
       [rootId]: pref,
     }));
@@ -1605,7 +1606,7 @@ export function App({ onGoHome }: AppProps) {
   const sessionsRef = useRef<SessionItem[]>([]);
   const [multiProjectSessionsEnabled, setMultiProjectSessionsEnabled] = useState(() => {
     if (typeof window === "undefined") return false;
-    return window.localStorage.getItem(MULTI_PROJECT_SESSION_STORAGE_KEY) === "1";
+    return getStoredString(MULTI_PROJECT_SESSION_STORAGE_KEY) === "1";
   });
   const [multiProjectSessionGroups, setMultiProjectSessionGroups] = useState<MultiProjectSessionGroup[]>([]);
   const [projectSessionView, setProjectSessionView] = useProjectSessionView();
@@ -1822,7 +1823,7 @@ export function App({ onGoHome }: AppProps) {
     }
     let remembered = "";
     try {
-      const parsed = JSON.parse(window.localStorage.getItem(TASK_TEMPLATE_SELECTION_STORAGE_KEY) || "{}") as Record<string, unknown>;
+      const parsed = JSON.parse(getStoredString(TASK_TEMPLATE_SELECTION_STORAGE_KEY) || "{}") as Record<string, unknown>;
       const value = parsed[currentRootId];
       remembered = typeof value === "string" ? value : "";
     } catch {
@@ -1838,8 +1839,8 @@ export function App({ onGoHome }: AppProps) {
   useEffect(() => {
     if (!currentRootId || !taskTemplateFilter) return;
     try {
-      const parsed = JSON.parse(window.localStorage.getItem(TASK_TEMPLATE_SELECTION_STORAGE_KEY) || "{}") as Record<string, unknown>;
-      window.localStorage.setItem(TASK_TEMPLATE_SELECTION_STORAGE_KEY, JSON.stringify({
+      const parsed = JSON.parse(getStoredString(TASK_TEMPLATE_SELECTION_STORAGE_KEY) || "{}") as Record<string, unknown>;
+      setStoredString(TASK_TEMPLATE_SELECTION_STORAGE_KEY, JSON.stringify({
         ...parsed,
         [currentRootId]: taskTemplateFilter,
       }));
@@ -2383,7 +2384,7 @@ export function App({ onGoHome }: AppProps) {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(
+      setStoredString(
         MOBILE_ENTER_KEY_SEND_STORAGE_KEY,
         mobileEnterKeySends ? "1" : "0",
       );
@@ -2431,7 +2432,7 @@ export function App({ onGoHome }: AppProps) {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(
+      setStoredString(
         SIDEBARS_SWAPPED_STORAGE_KEY,
         sidebarsSwapped ? "1" : "0",
       );
@@ -2442,7 +2443,7 @@ export function App({ onGoHome }: AppProps) {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(
+      setStoredString(
         GIT_DIFF_SIDE_BY_SIDE_STORAGE_KEY,
         gitDiffSideBySide ? "1" : "0",
       );
@@ -2587,7 +2588,7 @@ export function App({ onGoHome }: AppProps) {
     if (typeof window === "undefined") {
       return DEFAULT_DIRECTORY_SORT_MODE;
     }
-    const saved = window.localStorage.getItem(TREE_SORT_STORAGE_KEY);
+    const saved = getStoredString(TREE_SORT_STORAGE_KEY);
     return isDirectorySortMode(saved) ? saved : DEFAULT_DIRECTORY_SORT_MODE;
   });
   const [directorySortOverrides, setDirectorySortOverrides] = useState<
@@ -2597,9 +2598,7 @@ export function App({ onGoHome }: AppProps) {
       return {};
     }
     try {
-      const saved = window.localStorage.getItem(
-        DIRECTORY_SORT_OVERRIDES_STORAGE_KEY,
-      );
+      const saved = getStoredString(DIRECTORY_SORT_OVERRIDES_STORAGE_KEY);
       if (!saved) {
         return {};
       }
@@ -2723,7 +2722,7 @@ export function App({ onGoHome }: AppProps) {
         : "the latest version";
       if (
         !window.confirm(
-          `Install ${target} now? MindFS will restart after the update finishes.`,
+          `Install ${target} now? amgo will restart after the update finishes.`,
         )
       ) {
         return;
@@ -2824,7 +2823,7 @@ export function App({ onGoHome }: AppProps) {
       return;
     }
     if (currentRootId) {
-      window.localStorage.setItem(LAST_ROOT_STORAGE_KEY, currentRootId);
+      setStoredString(LAST_ROOT_STORAGE_KEY, currentRootId);
     }
   }, [currentRootId]);
   useEffect(() => {
@@ -2875,7 +2874,7 @@ export function App({ onGoHome }: AppProps) {
     multiProjectPendingRef.current = multiProjectPendingByKey;
   }, [multiProjectPendingByKey]);
   useEffect(() => {
-    window.localStorage.setItem(
+    setStoredString(
       MULTI_PROJECT_SESSION_STORAGE_KEY,
       multiProjectSessionsEnabled ? "1" : "0",
     );
@@ -2917,25 +2916,25 @@ export function App({ onGoHome }: AppProps) {
     if (typeof window === "undefined") {
       return;
     }
-    window.localStorage.setItem(TREE_SORT_STORAGE_KEY, treeSortMode);
+    setStoredString(TREE_SORT_STORAGE_KEY, treeSortMode);
   }, [treeSortMode]);
   useEffect(() => {
     if (typeof window === "undefined") {
       return;
     }
-    window.localStorage.setItem(GIT_STATUS_EXPANDED_STORAGE_KEY, JSON.stringify(gitStatusExpandedByRoot));
+    setStoredString(GIT_STATUS_EXPANDED_STORAGE_KEY, JSON.stringify(gitStatusExpandedByRoot));
   }, [gitStatusExpandedByRoot]);
   useEffect(() => {
     if (typeof window === "undefined") {
       return;
     }
-    window.localStorage.setItem(GIT_HISTORY_EXPANDED_STORAGE_KEY, JSON.stringify(gitHistoryExpandedByRoot));
+    setStoredString(GIT_HISTORY_EXPANDED_STORAGE_KEY, JSON.stringify(gitHistoryExpandedByRoot));
   }, [gitHistoryExpandedByRoot]);
   useEffect(() => {
     if (typeof window === "undefined") {
       return;
     }
-    window.localStorage.setItem(
+    setStoredString(
       DIRECTORY_SORT_OVERRIDES_STORAGE_KEY,
       JSON.stringify(directorySortOverrides),
     );
@@ -2944,7 +2943,7 @@ export function App({ onGoHome }: AppProps) {
     if (typeof window === "undefined") {
       return;
     }
-    window.localStorage.setItem(
+    setStoredString(
       MAIN_CONTENT_VIEW_STORAGE_KEY,
       JSON.stringify(mainContentViewByRoot),
     );
@@ -2953,7 +2952,7 @@ export function App({ onGoHome }: AppProps) {
     if (typeof window === "undefined") {
       return;
     }
-    window.localStorage.setItem(
+    setStoredString(
       DEFAULT_MAIN_CONTENT_VIEW_STORAGE_KEY,
       defaultMainContentView,
     );
@@ -3336,9 +3335,9 @@ export function App({ onGoHome }: AppProps) {
     if (
       options?.removeLastRoot === true &&
       typeof window !== "undefined" &&
-      window.localStorage.getItem(LAST_ROOT_STORAGE_KEY) === root
+      getStoredString(LAST_ROOT_STORAGE_KEY) === root
     ) {
-      window.localStorage.removeItem(LAST_ROOT_STORAGE_KEY);
+      removeStoredString(LAST_ROOT_STORAGE_KEY);
     }
 
     bumpCacheVersion();
@@ -9059,11 +9058,11 @@ export function App({ onGoHome }: AppProps) {
       openReplySession((event as CustomEvent).detail);
     }
 
-    window.addEventListener("mindfs:open-reply-session", handleOpenReplySession);
-    openReplySession((window as any).__mindfsPendingReplySession);
-    delete (window as any).__mindfsPendingReplySession;
+    window.addEventListener("amgo:open-reply-session", handleOpenReplySession);
+    openReplySession((window as any).__amgoPendingReplySession);
+    delete (window as any).__amgoPendingReplySession;
     return () => {
-      window.removeEventListener("mindfs:open-reply-session", handleOpenReplySession);
+      window.removeEventListener("amgo:open-reply-session", handleOpenReplySession);
     };
   }, [handleSessionChipClick]);
 
@@ -9837,7 +9836,7 @@ export function App({ onGoHome }: AppProps) {
       if (
         [...paths, ...dirs].some((path) => {
           const normalized = String(path || "").replace(/\\/g, "/").replace(/^\/+/, "");
-          return normalized === ".mindfs/plugins" || normalized.startsWith(".mindfs/plugins/");
+          return normalized === ".amgo/plugins" || normalized.startsWith(".amgo/plugins/");
         })
       ) {
         invalidatePluginsForRoot(rootID);
@@ -10773,9 +10772,7 @@ export function App({ onGoHome }: AppProps) {
     let cancelled = false;
     let settled = false;
     if (isRelayPWAContext() && !isRelayNodePage()) {
-      const lastNodeID = window.localStorage.getItem(
-        RELAY_LAST_NODE_ID_STORAGE_KEY,
-      );
+      const lastNodeID = getStoredString(RELAY_LAST_NODE_ID_STORAGE_KEY);
       if (lastNodeID) {
         window.location.replace(`/n/${lastNodeID}/`);
         return;
@@ -10992,7 +10989,7 @@ export function App({ onGoHome }: AppProps) {
     if (!nodeID) {
       return;
     }
-    window.localStorage.setItem(RELAY_LAST_NODE_ID_STORAGE_KEY, nodeID);
+    setStoredString(RELAY_LAST_NODE_ID_STORAGE_KEY, nodeID);
   }, []);
 
   useEffect(() => {
@@ -13368,7 +13365,7 @@ export function App({ onGoHome }: AppProps) {
             }}
           >
             <SyncIcon
-              style={kanbanRefreshSpin.refreshing ? { animation: "mindfs-update-spin 0.8s linear infinite" } : undefined}
+              style={kanbanRefreshSpin.refreshing ? { animation: "amgo-update-spin 0.8s linear infinite" } : undefined}
             />
           </span>
         </button>
@@ -13578,7 +13575,7 @@ export function App({ onGoHome }: AppProps) {
           alignItems: "center",
           justifyContent: "center",
           padding: 24,
-          background: "var(--mindfs-main-bg, transparent)",
+          background: "var(--amgo-main-bg, transparent)",
         }}
       >
         <section
@@ -13586,7 +13583,7 @@ export function App({ onGoHome }: AppProps) {
             width: "min(720px, 100%)",
             border: "1px solid var(--border-color)",
             borderRadius: 8,
-            background: "var(--mindfs-panel-bg, var(--bg-primary))",
+            background: "var(--amgo-panel-bg, var(--bg-primary))",
             padding: 20,
             display: "flex",
             flexDirection: "column",
@@ -13701,7 +13698,7 @@ export function App({ onGoHome }: AppProps) {
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              background: "var(--mindfs-topbar-bg, transparent)",
+              background: "var(--amgo-topbar-bg, transparent)",
               fontSize: 12,
               color: "var(--text-secondary)",
             }}
@@ -14500,9 +14497,9 @@ export function App({ onGoHome }: AppProps) {
               bottom: 42,
               width: "100%",
               border:
-                "1px solid color-mix(in srgb, var(--mindfs-launcher-error-text) 24%, transparent)",
-              background: "var(--mindfs-launcher-error-bg)",
-              color: "var(--mindfs-launcher-error-text)",
+                "1px solid color-mix(in srgb, var(--amgo-launcher-error-text) 24%, transparent)",
+              background: "var(--amgo-launcher-error-bg)",
+              color: "var(--amgo-launcher-error-text)",
               borderRadius: 8,
               boxShadow: "var(--panel-shadow)",
               padding: "7px 9px",
@@ -14594,7 +14591,7 @@ export function App({ onGoHome }: AppProps) {
                   stroke="currentColor"
                   strokeWidth="3"
                   strokeLinecap="round"
-                  style={{ animation: "mindfs-update-spin 0.9s linear infinite" }}
+                  style={{ animation: "amgo-update-spin 0.9s linear infinite" }}
                 >
                   <path d="M21 12a9 9 0 1 1-6.219-8.56" />
                 </svg>
@@ -15690,7 +15687,7 @@ function TaskQueuedSpinnerIcon() {
       strokeWidth="2.5"
       strokeLinecap="round"
       aria-hidden="true"
-      style={{ animation: "mindfs-update-spin 0.9s linear infinite" }}
+      style={{ animation: "amgo-update-spin 0.9s linear infinite" }}
     >
       <path d="M21 12a9 9 0 1 1-6.2-8.56" />
     </svg>
@@ -15804,7 +15801,7 @@ function taskAuxBadgeStyle(attention = false): React.CSSProperties {
     borderRadius: "5px",
     background: attention ? "rgba(239, 68, 68, 0.10)" : "transparent",
     color: "var(--text-secondary)",
-    animation: attention ? "mindfs-task-ask-user-pulse 2.2s ease-in-out infinite" : "none",
+    animation: attention ? "amgo-task-ask-user-pulse 2.2s ease-in-out infinite" : "none",
   };
 }
 
@@ -15837,7 +15834,7 @@ function taskReplyPulseStyle(): React.CSSProperties {
     boxSizing: "border-box",
     border: "1.5px solid #2563eb",
     background: "#2563eb",
-    animation: "mindfs-bound-pulse 2.2s ease-in-out infinite",
+    animation: "amgo-bound-pulse 2.2s ease-in-out infinite",
     boxShadow: "0 0 0 1.5px rgba(37,99,235,0.14)",
     pointerEvents: "none",
   };

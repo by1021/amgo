@@ -1,4 +1,4 @@
-package com.mindfs.app;
+package com.amgo.app;
 
 import android.Manifest;
 import android.content.Context;
@@ -22,7 +22,7 @@ import com.getcapacitor.annotation.PermissionCallback;
     }
 )
 public class ReplyPollerPlugin extends Plugin {
-    private static final String TAG = "MindFSReplyPoller";
+    private static final String TAG = "amgoReplyPoller";
 
     @PluginMethod
     public void requestPermission(PluginCall call) {

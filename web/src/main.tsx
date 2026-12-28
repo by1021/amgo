@@ -39,7 +39,7 @@ function readableAssetPath(raw: string): string {
   }
 }
 
-function mindFSAssetPath(raw: string): string {
+function amgoAssetPath(raw: string): string {
   const value = String(raw || "").trim();
   if (!value) {
     return "";
@@ -52,7 +52,7 @@ function mindFSAssetPath(raw: string): string {
     const pathname = url.pathname;
     const knownAsset =
       pathname.startsWith("/assets/") ||
-      pathname.startsWith("/mindfs-assets/") ||
+      pathname.startsWith("/amgo-assets/") ||
       pathname === "/favicon.svg" ||
       pathname === "/manifest.webmanifest" ||
       pathname === "/apple-touch-icon.png" ||
@@ -72,7 +72,7 @@ function showFrontendAssetMissingNotice(rawPath: string): void {
     return;
   }
   const path = readableAssetPath(rawPath);
-  const id = "mindfs-asset-missing-notice";
+  const id = "amgo-asset-missing-notice";
   const existing = document.getElementById(id);
   if (existing) {
     const message = existing.querySelector("[data-message]");
@@ -135,7 +135,7 @@ function resourceURLFromEventTarget(target: EventTarget | null): string {
     target.getAttribute("href") ||
     target.getAttribute("poster") ||
     "";
-  return mindFSAssetPath(value);
+  return amgoAssetPath(value);
 }
 
 function dynamicImportFailureURL(reason: unknown): string {
@@ -147,7 +147,7 @@ function dynamicImportFailureURL(reason: unknown): string {
   if (!match?.[0]) {
     return "dynamic module";
   }
-  return mindFSAssetPath(match[0]);
+  return amgoAssetPath(match[0]);
 }
 
 function isNativeLauncherOrigin(): boolean {
@@ -156,9 +156,9 @@ function isNativeLauncherOrigin(): boolean {
   }
   const hostname = window.location.hostname.toLowerCase();
   if (isHarmonyRuntime()) {
-    return hostname === "mindfs.local";
+    return hostname === "amgo.local";
   }
-  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "mindfs.local";
+  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "amgo.local";
 }
 
 function nativeLauncherURL(): string {
@@ -166,11 +166,11 @@ function nativeLauncherURL(): string {
     return "http://localhost";
   }
   if (isHarmonyRuntime()) {
-    return "https://mindfs.local/index.html";
+    return "https://amgo.local/index.html";
   }
   const hostname = window.location.hostname.toLowerCase();
-  if (hostname === "mindfs.local") {
-    return "https://mindfs.local/index.html";
+  if (hostname === "amgo.local") {
+    return "https://amgo.local/index.html";
   }
   return "http://localhost";
 }
@@ -240,7 +240,7 @@ function resolveTopVisibleColor(): string | null {
     return null;
   }
   const safeTopRaw = getComputedStyle(document.documentElement)
-    .getPropertyValue("--mindfs-safe-area-top")
+    .getPropertyValue("--amgo-safe-area-top")
     .trim();
   const safeTop = Number.parseFloat(safeTopRaw) || 0;
   const sampleX = Math.max(1, Math.min(window.innerWidth - 1, window.innerWidth / 2));
@@ -303,7 +303,7 @@ function syncViewportHeight(): void {
     : visualViewport.height;
   let viewportHeight = rawViewportHeight;
   if (isNativeShell) {
-    const imeBottom = readRootPixelVar("--mindfs-ime-bottom");
+    const imeBottom = readRootPixelVar("--amgo-ime-bottom");
     if (imeBottom > 0) {
       largestNativeViewportHeight ||= rawViewportHeight;
     } else {
@@ -316,8 +316,8 @@ function syncViewportHeight(): void {
   const viewportOffsetTop = isNativeShell || !visualViewport
     ? 0
     : Math.max(0, visualViewport.offsetTop || 0);
-  document.documentElement.style.setProperty("--mindfs-viewport-height", `${viewportHeight}px`);
-  document.documentElement.style.setProperty("--mindfs-viewport-offset-top", `${viewportOffsetTop}px`);
+  document.documentElement.style.setProperty("--amgo-viewport-height", `${viewportHeight}px`);
+  document.documentElement.style.setProperty("--amgo-viewport-offset-top", `${viewportOffsetTop}px`);
 }
 
 function syncViewportHeightAfterKeyboardChange(): void {
@@ -410,7 +410,7 @@ function AppRoot() {
     window.addEventListener("orientationchange", syncViewportHeight);
     window.addEventListener("focusin", syncViewportHeightAfterKeyboardChange);
     window.addEventListener("focusout", syncViewportHeightAfterKeyboardChange);
-    window.addEventListener("mindfs:safe-area-updated", syncViewportHeight as EventListener);
+    window.addEventListener("amgo:safe-area-updated", syncViewportHeight as EventListener);
     window.visualViewport?.addEventListener("resize", syncViewportHeight);
     window.visualViewport?.addEventListener("scroll", syncViewportHeight);
     const uninstallIOSKeyboardPanLock = installIOSKeyboardPanLock();
@@ -421,7 +421,7 @@ function AppRoot() {
         window.removeEventListener("orientationchange", syncViewportHeight);
         window.removeEventListener("focusin", syncViewportHeightAfterKeyboardChange);
         window.removeEventListener("focusout", syncViewportHeightAfterKeyboardChange);
-        window.removeEventListener("mindfs:safe-area-updated", syncViewportHeight as EventListener);
+        window.removeEventListener("amgo:safe-area-updated", syncViewportHeight as EventListener);
         window.visualViewport?.removeEventListener("resize", syncViewportHeight);
         window.visualViewport?.removeEventListener("scroll", syncViewportHeight);
         uninstallIOSKeyboardPanLock();
@@ -450,7 +450,7 @@ function AppRoot() {
                 : "#ffffff";
               const rootStyles = getComputedStyle(document.documentElement);
               const color = resolveTopVisibleColor()
-                || normalizeSystemBarColor(rootStyles.getPropertyValue("--mindfs-system-bar-bg"), fallback);
+                || normalizeSystemBarColor(rootStyles.getPropertyValue("--amgo-system-bar-bg"), fallback);
               await StatusBar.setStyle({
                 style: isDarkColor(color) ? Style.Dark : Style.Light,
               });
@@ -494,8 +494,8 @@ function AppRoot() {
             window.visualViewport?.addEventListener("scroll", handleChange);
             window.addEventListener("scroll", handleChange, { passive: true });
             document.addEventListener("visibilitychange", handleChange);
-            window.addEventListener("mindfs:safe-area-updated", handleChange as EventListener);
-            window.addEventListener("mindfs:native-theme-changed", handleChange as EventListener);
+            window.addEventListener("amgo:safe-area-updated", handleChange as EventListener);
+            window.addEventListener("amgo:native-theme-changed", handleChange as EventListener);
             if (typeof media.addEventListener === "function") {
               media.addEventListener("change", handleChange);
               cleanupThemeSync = () => {
@@ -507,8 +507,8 @@ function AppRoot() {
                 window.visualViewport?.removeEventListener("scroll", handleChange);
                 window.removeEventListener("scroll", handleChange);
                 document.removeEventListener("visibilitychange", handleChange);
-                window.removeEventListener("mindfs:safe-area-updated", handleChange as EventListener);
-                window.removeEventListener("mindfs:native-theme-changed", handleChange as EventListener);
+                window.removeEventListener("amgo:safe-area-updated", handleChange as EventListener);
+                window.removeEventListener("amgo:native-theme-changed", handleChange as EventListener);
                 observer.disconnect();
               };
             } else {
@@ -522,8 +522,8 @@ function AppRoot() {
                 window.visualViewport?.removeEventListener("scroll", handleChange);
                 window.removeEventListener("scroll", handleChange);
                 document.removeEventListener("visibilitychange", handleChange);
-                window.removeEventListener("mindfs:safe-area-updated", handleChange as EventListener);
-                window.removeEventListener("mindfs:native-theme-changed", handleChange as EventListener);
+                window.removeEventListener("amgo:safe-area-updated", handleChange as EventListener);
+                window.removeEventListener("amgo:native-theme-changed", handleChange as EventListener);
                 observer.disconnect();
               };
             }
@@ -566,7 +566,7 @@ function AppRoot() {
     window.visualViewport?.addEventListener("resize", onViewportResize);
 
     const onBackRequest = () => {
-      const event = new CustomEvent("mindfs:android-back-request");
+      const event = new CustomEvent("amgo:android-back-request");
       window.dispatchEvent(event);
     };
 
@@ -595,7 +595,7 @@ function AppRoot() {
       window.removeEventListener("orientationchange", syncViewportHeight);
       window.removeEventListener("focusin", syncViewportHeightAfterKeyboardChange);
       window.removeEventListener("focusout", syncViewportHeightAfterKeyboardChange);
-      window.removeEventListener("mindfs:safe-area-updated", syncViewportHeight as EventListener);
+      window.removeEventListener("amgo:safe-area-updated", syncViewportHeight as EventListener);
       window.visualViewport?.removeEventListener("resize", syncViewportHeight);
       window.visualViewport?.removeEventListener("scroll", syncViewportHeight);
       cleanupThemeSync?.();

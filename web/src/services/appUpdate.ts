@@ -27,7 +27,7 @@ type RelayVersionResponse = {
 };
 
 type WindowWithAppInfoBridge = Window & {
-  MindFSAppInfo?: {
+  amgoAppInfo?: {
     getInfo?: () => string;
   };
 };
@@ -106,7 +106,7 @@ async function getAppInfo(): Promise<{ version?: string; build?: string }> {
     return parseNativeJSON(await native.getAppInfo(), {});
   }
   if (isAndroidRuntime()) {
-    const nativeBridge = (window as WindowWithAppInfoBridge).MindFSAppInfo;
+    const nativeBridge = (window as WindowWithAppInfoBridge).amgoAppInfo;
     if (nativeBridge && typeof nativeBridge.getInfo === "function") {
       return parseNativeJSON(nativeBridge.getInfo(), {});
     }
@@ -137,7 +137,7 @@ function pickNativeDownload(payload: RelayVersionResponse, platform: NativePlatf
 }
 
 function defaultPackageFilename(platform: NativePlatform): string {
-  return platform === "harmony" ? "mindfs-harmony.hap" : "mindfs-android.apk";
+  return platform === "harmony" ? "amgo-harmony.hap" : "amgo-android.apk";
 }
 
 export function appPackageLabel(platform = getNativePlatform()): string {

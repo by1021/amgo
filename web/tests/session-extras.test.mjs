@@ -118,10 +118,10 @@ test("handoff template load falls back on missing/broken marker", () => {
 test("renderHandoffPack substitutes values and tolerates empty agent id", () => {
   const rendered = renderHandoffPack(DEFAULT_HANDOFF_TEMPLATE, {
     sessionKey: "1728350000-a1b2c3d4e5f6",
-    jsonlPath: "/mnt/Projects/x/.mindfs/sessions/1728350000-a1b2c3d4e5f6.jsonl",
+    jsonlPath: "/mnt/Projects/x/.amgo/sessions/1728350000-a1b2c3d4e5f6.jsonl",
     agentSessionId: "0197abcd-thread",
   });
-  assert.ok(rendered.includes("/mnt/Projects/x/.mindfs/sessions/1728350000-a1b2c3d4e5f6.jsonl"));
+  assert.ok(rendered.includes("/mnt/Projects/x/.amgo/sessions/1728350000-a1b2c3d4e5f6.jsonl"));
   assert.ok(rendered.includes("1728350000-a1b2c3d4e5f6"));
   assert.ok(rendered.includes("0197abcd-thread"));
   const renderedNoAgent = renderHandoffPack(DEFAULT_HANDOFF_TEMPLATE, {
@@ -135,7 +135,7 @@ test("renderHandoffPack substitutes values and tolerates empty agent id", () => 
 test("templateFromRenderedPack restores placeholders from rendered pack", () => {
   const context = {
     sessionKey: "1728350000-a1b2c3d4e5f6",
-    jsonlPath: "/mnt/x/.mindfs/sessions/1728350000-a1b2c3d4e5f6.jsonl",
+    jsonlPath: "/mnt/x/.amgo/sessions/1728350000-a1b2c3d4e5f6.jsonl",
     agentSessionId: "thread-1",
   };
   const rendered = renderHandoffPack(DEFAULT_HANDOFF_TEMPLATE, context);

@@ -26,8 +26,8 @@ export function openExternalURL(url: string): void {
       console.warn("[platform-navigation] native external browser failed", result);
     }
     const bridge = (window as Window & {
-      MindFSExternalBrowser?: ExternalBrowserBridge;
-    }).MindFSExternalBrowser;
+      amgoExternalBrowser?: ExternalBrowserBridge;
+    }).amgoExternalBrowser;
     if (typeof bridge?.open === "function") {
       const error = bridge.open(url);
       if (!error) {

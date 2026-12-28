@@ -1,7 +1,7 @@
 import { getStoredString, setStoredString } from "./storage";
 
 export const ONBOARDING_VERSION = 2;
-const ONBOARDING_STORAGE_KEY = "mindfs-onboarding-state";
+const ONBOARDING_STORAGE_KEY = "amgo-onboarding-state";
 
 export type OnboardingState = {
   version: number;

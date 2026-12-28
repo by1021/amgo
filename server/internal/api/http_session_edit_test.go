@@ -73,7 +73,7 @@ func TestFailedEditDoesNotReleaseActiveTurn(t *testing.T) {
 
 // Runs as an isolated ACP subprocess. No model requests or real files are used.
 func TestEditACPProcess(t *testing.T) {
-	if os.Getenv("MINDFS_EDIT_ACP_HELPER") != "1" {
+	if os.Getenv("amgo_EDIT_ACP_HELPER") != "1" {
 		return
 	}
 	scanner := bufio.NewScanner(os.Stdin)
@@ -100,7 +100,7 @@ func TestEditACPProcess(t *testing.T) {
 			respond(req.ID, map[string]any{})
 		case "session/prompt":
 			if strings.Contains(string(req.Params), "wrong-message") {
-				_ = os.WriteFile(os.Getenv("MINDFS_EDIT_PROMPT_READY"), []byte("ready"), 0600)
+				_ = os.WriteFile(os.Getenv("amgo_EDIT_PROMPT_READY"), []byte("ready"), 0600)
 				pendingID = req.ID
 				continue
 			}
@@ -135,7 +135,7 @@ func TestEditMessageWhileACPReplyIsRunning(t *testing.T) {
 		t.Fatal(err)
 	}
 	readyPath := filepath.Join(t.TempDir(), "prompt-ready")
-	pool := agent.NewPool(agent.Config{Agents: []agent.Definition{{Name: "edit-test", Protocol: agent.ProtocolACP, Command: executable, Args: []string{"-test.run=^TestEditACPProcess$"}, Env: map[string]string{"MINDFS_EDIT_ACP_HELPER": "1", "MINDFS_EDIT_PROMPT_READY": readyPath}}}})
+	pool := agent.NewPool(agent.Config{Agents: []agent.Definition{{Name: "edit-test", Protocol: agent.ProtocolACP, Command: executable, Args: []string{"-test.run=^TestEditACPProcess$"}, Env: map[string]string{"amgo_EDIT_ACP_HELPER": "1", "amgo_EDIT_PROMPT_READY": readyPath}}}})
 	defer pool.CloseAll()
 	app := &AppContext{Dirs: registry, Agents: pool}
 	m, err := app.GetSessionManager(root.ID)

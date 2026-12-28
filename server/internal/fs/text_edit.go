@@ -143,7 +143,7 @@ func (r RootInfo) WriteEditableFile(path, content, baseRevision string) (ReadRes
 	if err := writable.Close(); err != nil {
 		return ReadResult{}, err
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(abs), ".mindfs-edit-*")
+	tmp, err := os.CreateTemp(filepath.Dir(abs), ".amgo-edit-*")
 	if err != nil {
 		return ReadResult{}, err
 	}

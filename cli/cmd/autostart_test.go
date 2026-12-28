@@ -19,7 +19,7 @@ func TestEnvironmentMapPreservesValuesContainingEquals(t *testing.T) {
 }
 
 func TestRestoredEnvironmentFiltersSessionAndInternalValues(t *testing.T) {
-	for _, key := range []string{"PWD", "SSH_AUTH_SOCK", "TERM_SESSION_ID", "MINDFS_DAEMON", "mindfs_internal_restart"} {
+	for _, key := range []string{"PWD", "SSH_AUTH_SOCK", "TERM_SESSION_ID", "AMGO_DAEMON", "AMGO_internal_restart"} {
 		if !shouldSkipRestoredEnvironment(key) {
 			t.Errorf("shouldSkipRestoredEnvironment(%q) = false", key)
 		}
@@ -31,17 +31,17 @@ func TestRestoredEnvironmentFiltersSessionAndInternalValues(t *testing.T) {
 
 func TestApplyEnvironmentPreservesCurrentSystemIdentity(t *testing.T) {
 	t.Setenv("HOME", "/current/home")
-	t.Setenv("MINDFS_AUTOSTART_TEST", "old")
+	t.Setenv("AMGO_AUTOSTART_TEST", "old")
 	t.Setenv("PATH", os.Getenv("PATH"))
 	applyEnvironment(map[string]string{
-		"HOME":                  "/snapshot/home",
-		"MINDFS_AUTOSTART_TEST": "new",
-		"PATH":                  "/snapshot/bin",
+		"HOME":                "/snapshot/home",
+		"AMGO_AUTOSTART_TEST": "new",
+		"PATH":                "/snapshot/bin",
 	}, true)
 	if got := os.Getenv("HOME"); got != "/current/home" {
 		t.Fatalf("HOME = %q, want current system value", got)
 	}
-	if got := os.Getenv("MINDFS_AUTOSTART_TEST"); got != "old" {
+	if got := os.Getenv("AMGO_AUTOSTART_TEST"); got != "old" {
 		t.Fatalf("internal test variable = %q, want skipped current value", got)
 	}
 	if got := os.Getenv("PATH"); got != "/snapshot/bin" {

@@ -16,14 +16,14 @@ import (
 //
 // Run example:
 //
-//	MINDFS_RUN_REAL_AGENT=1 go test ./server/internal/agent -run TestRealAgentInteraction -v
+//	amgo_RUN_REAL_AGENT=1 go test ./server/internal/agent -run TestRealAgentInteraction -v
 //
 // Optional overrides:
 //
-//	MINDFS_IT_AGENT_NAME=codex
+//	amgo_IT_AGENT_NAME=codex
 func TestRealAgentInteraction(t *testing.T) {
-	if os.Getenv("MINDFS_RUN_REAL_AGENT") != "1" {
-		t.Skip("set MINDFS_RUN_REAL_AGENT=1 to run real agent interaction test")
+	if os.Getenv("amgo_RUN_REAL_AGENT") != "1" {
+		t.Skip("set amgo_RUN_REAL_AGENT=1 to run real agent interaction test")
 	}
 
 	cfg, err := LoadConfig("")
@@ -33,7 +33,7 @@ func TestRealAgentInteraction(t *testing.T) {
 
 	agentName, ok := selectConfiguredAgent(cfg)
 	if !ok {
-		t.Skip("no runnable configured ACP agent found (set MINDFS_IT_AGENT_NAME)")
+		t.Skip("no runnable configured ACP agent found (set amgo_IT_AGENT_NAME)")
 	}
 
 	pool := NewPool(cfg)
@@ -57,7 +57,7 @@ func TestRealAgentInteraction(t *testing.T) {
 }
 
 func selectConfiguredAgent(cfg Config) (string, bool) {
-	want := strings.TrimSpace(os.Getenv("MINDFS_IT_AGENT_NAME"))
+	want := strings.TrimSpace(os.Getenv("amgo_IT_AGENT_NAME"))
 	if want != "" {
 		def, ok := cfg.GetAgent(want)
 		if !ok {

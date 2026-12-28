@@ -65,7 +65,7 @@ for (const width of [390, 1280]) for (const view of ["single", "grouped", "flat"
   page.setDefaultTimeout(10000);
   const requests = [];
   let fail = true;
-  await page.addInitScript(view => { if (view === "flat") localStorage.setItem("mindfs-project-session-view", "flat"); }, view);
+  await page.addInitScript(view => { if (view === "flat") localStorage.setItem("amgo-project-session-view", "flat"); }, view);
   await page.route("**/api/**", route => {
     if (route.request().url().includes("/child/detach")) {
       requests.push({ url: route.request().url(), method: route.request().method() });

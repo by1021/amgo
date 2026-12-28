@@ -8,8 +8,8 @@ export const DEFAULT_REPLY_INFO_PREFERENCES = {
   context: true,
 };
 export type ReplyInfoPreferences = typeof DEFAULT_REPLY_INFO_PREFERENCES;
-const storageKey = "mindfs-mobile-reply-info";
-const changeEvent = "mindfs-mobile-reply-info-change";
+const storageKey = "amgo-mobile-reply-info";
+const changeEvent = "amgo-mobile-reply-info-change";
 
 function readStoredValue(): string | null {
   try {

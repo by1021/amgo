@@ -329,7 +329,7 @@ func (s *Service) executeManagedTurn(ctx context.Context, store *TaskStore, t Ta
 	if len(inbox) > 0 && (messageTurn || (key == t.MainSessionKey && run.Trigger == "events")) {
 		prompt = taskMessagesPrompt(inbox)
 	}
-	prompt += "\n\nRead mindfs -orchestration for CLI usage. Report with -from-task; set completed: true when the current stage is complete."
+	prompt += "\n\nRead amgo -orchestration for CLI usage. Report with -from-task; set completed: true when the current stage is complete."
 	exec.Prompt = prompt
 	t.MainSessionKey = key
 	run.SessionKey = key

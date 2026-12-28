@@ -23,7 +23,7 @@ import (
 	"amgo/server/internal/relay"
 )
 
-const transferFormat = "mindfs-user-config"
+const transferFormat = "amgo-user-config"
 const transferMaxBytes = 32 << 20
 
 var configTransferMu sync.Mutex
@@ -383,7 +383,7 @@ func (h *HTTPHandler) importConfig(a configArchive, categories []string) (bool, 
 				return false, err
 			}
 			// Validate with the existing store before changing any live file.
-			tmp, err := os.MkdirTemp("", "mindfs-template-check-")
+			tmp, err := os.MkdirTemp("", "amgo-template-check-")
 			if err != nil {
 				return false, err
 			}
@@ -631,7 +631,7 @@ func atomicTransferWrite(path string, data []byte, mode os.FileMode) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
-	f, err := os.CreateTemp(filepath.Dir(path), ".mindfs-import-*")
+	f, err := os.CreateTemp(filepath.Dir(path), ".amgo-import-*")
 	if err != nil {
 		return err
 	}

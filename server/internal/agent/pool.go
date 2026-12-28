@@ -62,7 +62,7 @@ func NewPool(cfg Config) *Pool {
 }
 
 // SupportsDeveloperInstructions reports whether the configured transport can
-// carry MindFS instructions outside the user-message history.
+// carry amgo instructions outside the user-message history.
 func (p *Pool) SupportsDeveloperInstructions(agentName string) bool {
 	if p == nil {
 		return false
@@ -198,7 +198,7 @@ func (p *Pool) BeginSessionUse(sessionKey string) func() {
 }
 
 // ReleaseIdleSessions closes inactive runtime sessions without changing the
-// persisted MindFS session or its closed_at metadata.
+// persisted amgo session or its closed_at metadata.
 type IdleReleaseResult struct {
 	ReleasedSessions int `json:"released_sessions"`
 	FailedSessions   int `json:"failed_sessions"`

@@ -2,13 +2,13 @@ import { UIAbility, Want } from '@kit.AbilityKit';
 import { webview } from '@kit.ArkWeb';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
-import { MindFSNativeBridge } from '../native/MindFSNativeBridge';
+import { amgoNativeBridge } from '../native/amgoNativeBridge';
 
 const DOMAIN = 0x4d46;
 
 export default class EntryAbility extends UIAbility {
   onCreate(want: Want): void {
-    MindFSNativeBridge.handleLaunchWant(want);
+    amgoNativeBridge.handleLaunchWant(want);
   }
 
   private updateSystemSafeArea(mainWindow: window.Window, reason: string, area?: window.AvoidArea): void {
@@ -33,17 +33,17 @@ export default class EntryAbility extends UIAbility {
       } catch (_error) {
       }
       top = top > 0 ? Math.max(24, top) : 24;
-      MindFSNativeBridge.setSystemSafeArea(top, bottom);
+      amgoNativeBridge.setSystemSafeArea(top, bottom);
       hilog.info(
         DOMAIN,
-        'MindFS',
+        'amgo',
         'safe area updated reason=%{public}s top=%{public}d bottom=%{public}d',
         reason,
         top,
         bottom
       );
     } catch (error) {
-      hilog.warn(DOMAIN, 'MindFS', 'updateSystemSafeArea failed: %{public}s', JSON.stringify(error));
+      hilog.warn(DOMAIN, 'amgo', 'updateSystemSafeArea failed: %{public}s', JSON.stringify(error));
     }
   }
 
@@ -55,7 +55,7 @@ export default class EntryAbility extends UIAbility {
           this.updateSystemSafeArea(mainWindow, 'systemAvoidAreaChange', area);
         });
       } catch (error) {
-        hilog.warn(DOMAIN, 'MindFS', 'systemAvoidAreaChange listener failed: %{public}s', JSON.stringify(error));
+        hilog.warn(DOMAIN, 'amgo', 'systemAvoidAreaChange listener failed: %{public}s', JSON.stringify(error));
       }
       this.updateSystemSafeArea(mainWindow, 'initial');
       void mainWindow.setWindowLayoutFullScreen(true)
@@ -66,7 +66,7 @@ export default class EntryAbility extends UIAbility {
           }, 250);
         })
         .catch((error: Error) => {
-          hilog.warn(DOMAIN, 'MindFS', 'setWindowLayoutFullScreen failed: %{public}s', JSON.stringify(error));
+          hilog.warn(DOMAIN, 'amgo', 'setWindowLayoutFullScreen failed: %{public}s', JSON.stringify(error));
         });
       void mainWindow.setWindowSystemBarProperties({
         statusBarColor: '#00000000',
@@ -76,10 +76,10 @@ export default class EntryAbility extends UIAbility {
         isStatusBarLightIcon: false,
         isNavigationBarLightIcon: false
       }).catch((error: Error) => {
-        hilog.warn(DOMAIN, 'MindFS', 'setWindowSystemBarProperties failed: %{public}s', JSON.stringify(error));
+        hilog.warn(DOMAIN, 'amgo', 'setWindowSystemBarProperties failed: %{public}s', JSON.stringify(error));
       });
     } catch (error) {
-      hilog.warn(DOMAIN, 'MindFS', 'configureWindow failed: %{public}s', JSON.stringify(error));
+      hilog.warn(DOMAIN, 'amgo', 'configureWindow failed: %{public}s', JSON.stringify(error));
     }
   }
 
@@ -87,26 +87,26 @@ export default class EntryAbility extends UIAbility {
     this.configureWindow(windowStage);
     windowStage.loadContent('pages/Index', (error) => {
       if (error.code) {
-        hilog.error(DOMAIN, 'MindFS', 'Failed to load content: %{public}d %{public}s', error.code, error.message);
+        hilog.error(DOMAIN, 'amgo', 'Failed to load content: %{public}d %{public}s', error.code, error.message);
       }
     });
   }
 
   onForeground(): void {
-    MindFSNativeBridge.setAppForeground(true);
+    amgoNativeBridge.setAppForeground(true);
   }
 
   onBackground(): void {
     try {
       webview.WebCookieManager.saveCookieSync();
     } catch (error) {
-      hilog.warn(DOMAIN, 'MindFS', 'save cookies on background failed: %{public}s', JSON.stringify(error));
+      hilog.warn(DOMAIN, 'amgo', 'save cookies on background failed: %{public}s', JSON.stringify(error));
     }
-    MindFSNativeBridge.setAppForeground(false);
-    MindFSNativeBridge.resumeConfiguredReplyPolling('background');
+    amgoNativeBridge.setAppForeground(false);
+    amgoNativeBridge.resumeConfiguredReplyPolling('background');
   }
 
   onNewWant(want: Want): void {
-    MindFSNativeBridge.handleLaunchWant(want);
+    amgoNativeBridge.handleLaunchWant(want);
   }
 }

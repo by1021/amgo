@@ -26,7 +26,7 @@ func TestNotifyPayloadPassesJSONOnStdin(t *testing.T) {
 	service := NewService(Config{Script: scriptPath, Timeout: time.Second})
 	service.NotifyPayload(context.Background(), notify.Payload{
 		Type:  "session.done",
-		Title: "MindFS",
+		Title: "amgo",
 		Data:  map[string]any{"eventId": "event-1"},
 	})
 

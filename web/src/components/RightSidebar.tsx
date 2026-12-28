@@ -17,7 +17,7 @@ export function RightSidebar({ children }: RightSidebarProps) {
           alignItems: "center",
           justifyContent: "space-between",
           borderBottom: "1px solid var(--border-color)",
-          background: "var(--mindfs-topbar-bg, transparent)",
+          background: "var(--amgo-topbar-bg, transparent)",
           position: "sticky",
           top: 0,
           zIndex: 2,

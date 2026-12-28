@@ -21,12 +21,12 @@ func installPlatformAutoStart(exe string, args []string, _ string) (string, erro
 	}
 	script := "& '" + strings.ReplaceAll(exe, "'", "''") + "' " + strings.Join(powershellArgs, " ")
 	command := windowsCommandLine([]string{"powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", script})
-	reg := exec.Command("reg.exe", "add", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "MindFS", "/t", "REG_SZ", "/d", command, "/f")
+	reg := exec.Command("reg.exe", "add", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "amgo", "/t", "REG_SZ", "/d", command, "/f")
 	reg.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	if output, err := reg.CombinedOutput(); err != nil {
 		return "", fmt.Errorf("register Windows startup item: %s", strings.TrimSpace(string(output)))
 	}
-	return `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MindFS`, nil
+	return `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\amgo`, nil
 }
 
 func detectedPlatformShell() string {
@@ -72,7 +72,7 @@ func windowsParentShell() string {
 }
 
 func removePlatformAutoStart() error {
-	reg := exec.Command("reg.exe", "delete", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "MindFS", "/f")
+	reg := exec.Command("reg.exe", "delete", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "amgo", "/f")
 	reg.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	output, err := reg.CombinedOutput()
 	if err != nil {

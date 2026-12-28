@@ -72,12 +72,12 @@ type FileResponse = {
   file?: FilePayload | null;
 };
 
-const DB_NAME = "mindfs-file-cache";
+const DB_NAME = "amgo-file-cache";
 const DB_VERSION = 1;
 const STORE_NAME = "files";
 const GIT_DIFF_CACHE_VERSION = "v2";
 const MAX_CACHE_ENTRIES = 200;
-const LS_RECORD_PREFIX = "mindfs-file-cache-record:";
+const LS_RECORD_PREFIX = "amgo-file-cache-record:";
 const LS_MAX_RECORD_BYTES = 256 * 1024;
 const LS_MAX_RECORDS = 50;
 
@@ -681,9 +681,9 @@ export async function getStreamingFileURL(params: { rootId: string; path: string
   const url = new URL(withRawFlag(buildFileURL(params.rootId, params.path, "full", 0)), window.location.origin);
   if (e2eeService.isRequired()) {
     const headers = await e2eeService.fileProofHeaders("GET", url.toString());
-    url.searchParams.set("e2ee_client_id", headers.get("X-MindFS-Client-ID") || "");
-    url.searchParams.set("e2ee_ts", headers.get("X-MindFS-TS") || "");
-    url.searchParams.set("e2ee_proof", headers.get("X-MindFS-Proof") || "");
+    url.searchParams.set("e2ee_client_id", headers.get("X-amgo-Client-ID") || "");
+    url.searchParams.set("e2ee_ts", headers.get("X-amgo-TS") || "");
+    url.searchParams.set("e2ee_proof", headers.get("X-amgo-Proof") || "");
   }
   return url.origin === window.location.origin ? `${url.pathname}${url.search}` : url.toString();
 }

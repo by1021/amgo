@@ -1171,7 +1171,7 @@ func (s *Service) BuildPrompt(in BuildPromptInput) string {
 	clientCtx := in.ClientContext
 	prompt := buildUserPrompt(in.Message, clientCtx)
 	if strings.TrimSpace(clientCtx.PluginCatalog) != "" {
-		pluginDir := ".mindfs/plugins"
+		pluginDir := ".amgo/plugins"
 		if in.Manager != nil && in.Manager.Root().EffectiveMetaLocation() == fs.MetaLocationHome {
 			pluginDir = filepath.Join(in.Manager.Root().MetaDir(), "plugins")
 		}
@@ -1180,11 +1180,11 @@ func (s *Service) BuildPrompt(in BuildPromptInput) string {
 		prompt = appendReplyTips(prompt)
 	}
 	if in.IsInitial && in.Manager != nil && in.Session != nil {
-		prompt += fmt.Sprintf("\n\nMindFS context: root_id=%s session_key=%s", in.Manager.Root().ID, in.Session.Key)
+		prompt += fmt.Sprintf("\n\namgo context: root_id=%s session_key=%s", in.Manager.Root().ID, in.Session.Key)
 		if in.Session.TaskID != "" {
 			prompt += " task_id=" + in.Session.TaskID
 		}
-		prompt += ". Use MindFS task orchestration only when the user explicitly requests it or clearly expresses intent to use it. General requests to plan, split, or execute work, task complexity, and the presence of this context do not imply that intent. Only when that intent is clear, read mindfs -orchestration; create a task group with this parent session_key, then create ordinary template tasks in that group.\n"
+		prompt += ". Use amgo task orchestration only when the user explicitly requests it or clearly expresses intent to use it. General requests to plan, split, or execute work, task complexity, and the presence of this context do not imply that intent. Only when that intent is clear, read amgo -orchestration; create a task group with this parent session_key, then create ordinary template tasks in that group.\n"
 	}
 	return prependSwitchHint(in, prompt)
 }

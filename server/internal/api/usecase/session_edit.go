@@ -56,7 +56,7 @@ func ValidateEditTarget(current *session.Session, in EditSessionMessageInput) (s
 
 // PrepareEditedSession runs after the HTTP layer has stopped the current job
 // and reserved this session against queued sends. It reuses native fork-point
-// resolution without creating a second MindFS session.
+// resolution without creating a second amgo session.
 func (s *Service) PrepareEditedSession(ctx context.Context, in EditSessionMessageInput) (*session.Session, session.Exchange, error) {
 	lock := getSessionSendLock(in.Key)
 	lock.Lock()

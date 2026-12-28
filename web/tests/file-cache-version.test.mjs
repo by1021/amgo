@@ -22,7 +22,7 @@ globalThis.window = { localStorage: {
 } };
 const oldKey = "r::long.md::incremental::0";
 const oldFile = { root: "r", path: "long.md", name: "long.md", content: "old chunk", size: 200000, encoding: "utf-8", truncated: true, mtime: "2026-10-28T00:00:00Z" };
-records.set(`mindfs-file-cache-record:${oldKey}`, JSON.stringify({
+records.set(`amgo-file-cache-record:${oldKey}`, JSON.stringify({
   key: oldKey, rootId: "r", path: "long.md", readMode: "incremental", cursor: 0, touchedAt: 1, file: oldFile,
 }));
 const { fetchFile, getCachedFile, invalidateFileCache } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString("base64")}`);

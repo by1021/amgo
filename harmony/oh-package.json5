@@ -1,10 +1,10 @@
 {
   "modelVersion": "5.0.0",
-  "name": "mindfs-harmony",
-  "version": "0.1.0",
-  "description": "MindFS HarmonyOS NEXT shell",
+  "name": "amgo-harmony",
+  "version": "0.1.1",
+  "description": "amgo HarmonyOS NEXT shell",
   "main": "",
-  "author": "MindFS",
+  "author": "amgo",
   "license": "MIT",
   "dependencies": {},
   "devDependencies": {}

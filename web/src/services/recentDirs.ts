@@ -8,7 +8,7 @@ export type RecentDirEntry = {
   at: number;
 };
 
-export const RECENT_DIRS_STORAGE_KEY = "mindfs-recent-dirs";
+export const RECENT_DIRS_STORAGE_KEY = "amgo-recent-dirs";
 export const RECENT_DIRS_LIMIT = 8;
 
 function recentDirsStorageKey(): string {

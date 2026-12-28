@@ -40,7 +40,7 @@ func processExistsPlatform(pid int) bool {
 	return proc.Signal(syscall.Signal(0)) == nil
 }
 
-func findListeningMindfsPID(addr string) (int, error) {
+func findListeningamgoPID(addr string) (int, error) {
 	_, port, err := net.SplitHostPort(addr)
 	if err != nil {
 		port = strings.TrimPrefix(addr, ":")
@@ -67,7 +67,7 @@ func findListeningMindfsPID(addr string) (int, error) {
 			command = ""
 		case 'c':
 			command = string(line[1:])
-			if pid > 0 && command == "mindfs" {
+			if pid > 0 && command == "amgo" {
 				return pid, nil
 			}
 		}

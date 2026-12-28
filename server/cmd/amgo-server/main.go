@@ -19,7 +19,7 @@ func main() {
 	addr := flag.String("addr", "127.0.0.1:7331", "listen address")
 	noRelayer := flag.Bool("no-relayer", false, "disable relay integration")
 	webPushFlag := flag.Bool("web-push", true, "enable PWA Web Push notifications")
-	configFlag := flag.String("config", "", "mindfs startup config file; command-line flags override file values")
+	configFlag := flag.String("config", "", "amgo startup config file; command-line flags override file values")
 	agentConfigFlag := flag.String("agent-config", "", "extra agents.json file")
 	notifyScriptFlag := flag.String("notify-script", "", "executable script for notification events; receives JSON payload on stdin")
 	uiTitle := flag.String("title", "amgo", "browser tab title for the web UI; useful to tell multiple instances apart")

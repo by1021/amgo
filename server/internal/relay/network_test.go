@@ -21,9 +21,9 @@ import (
 func TestRelayNetworkProxy(t *testing.T) {
 	// ProxyFromEnvironment caches its environment. Run this test in a fresh
 	// process so unrelated tests and the developer's proxy do not affect it.
-	if os.Getenv("MINDFS_TEST_RELAY_PROXY") != "1" {
+	if os.Getenv("amgo_TEST_RELAY_PROXY") != "1" {
 		cmd := exec.Command(os.Args[0], "-test.run=^TestRelayNetworkProxy$")
-		cmd.Env = append(os.Environ(), "MINDFS_TEST_RELAY_PROXY=1")
+		cmd.Env = append(os.Environ(), "amgo_TEST_RELAY_PROXY=1")
 		if output, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("proxy test: %v\n%s", err, output)
 		}

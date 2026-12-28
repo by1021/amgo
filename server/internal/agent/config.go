@@ -11,7 +11,7 @@ import (
 	configpkg "amgo/server/internal/config"
 )
 
-const configPathEnvKey = "MINDFS_AGENTS_CONFIG"
+const configPathEnvKey = "amgo_AGENTS_CONFIG"
 
 // Config holds all agent configurations.
 type Config struct {

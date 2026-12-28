@@ -195,7 +195,7 @@ func newClient(opts OpenOptions) *codexsdk.Codex {
 		Env:                   opts.Env,
 		Verbose:               true,
 	}
-	// MindFS already owns the idle-release policy. Codex's additional retention
+	// amgo already owns the idle-release policy. Codex's additional retention
 	// period would keep unsubscribed threads loaded (and locked by this process).
 	codexOptions.AppServerArgs = append(append([]string{}, opts.Args...), "-c", "thread_unload_delay_secs=0")
 	return codexsdk.NewCodex(codexOptions)

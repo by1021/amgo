@@ -305,7 +305,7 @@ export function GitStatusPanel({
     <section style={{ padding: 0, flexShrink: 0, minWidth: 0 }}>
       {showHeader ? (
       <div
-        className="mindfs-git-status-header"
+        className="amgo-git-status-header"
         style={{
           display: "grid",
           gridTemplateColumns: "minmax(0, 1fr) auto",
@@ -341,13 +341,13 @@ export function GitStatusPanel({
           {status?.branch ? (
             <div
               ref={branchMenuRef}
-              className={compact ? "mindfs-git-branch-wrap mindfs-git-branch-wrap-compact" : "mindfs-git-branch-wrap"}
+              className={compact ? "amgo-git-branch-wrap amgo-git-branch-wrap-compact" : "amgo-git-branch-wrap"}
               data-branch-tooltip={branchMenuOpen ? undefined : status.branch}
               style={{ position: "relative", minWidth: 0, flex: "1 1 auto", maxWidth: "100%" }}
             >
               <button
                 type="button"
-                className="mindfs-git-branch-button"
+                className="amgo-git-branch-button"
                 aria-label={`当前分支：${status.branch}`}
                 onClick={() => {
                   if (enableBranchMenu && rootId && onSwitchBranch) {
@@ -368,7 +368,7 @@ export function GitStatusPanel({
                   cursor: enableBranchMenu && rootId && onSwitchBranch ? "pointer" : "default",
                 }}
               >
-                <span className="mindfs-git-branch-label" style={{ fontSize: "12px", fontWeight: 600 }}>
+                <span className="amgo-git-branch-label" style={{ fontSize: "12px", fontWeight: 600 }}>
                   {status.branch}
                 </span>
                 {enableBranchMenu && onSwitchBranch ? (

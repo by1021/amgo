@@ -1,37 +1,37 @@
 import { webview } from '@kit.ArkWeb';
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { MindFSNativeBridge } from '../native/MindFSNativeBridge';
+import { amgoNativeBridge } from '../native/amgoNativeBridge';
 
 @Entry
 @Component
 struct Index {
   private controller: webview.WebviewController = new webview.WebviewController();
-  private bridge: MindFSNativeBridge = new MindFSNativeBridge();
-  private readonly appOrigin: string = 'https://mindfs.local/';
+  private bridge: amgoNativeBridge = new amgoNativeBridge();
+  private readonly appOrigin: string = 'https://amgo.local/';
   private activeNodeBaseUrl: string = '';
   private nativeBridgeRegistered: boolean = false;
 
   aboutToAppear(): void {
     this.bridge.setContext(getContext(this) as common.UIAbilityContext);
-    MindFSNativeBridge.setPendingReplySessionDispatcher((rawSession: string): void => {
+    amgoNativeBridge.setPendingReplySessionDispatcher((rawSession: string): void => {
       this.dispatchPendingReplySession(rawSession);
     });
-    MindFSNativeBridge.setReplyPollerConfigSyncer((reason: string, done: () => void): void => {
+    amgoNativeBridge.setReplyPollerConfigSyncer((reason: string, done: () => void): void => {
       this.syncLatestReplyPollerConfigFromPage(reason, done);
     });
   }
 
   aboutToDisappear(): void {
     this.saveWebCookies();
-    MindFSNativeBridge.setPendingReplySessionDispatcher(undefined);
-    MindFSNativeBridge.setReplyPollerConfigSyncer(undefined);
+    amgoNativeBridge.setPendingReplySessionDispatcher(undefined);
+    amgoNativeBridge.setReplyPollerConfigSyncer(undefined);
     try {
-      this.controller.deleteJavaScriptRegister('MindFSNative');
-      this.controller.deleteJavaScriptRegister('MindFSHarmony');
-      this.controller.deleteJavaScriptRegister('MindFSLauncherNodeSync');
+      this.controller.deleteJavaScriptRegister('amgoNative');
+      this.controller.deleteJavaScriptRegister('amgoHarmony');
+      this.controller.deleteJavaScriptRegister('amgoLauncherNodeSync');
     } catch (error) {
-      console.warn(`MindFS delete JS bridge failed: ${JSON.stringify(error)}`);
+      console.warn(`amgo delete JS bridge failed: ${JSON.stringify(error)}`);
     }
   }
 
@@ -42,23 +42,23 @@ struct Index {
         try {
           var raw = ${rawLiteral};
           var detail = JSON.parse(raw);
-          window.__mindfsPendingReplySession = detail;
+          window.__amgoPendingReplySession = detail;
           var count = 0;
           function dispatch() {
             count += 1;
-            window.__mindfsPendingReplySession = detail;
-            window.dispatchEvent(new CustomEvent('mindfs:open-reply-session', { detail: detail }));
+            window.__amgoPendingReplySession = detail;
+            window.dispatchEvent(new CustomEvent('amgo:open-reply-session', { detail: detail }));
             if (count < 12) {
               window.setTimeout(dispatch, 250);
             }
           }
           dispatch();
         } catch (error) {
-          console.error('[MindFS pending reply session] inject failed ' + String(error && (error.stack || error.message || error)));
+          console.error('[amgo pending reply session] inject failed ' + String(error && (error.stack || error.message || error)));
         }
       })();
     `).catch((error: Error) => {
-      console.warn(`MindFS pending reply session JS inject failed: ${JSON.stringify(error)}`);
+      console.warn(`amgo pending reply session JS inject failed: ${JSON.stringify(error)}`);
     });
   }
 
@@ -88,13 +88,13 @@ struct Index {
     }
     const methodList = this.nativeBridgeMethodList();
     try {
-      this.controller.registerJavaScriptProxy(this.bridge, 'MindFSNative', methodList);
-      this.controller.registerJavaScriptProxy(this.bridge, 'MindFSHarmony', methodList);
-      this.controller.registerJavaScriptProxy(this.bridge, 'MindFSLauncherNodeSync', ['storeRelayNodes']);
+      this.controller.registerJavaScriptProxy(this.bridge, 'amgoNative', methodList);
+      this.controller.registerJavaScriptProxy(this.bridge, 'amgoHarmony', methodList);
+      this.controller.registerJavaScriptProxy(this.bridge, 'amgoLauncherNodeSync', ['storeRelayNodes']);
       this.nativeBridgeRegistered = true;
       return true;
     } catch (error) {
-      console.warn(`MindFS register JS bridge failed: ${JSON.stringify(error)}`);
+      console.warn(`amgo register JS bridge failed: ${JSON.stringify(error)}`);
       return false;
     }
   }
@@ -103,7 +103,7 @@ struct Index {
     try {
       webview.WebCookieManager.saveCookieSync();
     } catch (error) {
-      console.warn(`MindFS save cookies failed: ${JSON.stringify(error)}`);
+      console.warn(`amgo save cookies failed: ${JSON.stringify(error)}`);
     }
   }
 
@@ -229,7 +229,7 @@ struct Index {
     this.bridge.setNodeViewActive(true);
     const error = this.bridge.configureReplyPoller(JSON.stringify({ apiBaseUrl }));
     if (error) {
-      console.warn(`MindFS configure reply poller from page failed: ${error}`);
+      console.warn(`amgo configure reply poller from page failed: ${error}`);
     }
   }
 
@@ -237,7 +237,7 @@ struct Index {
     this.controller.runJavaScript(`
       (function(){
         try {
-          var latest = window.__mindfsLatestReplyPollerConfig || null;
+          var latest = window.__amgoLatestReplyPollerConfig || null;
           if (!latest) {
             return '';
           }
@@ -262,16 +262,16 @@ struct Index {
         if (configRaw.startsWith('{')) {
           const error = this.bridge.configureReplyPoller(configRaw);
           if (error) {
-            hilog.warn(0x4d46, 'MindFS', 'reply poller page config sync failed reason=%{public}s error=%{public}s', reason, error);
+            hilog.warn(0x4d46, 'amgo', 'reply poller page config sync failed reason=%{public}s error=%{public}s', reason, error);
           } else {
-            hilog.info(0x4d46, 'MindFS', 'reply poller page config synced reason=%{public}s rawLength=%{public}d', reason, configRaw.length);
+            hilog.info(0x4d46, 'amgo', 'reply poller page config synced reason=%{public}s rawLength=%{public}d', reason, configRaw.length);
           }
         } else {
-          hilog.warn(0x4d46, 'MindFS', 'reply poller page config missing reason=%{public}s rawLength=%{public}d', reason, rawText.length);
+          hilog.warn(0x4d46, 'amgo', 'reply poller page config missing reason=%{public}s rawLength=%{public}d', reason, rawText.length);
         }
       })
       .catch((error: Error) => {
-        hilog.warn(0x4d46, 'MindFS', 'reply poller page config read failed reason=%{public}s error=%{public}s', reason, JSON.stringify(error));
+        hilog.warn(0x4d46, 'amgo', 'reply poller page config read failed reason=%{public}s error=%{public}s', reason, JSON.stringify(error));
       })
       .finally(() => {
         done();
@@ -367,7 +367,7 @@ struct Index {
       response.setResponseData(data.buffer as ArrayBuffer);
       return response;
     } catch (error) {
-      console.error(`MindFS rawfile response failed: ${rawFilePath} ${JSON.stringify(error)}`);
+      console.error(`amgo rawfile response failed: ${rawFilePath} ${JSON.stringify(error)}`);
       return this.createTextResponse(404, 'Not Found', 'text/plain', 'Not Found');
     }
   }
@@ -379,7 +379,7 @@ struct Index {
       (function(){
         try {
           var rawNativeSafeArea = ${rawSafeAreaLiteral};
-          window.__MIND_FS_NATIVE_PLATFORM__ = 'harmony';
+          window.__AMGO_NATIVE_PLATFORM__ = 'harmony';
           if (!window.Capacitor) {
             window.Capacitor = {
               isNativePlatform: function(){ return true; },
@@ -394,11 +394,11 @@ struct Index {
               window.Capacitor.getPlatform = function(){ return 'harmony'; };
             }
           }
-          if (window.MindFSNative) {
-            window.MindFSNative.platform = 'harmony';
+          if (window.amgoNative) {
+            window.amgoNative.platform = 'harmony';
           }
-          if (window.MindFSHarmony) {
-            window.MindFSHarmony.platform = 'harmony';
+          if (window.amgoHarmony) {
+            window.amgoHarmony.platform = 'harmony';
           }
           (function(){
             var cap = window.Capacitor = window.Capacitor || {};
@@ -422,9 +422,9 @@ struct Index {
               if (pluginName === 'ReplyPoller' && methodName === 'configure') {
                 return new Promise(function(resolve, reject) {
                   try {
-                    var bridge = window.MindFSNative || window.MindFSHarmony || null;
+                    var bridge = window.amgoNative || window.amgoHarmony || null;
                     if (!bridge || typeof bridge.configureReplyPoller !== 'function') {
-                      reject(new Error('MindFS native bridge unavailable'));
+                      reject(new Error('amgo native bridge unavailable'));
                       return;
                     }
                     var raw = typeof options === 'string' ? options : JSON.stringify(options || {});
@@ -444,21 +444,21 @@ struct Index {
               }
               return Promise.reject(new Error('"' + pluginName + '" plugin is not implemented on harmony'));
             };
-            window.MindFSReplyPoller = {
+            window.amgoReplyPoller = {
               configure: function(payload) {
-                var bridge = window.MindFSNative || window.MindFSHarmony || null;
+                var bridge = window.amgoNative || window.amgoHarmony || null;
                 if (!bridge || typeof bridge.configureReplyPoller !== 'function') {
                   return;
                 }
                 bridge.configureReplyPoller(typeof payload === 'string' ? payload : JSON.stringify(payload || {}));
               }
             };
-            window.dispatchEvent(new CustomEvent('mindfs:native-bridge-ready', { detail: { platform: 'harmony' } }));
+            window.dispatchEvent(new CustomEvent('amgo:native-bridge-ready', { detail: { platform: 'harmony' } }));
             window.setTimeout(function(){
-              window.dispatchEvent(new CustomEvent('mindfs:native-bridge-ready', { detail: { platform: 'harmony' } }));
+              window.dispatchEvent(new CustomEvent('amgo:native-bridge-ready', { detail: { platform: 'harmony' } }));
             }, 250);
             window.setTimeout(function(){
-              window.dispatchEvent(new CustomEvent('mindfs:native-bridge-ready', { detail: { platform: 'harmony' } }));
+              window.dispatchEvent(new CustomEvent('amgo:native-bridge-ready', { detail: { platform: 'harmony' } }));
             }, 1000);
           })();
           (function(){
@@ -479,9 +479,9 @@ struct Index {
               var area = parseSafeArea(raw);
               var top = Math.max(0, Number(area && area.top) || 0);
               var bottom = Math.max(0, Number(area && area.bottom) || 0);
-              document.documentElement.style.setProperty('--mindfs-safe-area-top', top + 'px');
-              document.documentElement.style.setProperty('--mindfs-safe-area-bottom', bottom + 'px');
-              window.dispatchEvent(new CustomEvent('mindfs:safe-area-updated', { detail: { top: top, bottom: bottom } }));
+              document.documentElement.style.setProperty('--amgo-safe-area-top', top + 'px');
+              document.documentElement.style.setProperty('--amgo-safe-area-bottom', bottom + 'px');
+              window.dispatchEvent(new CustomEvent('amgo:safe-area-updated', { detail: { top: top, bottom: bottom } }));
             }
             function applySafeArea() {
               try {
@@ -505,7 +505,7 @@ struct Index {
         }
       })();
     `).catch((error: Error) => {
-      console.warn(`MindFS native runtime hook inject failed: ${JSON.stringify(error)}`);
+      console.warn(`amgo native runtime hook inject failed: ${JSON.stringify(error)}`);
     });
   }
 
@@ -513,7 +513,7 @@ struct Index {
     this.controller.runJavaScript(`
       (function(){
         try {
-          var key = 'mindfs:harmony-node-cache-refresh:' + window.location.origin;
+          var key = 'amgo:harmony-node-cache-refresh:' + window.location.origin;
           if (window.sessionStorage && window.sessionStorage.getItem(key) === '1') {
             return;
           }
@@ -541,14 +541,14 @@ struct Index {
           Promise.all(tasks).then(function() {
             window.location.reload();
           }).catch(function(error) {
-            console.warn('[MindFS node cache refresh] failed ' + String(error && (error.stack || error.message || error)));
+            console.warn('[amgo node cache refresh] failed ' + String(error && (error.stack || error.message || error)));
           });
         } catch (error) {
-          console.warn('[MindFS node cache refresh] failed ' + String(error && (error.stack || error.message || error)));
+          console.warn('[amgo node cache refresh] failed ' + String(error && (error.stack || error.message || error)));
         }
       })();
     `).catch((error: Error) => {
-      console.warn(`MindFS node cache refresh inject failed: ${JSON.stringify(error)}`);
+      console.warn(`amgo node cache refresh inject failed: ${JSON.stringify(error)}`);
     });
   }
 
@@ -633,10 +633,10 @@ struct Index {
             if (!nativeNodes.length) {
               return true;
             }
-            var existing = parseJSON(localStorage.getItem('mindfs_launcher_nodes'), []);
+            var existing = parseJSON(localStorage.getItem('amgo_launcher_nodes'), []);
             var merged = merge(Array.isArray(existing) ? existing : [], nativeNodes);
-            localStorage.setItem('mindfs_launcher_nodes', JSON.stringify(merged));
-            window.dispatchEvent(new CustomEvent('mindfs:launcher-nodes-updated', { detail: { count: merged.length } }));
+            localStorage.setItem('amgo_launcher_nodes', JSON.stringify(merged));
+            window.dispatchEvent(new CustomEvent('amgo:launcher-nodes-updated', { detail: { count: merged.length } }));
             return true;
           }
           applyNativeNodes(rawNativeLauncherNodes);
@@ -644,7 +644,7 @@ struct Index {
         }
       })();
     `).catch((error: Error) => {
-      console.warn(`MindFS launcher node hydrate failed: ${JSON.stringify(error)}`);
+      console.warn(`amgo launcher node hydrate failed: ${JSON.stringify(error)}`);
     });
   }
 
@@ -652,18 +652,18 @@ struct Index {
     this.controller.runJavaScript(`
       (function(){
         try {
-          if (window.__mindfsHarmonyRelayNodeSyncInstalled) {
+          if (window.__amgoHarmonyRelayNodeSyncInstalled) {
             return;
           }
-          window.__mindfsHarmonyRelayNodeSyncInstalled = true;
+          window.__amgoHarmonyRelayNodeSyncInstalled = true;
           function bridge() {
-            return window.MindFSLauncherNodeSync || window.MindFSNative || window.MindFSHarmony || null;
+            return window.amgoLauncherNodeSync || window.amgoNative || window.amgoHarmony || null;
           }
           function store(nodes) {
             if (!nodes || !nodes.length) {
               return;
             }
-            window.__mindfsHarmonyRelayNodes = nodes;
+            window.__amgoHarmonyRelayNodes = nodes;
             var target = bridge();
             if (!target || typeof target.storeRelayNodes !== 'function') {
               return;
@@ -721,7 +721,7 @@ struct Index {
           }
           ['pushState', 'replaceState'].forEach(function(name) {
             var original = history[name];
-            if (typeof original !== 'function' || original.__mindfsHarmonyRelayWrapped) {
+            if (typeof original !== 'function' || original.__amgoHarmonyRelayWrapped) {
               return;
             }
             var wrapped = function() {
@@ -729,7 +729,7 @@ struct Index {
               window.setTimeout(syncOnRoute, 0);
               return result;
             };
-            wrapped.__mindfsHarmonyRelayWrapped = true;
+            wrapped.__amgoHarmonyRelayWrapped = true;
             history[name] = wrapped;
           });
           window.addEventListener('popstate', syncOnRoute);
@@ -746,7 +746,7 @@ struct Index {
         }
       })();
     `).catch((error: Error) => {
-      console.warn(`MindFS relay node sync inject failed: ${JSON.stringify(error)}`);
+      console.warn(`amgo relay node sync inject failed: ${JSON.stringify(error)}`);
     });
   }
 
@@ -762,7 +762,7 @@ struct Index {
               var text = textOf(node);
               if (text === '安装应用' || text === '从菜单安装' || text === '安装说明' || text === '添加到主屏幕') {
                 node.style.display = 'none';
-                node.setAttribute('data-mindfs-harmony-hidden-install', '1');
+                node.setAttribute('data-amgo-harmony-hidden-install', '1');
               }
             });
             Array.prototype.forEach.call(document.querySelectorAll('div,span,p'), function(node) {
@@ -777,7 +777,7 @@ struct Index {
                 text === '已安装，可从桌面或应用列表打开'
               ) {
                 node.style.display = 'none';
-                node.setAttribute('data-mindfs-harmony-hidden-install-help', '1');
+                node.setAttribute('data-amgo-harmony-hidden-install-help', '1');
               }
             });
           }
@@ -787,15 +787,15 @@ struct Index {
           patch();
           window.setTimeout(patch, 300);
           window.setTimeout(patch, 1200);
-          if (!window.__mindfsHarmonyShellControlsObserver) {
-            window.__mindfsHarmonyShellControlsObserver = new MutationObserver(patch);
-            window.__mindfsHarmonyShellControlsObserver.observe(document.documentElement, { childList: true, subtree: true });
+          if (!window.__amgoHarmonyShellControlsObserver) {
+            window.__amgoHarmonyShellControlsObserver = new MutationObserver(patch);
+            window.__amgoHarmonyShellControlsObserver.observe(document.documentElement, { childList: true, subtree: true });
           }
         } catch (_error) {
         }
       })();
     `).catch((error: Error) => {
-      console.warn(`MindFS relay shell controls inject failed: ${JSON.stringify(error)}`);
+      console.warn(`amgo relay shell controls inject failed: ${JSON.stringify(error)}`);
     });
   }
 
@@ -805,7 +805,7 @@ struct Index {
         try {
           function chevron(open, size) {
             var rotation = open ? 'rotate(180deg)' : 'rotate(0deg)';
-            return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-mindfs-harmony-git-chevron="1" style="display:block;transform:' + rotation + ';transition:transform 0.15s;color:currentColor;"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06"/></svg>';
+            return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-amgo-harmony-git-chevron="1" style="display:block;transform:' + rotation + ';transition:transform 0.15s;color:currentColor;"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06"/></svg>';
           }
           function normalizeSlot(slot, open, size) {
             if (!slot) {
@@ -880,9 +880,9 @@ struct Index {
           patch();
           window.setTimeout(patch, 300);
           window.setTimeout(patch, 1200);
-          if (!window.__mindfsHarmonyGitChevronObserver) {
+          if (!window.__amgoHarmonyGitChevronObserver) {
             var scheduled = false;
-            window.__mindfsHarmonyGitChevronObserver = new MutationObserver(function() {
+            window.__amgoHarmonyGitChevronObserver = new MutationObserver(function() {
               if (scheduled) {
                 return;
               }
@@ -892,13 +892,13 @@ struct Index {
                 patch();
               });
             });
-            window.__mindfsHarmonyGitChevronObserver.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-label'] });
+            window.__amgoHarmonyGitChevronObserver.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-label'] });
           }
         } catch (_error) {
         }
       })();
     `).catch((error: Error) => {
-      console.warn(`MindFS git chevron fix inject failed: ${JSON.stringify(error)}`);
+      console.warn(`amgo git chevron fix inject failed: ${JSON.stringify(error)}`);
     });
   }
 
@@ -926,16 +926,16 @@ struct Index {
             var area = parseSafeArea(raw);
             var top = Math.max(0, Number(area && area.top) || 0);
             var bottom = Math.max(0, Number(area && area.bottom) || 0);
-            document.documentElement.style.setProperty('--mindfs-safe-area-top', top + 'px');
-            document.documentElement.style.setProperty('--mindfs-safe-area-bottom', bottom + 'px');
-            if (!document.getElementById('mindfs-harmony-relay-list-safe-area')) {
+            document.documentElement.style.setProperty('--amgo-safe-area-top', top + 'px');
+            document.documentElement.style.setProperty('--amgo-safe-area-bottom', bottom + 'px');
+            if (!document.getElementById('amgo-harmony-relay-list-safe-area')) {
               var style = document.createElement('style');
-              style.id = 'mindfs-harmony-relay-list-safe-area';
+              style.id = 'amgo-harmony-relay-list-safe-area';
               style.textContent = [
                 '#root,body>div:first-child{',
-                'padding-top:var(--mindfs-safe-area-top,0px)!important;',
+                'padding-top:var(--amgo-safe-area-top,0px)!important;',
                 'box-sizing:border-box!important;',
-                'min-height:calc(100vh - var(--mindfs-safe-area-top,0px))!important;',
+                'min-height:calc(100vh - var(--amgo-safe-area-top,0px))!important;',
                 '}'
               ].join('');
               document.head.appendChild(style);
@@ -955,7 +955,7 @@ struct Index {
         }
       })();
     `).catch((error: Error) => {
-      console.warn(`MindFS relay list safe area inject failed: ${JSON.stringify(error)}`);
+      console.warn(`amgo relay list safe area inject failed: ${JSON.stringify(error)}`);
     });
   }
 
@@ -972,7 +972,7 @@ struct Index {
         .mixedMode(MixedMode.All)
         .javaScriptOnDocumentStart([{
           script: `
-            window.__MIND_FS_NATIVE_PLATFORM__ = 'harmony';
+            window.__AMGO_NATIVE_PLATFORM__ = 'harmony';
             if (!window.Capacitor) {
               window.Capacitor = {};
             }
@@ -1007,9 +1007,9 @@ struct Index {
                 if (pluginName === 'ReplyPoller' && methodName === 'configure') {
                   return new Promise(function(resolve, reject) {
                     try {
-                      var bridge = window.MindFSNative || window.MindFSHarmony || null;
+                      var bridge = window.amgoNative || window.amgoHarmony || null;
                       if (!bridge || typeof bridge.configureReplyPoller !== 'function') {
-                        reject(new Error('MindFS native bridge unavailable'));
+                        reject(new Error('amgo native bridge unavailable'));
                         return;
                       }
                       var raw = typeof options === 'string' ? options : JSON.stringify(options || {});
@@ -1029,21 +1029,21 @@ struct Index {
                 }
                 return Promise.reject(new Error('"' + pluginName + '" plugin is not implemented on harmony'));
               };
-              window.MindFSReplyPoller = {
+              window.amgoReplyPoller = {
                 configure: function(payload) {
-                  var bridge = window.MindFSNative || window.MindFSHarmony || null;
+                  var bridge = window.amgoNative || window.amgoHarmony || null;
                   if (!bridge || typeof bridge.configureReplyPoller !== 'function') {
                     return;
                   }
                   bridge.configureReplyPoller(typeof payload === 'string' ? payload : JSON.stringify(payload || {}));
                 }
               };
-              window.dispatchEvent(new CustomEvent('mindfs:native-bridge-ready', { detail: { platform: 'harmony' } }));
+              window.dispatchEvent(new CustomEvent('amgo:native-bridge-ready', { detail: { platform: 'harmony' } }));
               window.setTimeout(function(){
-                window.dispatchEvent(new CustomEvent('mindfs:native-bridge-ready', { detail: { platform: 'harmony' } }));
+                window.dispatchEvent(new CustomEvent('amgo:native-bridge-ready', { detail: { platform: 'harmony' } }));
               }, 250);
               window.setTimeout(function(){
-                window.dispatchEvent(new CustomEvent('mindfs:native-bridge-ready', { detail: { platform: 'harmony' } }));
+                window.dispatchEvent(new CustomEvent('amgo:native-bridge-ready', { detail: { platform: 'harmony' } }));
               }, 1000);
             })();
             (function(){
@@ -1059,7 +1059,7 @@ struct Index {
               }
               function applySafeArea() {
                 try {
-                  var bridge = window.MindFSNative || window.MindFSHarmony || null;
+                  var bridge = window.amgoNative || window.amgoHarmony || null;
                   if (!bridge || typeof bridge.getSystemSafeArea !== 'function') {
                     return false;
                   }
@@ -1067,9 +1067,9 @@ struct Index {
                     var area = parseSafeArea(raw);
                     var top = Math.max(0, Number(area && area.top) || 0);
                     var bottom = Math.max(0, Number(area && area.bottom) || 0);
-                    document.documentElement.style.setProperty('--mindfs-safe-area-top', top + 'px');
-                    document.documentElement.style.setProperty('--mindfs-safe-area-bottom', bottom + 'px');
-                    window.dispatchEvent(new CustomEvent('mindfs:safe-area-updated', { detail: { top: top, bottom: bottom } }));
+                    document.documentElement.style.setProperty('--amgo-safe-area-top', top + 'px');
+                    document.documentElement.style.setProperty('--amgo-safe-area-bottom', bottom + 'px');
+                    window.dispatchEvent(new CustomEvent('amgo:safe-area-updated', { detail: { top: top, bottom: bottom } }));
                   }
                   var raw = bridge.getSystemSafeArea();
                   if (raw && typeof raw.then === 'function') {
@@ -1090,7 +1090,7 @@ struct Index {
             })();
             (function(){
               function nativeBridge() {
-                return window.MindFSNative || window.MindFSHarmony || null;
+                return window.amgoNative || window.amgoHarmony || null;
               }
               function notifyVisibility(value) {
                 try {
@@ -1112,14 +1112,14 @@ struct Index {
                     return;
                   }
                   var detail = JSON.parse(raw);
-                  window.__mindfsPendingReplySession = detail;
-                  window.dispatchEvent(new CustomEvent('mindfs:open-reply-session', { detail: detail }));
+                  window.__amgoPendingReplySession = detail;
+                  window.dispatchEvent(new CustomEvent('amgo:open-reply-session', { detail: detail }));
                 } catch (error) {
-                  console.error('[MindFS pending reply session] ' + String(error && (error.stack || error.message || error)));
+                  console.error('[amgo pending reply session] ' + String(error && (error.stack || error.message || error)));
                 }
               }
-              if (!window.__mindfsHarmonyNativeHooksInstalled) {
-                window.__mindfsHarmonyNativeHooksInstalled = true;
+              if (!window.__amgoHarmonyNativeHooksInstalled) {
+                window.__amgoHarmonyNativeHooksInstalled = true;
                 document.addEventListener('visibilitychange', function() {
                   notifyVisibility(document.visibilityState === 'hidden' ? 'hidden' : 'visible');
                 });
@@ -1130,41 +1130,41 @@ struct Index {
                 window.setInterval(dispatchPendingReplySession, 500);
               }
               notifyVisibility(document.visibilityState === 'hidden' ? 'hidden' : 'visible');
-              window.__mindfsDispatchPendingReplySession = dispatchPendingReplySession;
+              window.__amgoDispatchPendingReplySession = dispatchPendingReplySession;
             })();
             try {
-              if (window.MindFSNative) {
-                window.MindFSNative.platform = 'harmony';
+              if (window.amgoNative) {
+                window.amgoNative.platform = 'harmony';
               }
-              if (window.MindFSHarmony) {
-                window.MindFSHarmony.platform = 'harmony';
+              if (window.amgoHarmony) {
+                window.amgoHarmony.platform = 'harmony';
               }
             } catch (_error) {
             }
             window.addEventListener('error', function(event) {
-              console.error('[MindFS window error] ' + event.message + ' @ ' + event.filename + ':' + event.lineno + ':' + event.colno);
+              console.error('[amgo window error] ' + event.message + ' @ ' + event.filename + ':' + event.lineno + ':' + event.colno);
             });
             window.addEventListener('unhandledrejection', function(event) {
-              console.error('[MindFS unhandled rejection] ' + String(event.reason && (event.reason.stack || event.reason.message || event.reason)));
+              console.error('[amgo unhandled rejection] ' + String(event.reason && (event.reason.stack || event.reason.message || event.reason)));
             });
           `,
           scriptRules: ['http://*', 'https://*']
         }])
         .javaScriptProxy({
           object: this.bridge,
-          name: 'MindFSNative',
+          name: 'amgoNative',
           methodList: this.nativeBridgeMethodList(),
           controller: this.controller
         })
         .javaScriptProxy({
           object: this.bridge,
-          name: 'MindFSHarmony',
+          name: 'amgoHarmony',
           methodList: this.nativeBridgeMethodList(),
           controller: this.controller
         })
         .javaScriptProxy({
           object: this.bridge,
-          name: 'MindFSLauncherNodeSync',
+          name: 'amgoLauncherNodeSync',
           methodList: ['storeRelayNodes'],
           controller: this.controller
         })
@@ -1205,11 +1205,11 @@ struct Index {
             this.injectGitStatusChevronFix();
           }
           this.controller.runJavaScript(`
-            if (!window.MindFSNative && window.MindFSHarmony) {
-              window.MindFSNative = window.MindFSHarmony;
+            if (!window.amgoNative && window.amgoHarmony) {
+              window.amgoNative = window.amgoHarmony;
             }
-            if (typeof window.__mindfsDispatchPendingReplySession === 'function') {
-              window.__mindfsDispatchPendingReplySession();
+            if (typeof window.__amgoDispatchPendingReplySession === 'function') {
+              window.__amgoDispatchPendingReplySession();
             }
           `);
         })
@@ -1225,7 +1225,7 @@ struct Index {
           event.handler.handleCancel(false);
         })
         .onErrorReceive((event) => {
-          console.error(`MindFS Web load error: ${event.error.getErrorCode()} ${event.error.getErrorInfo()} ${event.request.getRequestUrl()}`);
+          console.error(`amgo Web load error: ${event.error.getErrorCode()} ${event.error.getErrorInfo()} ${event.request.getRequestUrl()}`);
         })
     }
     .width('100%')

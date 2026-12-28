@@ -1,4 +1,4 @@
-const MEMORY_KEY = "mindfs.nodePageURL";
+const MEMORY_KEY = "amgo.nodePageURL";
 export const NODE_PAGE_PARAM = "node_page";
 
 export function validNodePageURL(raw: string): string {

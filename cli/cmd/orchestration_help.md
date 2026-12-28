@@ -21,25 +21,25 @@
 
 ## CLI 用法
 
-`<root-id>` 是项目 ID；`<current-session-key>` 是父会话标识，均从会话首条消息附带的 `MindFS context` 中获取。下列尖括号内容需要替换为实际值。
+`<root-id>` 是项目 ID；`<current-session-key>` 是父会话标识，均从会话首条消息附带的 `amgo context` 中获取。下列尖括号内容需要替换为实际值。
 
 编排命令自动读取对应 `-addr` 的本地服务 TLS 状态，无需重复传入 `-tls`；显式 `-tls` 或 `-config` 中的 `tls` 配置优先。非默认端口仍需指定 `-addr`。从旧版升级后，重启服务一次以保存 TLS 状态；重启前可显式传入 `-tls`。
 
 ### 发现与查询
 
 ```bash
-mindfs <root-id> -task-groups
-mindfs <root-id> -tasks
-mindfs <root-id> -tasks -cursor <next_cursor>
-mindfs -agents
-mindfs -task-templates
-mindfs <root-id> -task-group <group-id> -graph
-mindfs <root-id> -task-group <group-id> -context
-mindfs <root-id> -task-group <group-id> -messages
-mindfs <root-id> -task <task-id> -status
-mindfs <root-id> -task <task-id> -context
-mindfs <root-id> -task <task-id> -result
-mindfs <root-id> -task <task-id> -messages
+amgo <root-id> -task-groups
+amgo <root-id> -tasks
+amgo <root-id> -tasks -cursor <next_cursor>
+amgo -agents
+amgo -task-templates
+amgo <root-id> -task-group <group-id> -graph
+amgo <root-id> -task-group <group-id> -context
+amgo <root-id> -task-group <group-id> -messages
+amgo <root-id> -task <task-id> -status
+amgo <root-id> -task <task-id> -context
+amgo <root-id> -task <task-id> -result
+amgo <root-id> -task <task-id> -messages
 ```
 
 -task-group 接受任务组 ID；-task 接受任务 ID、项目内编号 12 或 '#12'（# 前需 shell 引号）。
@@ -66,8 +66,8 @@ JSON 中的 group_id、depends_on 使用真实 ID，不是任务编号。
 通过标准输入提交一个 JSON 对象，支持 heredoc、管道或文件重定向：
 
 ```bash
-mindfs <root-id> -task-create < task.json
-cat task.json | mindfs <root-id> -task-create
+amgo <root-id> -task-create < task.json
+cat task.json | amgo <root-id> -task-create
 ```
 
 查询命令不读取标准输入。创建、修改、交付等需要请求内容的操作必须提供 JSON；
@@ -81,7 +81,7 @@ cat task.json | mindfs <root-id> -task-create
 何时使用：用户提出一个需要拆分、协调和整体验收的新目标时创建。继续已有目标时先查询并使用原任务组。
 
 ```bash
-mindfs <root-id> -task-group-create <<'JSON'
+amgo <root-id> -task-group-create <<'JSON'
 {"session_key":"<current-session-key>","title":"用户管理功能","project_context":"分页从 1 开始；提交前运行相关测试。"}
 JSON
 ```
@@ -95,7 +95,7 @@ session_key 必须指向本项目内已有的普通聊天会话。title 便于�
 
 何时使用：创建任务前查询并选择执行模板；需要单独指定 agent、模型时查询 `-agents`。
 
-先运行 mindfs -task-templates 查询可用模板。
+先运行 amgo -task-templates 查询可用模板。
 每个新任务必须显式指定 task_template_id，独立任务、组内任务和批量建图均适用。
 
 ### 创建任务
@@ -103,7 +103,7 @@ session_key 必须指向本项目内已有的普通聊天会话。title 便于�
 何时使用：新增一个执行单元，或在已有任务组中补充一项工作。已有任务仅需调整要求时用 `update`，已执行任务需补充要求时用 `-to-task`。
 
 ```bash
-mindfs <root-id> -task-create <<'JSON'
+amgo <root-id> -task-create <<'JSON'
 {"group_id":"<group-id>","task_template_id":"<template-id>","input":"实现查询接口并运行相关测试","agent":"<available-agent>","model":"<available-model>","create_worktree":true,"worktree_branch_mode":"new","worktree_branch":"feature/query","depends_on":[]}
 JSON
 ```
@@ -141,12 +141,12 @@ existing 使用已有分支（worktree_branch 必填）。关闭配置不会删�
 再创建下游任务 B，将 A 的 `task.id` 填入 `depends_on`：
 
 ```bash
-mindfs <root-id> -task-create <<'JSON'
+amgo <root-id> -task-create <<'JSON'
 {"group_id":"group_example","task_template_id":"<template-id>","input":"基于上游结果开发接口","depends_on":["task_abc123"]}
 JSON
 ```
 
-上例 ID 仅作演示，必须替换为实际返回值。已有任务可通过 `mindfs <root-id> -tasks` 查询，从 `items` 中按 `group_id`、`task_number` 和 `input_summary` 找到目标，取该项的 `id`。也可查询任务组 `graph`，读取 `tasks[].task.id`。
+上例 ID 仅作演示，必须替换为实际返回值。已有任务可通过 `amgo <root-id> -tasks` 查询，从 `items` 中按 `group_id`、`task_number` 和 `input_summary` 找到目标，取该项的 `id`。也可查询任务组 `graph`，读取 `tasks[].task.id`。
 
 `depends_on` 只能填写同组上游任务的实际 ID，不能填写任务编号、标题或自行起的名称。没有依赖时省略或填 `[]`；多个上游填多个 ID。任务 `update` 中的 `depends_on` 使用相同规则。
 
@@ -155,7 +155,7 @@ JSON
 何时使用：一次拆分出多个有依赖的任务，或向已有计划追加一批任务。`plan` 创建新任务，不替换已有 DAG；修改已有节点用 `update`。
 
 ```bash
-mindfs <root-id> -task-group <group-id> -plan <<'JSON'
+amgo <root-id> -task-group <group-id> -plan <<'JSON'
 {"tasks":[{"ref":"db","task_template_id":"<template-id>","input":"完成数据库迁移"},{"ref":"api","task_template_id":"<template-id>","input":"实现查询接口","depends_on":["db"]}]}
 JSON
 ```
@@ -168,7 +168,7 @@ ref 仅在本次请求内有效，可向前引用；返回实际任务 ID。错�
 何时使用：首次发布前根据用户反馈补充输入、验收要求或依赖；发布后尚未执行时调整 agent、模型、worktree 或分支；启动准备失败后修正配置。已开始执行的任务不通过 `update` 改写执行要求，统一使用 `-to-task` 发送要求。
 
 ```bash
-mindfs <root-id> -task <task-id> -update <<'JSON'
+amgo <root-id> -task <task-id> -update <<'JSON'
 {"input":"补充验收要求","depends_on":["<upstream-id>"],"agent":"<agent>","model":"<model>","create_worktree":false}
 JSON
 ```
@@ -182,7 +182,7 @@ JSON
 何时使用：任务及依赖已准备好时发布；新增任务或修改未执行任务后，再次发布当前计划。先用 `graph` 获取最新 `plan_version`。
 
 ```bash
-mindfs <root-id> -task-group <group-id> -publish <<'JSON'
+amgo <root-id> -task-group <group-id> -publish <<'JSON'
 {"plan_version":3}
 JSON
 ```
@@ -194,7 +194,7 @@ JSON
 #### 向普通会话发送用户消息
 
 ```bash
-mindfs <root-id> -to-session <session-key> <<'JSON'
+amgo <root-id> -to-session <session-key> <<'JSON'
 {"message":"请继续检查当前结果"}
 JSON
 ```
@@ -210,7 +210,7 @@ HTTP 入口为 `POST /api/sessions/{session-key}/messages`，JSON 请求体为 `
 何时使用：执行任务需要确认约定或报告进展时。`<task-id>` 是发送任务的 ID，来自执行提示中的 `task_id`。父会话也可从创建响应的 `task.id` 或 `-tasks` 返回的 `items[].id` 获取。
 
 ```bash
-mindfs <root-id> -from-task <task-id> <<'JSON'
+amgo <root-id> -from-task <task-id> <<'JSON'
 {"message":"需要确认分页约定"}
 JSON
 ```
@@ -222,7 +222,7 @@ JSON
 何时使用：向普通任务或任务组中的任务发送用户消息，例如答复任务提问或补充执行约定。`<task-id>` 是目标任务的 ID，从收到的消息提示中的 `task_id` 获取，或查询 `-tasks` 的 `items[].id`，也可使用项目内任务编号。不要使用消息事件自身的 `id`。
 
 ```bash
-mindfs <root-id> -to-task <task-id> <<'JSON'
+amgo <root-id> -to-task <task-id> <<'JSON'
 {"message":"页码从 1 开始，默认每页 20 条"}
 JSON
 ```
@@ -234,7 +234,7 @@ JSON
 何时使用：当前阶段完成并验证后，用 `-from-task` 发送交付消息；父会话的整体验收使用任务组 `complete`。
 
 ```bash
-mindfs <root-id> -from-task <task-id> <<'JSON'
+amgo <root-id> -from-task <task-id> <<'JSON'
 {"message":"完成接口；提交 abc123；测试通过；无遗留问题","completed":true}
 JSON
 ```
@@ -248,7 +248,7 @@ JSON
 何时使用：交付未满足目标，或上游改动可能影响下游时。父会话明确哪些任务需要重新执行，并通过 `-to-task` 发送具体要求；不需要重做的任务无需额外确认操作。
 
 ```bash
-mindfs <root-id> -to-task <task-id> <<'JSON'
+amgo <root-id> -to-task <task-id> <<'JSON'
 {"message":"上游接口已修改，请读取其最新结果，修正分页边界并运行相关测试；完成后提交验证结论。"}
 JSON
 ```
@@ -260,7 +260,7 @@ JSON
 何时使用：所有任务交付完成，父会话确认集成结果满足用户目标后。发现问题则先返工具体任务，验收通过后再完成任务组。
 
 ```bash
-mindfs <root-id> -task-group <group-id> -complete <<'JSON'
+amgo <root-id> -task-group <group-id> -complete <<'JSON'
 {"plan_version":3,"message":"集成测试通过，需求均已验收；交付说明……"}
 JSON
 ```
@@ -269,7 +269,7 @@ JSON
 
 ### 任务操作
 
-使用 `mindfs <root-id> -task <task-id> -<操作>`，需要内容时通过标准输入提交 JSON。
+使用 `amgo <root-id> -task <task-id> -<操作>`，需要内容时通过标准输入提交 JSON。
 
 | 操作 | 何时使用 | 请求内容 |
 | --- | --- | --- |
@@ -278,7 +278,7 @@ JSON
 
 ### 任务组操作
 
-使用 `mindfs <root-id> -task-group <group-id> -<操作>`，需要内容时通过标准输入提交 JSON。
+使用 `amgo <root-id> -task-group <group-id> -<操作>`，需要内容时通过标准输入提交 JSON。
 
 | 操作 | 何时使用 | 请求内容 |
 | --- | --- | --- |

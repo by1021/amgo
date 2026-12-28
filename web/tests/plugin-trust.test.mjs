@@ -5,10 +5,10 @@ import {
 } from "../src/plugins/trust.ts";
 
 const baseSnapshot = {
-  rootPath: "/tmp/mindfs-demo",
+  rootPath: "/tmp/amgo-demo",
   plugins: [
-    { path: ".mindfs/plugins/a.js", sha256: "aaa", size: 12 },
-    { path: ".mindfs/plugins/b.js", sha256: "bbb", size: 34 },
+    { path: ".amgo/plugins/a.js", sha256: "aaa", size: 12 },
+    { path: ".amgo/plugins/b.js", sha256: "bbb", size: 34 },
   ],
 };
 
@@ -25,8 +25,8 @@ assert.equal(
     {
       ...baseSnapshot,
       plugins: [
-        { path: ".mindfs/plugins/a.js", sha256: "changed", size: 12 },
-        { path: ".mindfs/plugins/b.js", sha256: "bbb", size: 34 },
+        { path: ".amgo/plugins/a.js", sha256: "changed", size: 12 },
+        { path: ".amgo/plugins/b.js", sha256: "bbb", size: 34 },
       ],
     },
     trusted,
@@ -40,9 +40,9 @@ assert.equal(
     {
       ...baseSnapshot,
       plugins: [
-        { path: ".mindfs/plugins/a.js", sha256: "aaa", size: 12 },
-        { path: ".mindfs/plugins/b.js", sha256: "bbb", size: 34 },
-        { path: ".mindfs/plugins/c.js", sha256: "ccc", size: 56 },
+        { path: ".amgo/plugins/a.js", sha256: "aaa", size: 12 },
+        { path: ".amgo/plugins/b.js", sha256: "bbb", size: 34 },
+        { path: ".amgo/plugins/c.js", sha256: "ccc", size: 56 },
       ],
     },
     trusted,
@@ -56,7 +56,7 @@ assert.equal(
     {
       ...baseSnapshot,
       plugins: [
-        { path: ".mindfs/plugins/a.js", sha256: "aaa", size: 12 },
+        { path: ".amgo/plugins/a.js", sha256: "aaa", size: 12 },
       ],
     },
     trusted,

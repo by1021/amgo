@@ -23,7 +23,7 @@ import (
 const (
 	subscriptionsFileName = "web-push-subscriptions.json"
 	vapidKeysFileName     = "web-push-vapid.json"
-	defaultVAPIDSubject   = "mindfs@example.com"
+	defaultVAPIDSubject   = "amgo@example.com"
 	defaultTTLSeconds     = 60 * 60
 	maxPayloadBytes       = 3800
 )
@@ -455,7 +455,7 @@ func testPayload() Payload {
 	eventID := "test:" + time.Now().UTC().Format(time.RFC3339Nano)
 	return Payload{
 		Type:  "test",
-		Title: "MindFS",
+		Title: "amgo",
 		Body:  "通知已开启",
 		URL:   "./",
 		Data:  map[string]any{"type": "test", "eventId": eventID},

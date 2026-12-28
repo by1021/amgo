@@ -162,7 +162,7 @@ func handleTaskOperation(addr string, tls bool, root, id, action, cursor string)
 	if e != nil {
 		return e
 	}
-	req.Header.Set("X-MindFS-Local-CLI-Token", token)
+	req.Header.Set("X-amgo-Local-CLI-Token", token)
 	req.Header.Set("Content-Type", "application/json")
 	resp, e := newHTTPClient(tls, 30*time.Second).Do(req)
 	if e != nil {

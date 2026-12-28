@@ -866,7 +866,7 @@ func (r repoContext) statusItems(ctx context.Context) ([]StatusItem, error) {
 
 func shouldIgnoreStatusPath(path string) bool {
 	for _, part := range strings.Split(filepath.ToSlash(filepath.Clean(path)), "/") {
-		if part == ".mindfs" {
+		if part == ".amgo" {
 			return true
 		}
 	}
@@ -1272,7 +1272,7 @@ func normalizeStatus(x, y byte) string {
 }
 
 func diffAgainstEmptyFile(ctx context.Context, repoRoot, targetPath string) (string, error) {
-	tmpFile, err := os.CreateTemp("", "mindfs-git-empty-*")
+	tmpFile, err := os.CreateTemp("", "amgo-git-empty-*")
 	if err != nil {
 		return "", err
 	}

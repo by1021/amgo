@@ -1,19 +1,86 @@
 # amgo
 
-amgo is a self-hosted remote workspace for operating coding agents on your own server. This repository starts from the Go-based MindFS codebase and is being adapted for amgo.
+**A self-hosted workspace for coding agents.** Run amgo on your machine or server, then use its web interface to manage projects, agent sessions, files, and tasks from a browser or installed PWA.
 
-For the complete installation guide, see [`README.zh.md`](README.zh.md) (primary documentation; Chinese).
+> The project is under active development. Check the capabilities and limitations below before deploying it beyond localhost.
 
-## Current development baseline
+## What amgo provides
 
-- Go backend and CLI, with the existing React + TypeScript web/PWA.
-- Agent session and protocol foundations inherited from MindFS.
-- Initial implementation is in progress; amgo-specific remote Host, provider adapters, and deployment flow are tracked in the roadmap.
-- Existing MindFS project metadata remains compatible for now. No data migration is performed by this development build.
+- A Go service and command-line application with an embedded web interface.
+- Project and session views, streaming agent interaction, file browsing/editing, and task organization.
+- Local-first operation with optional network access and TLS.
+- Windows, Linux, and macOS service/install workflows; Android and Harmony client shells are included in the source tree.
 
-## Development
+Agent availability depends on the installed agent tools and their local configuration. amgo does not bundle third-party agent executables or credentials.
 
-Requirements: Go 1.25 or newer, Node.js and npm.
+## Quick start
+
+### Windows
+
+Install the latest published release for the current user's account (Windows x64 and ARM64):
+
+```powershell
+irm https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.ps1 | iex
+```
+
+Then start or inspect the service:
+
+```powershell
+amgo
+amgo --status
+```
+
+For a pinned version, custom install directory, or uninstall, download the script first:
+
+```powershell
+$installer = Join-Path $env:TEMP 'amgo-install.ps1'
+irm https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.ps1 -OutFile $installer
+& $installer -Version 'vX.Y.Z'
+# Or: & $installer -Prefix 'D:\Tools\amgo'
+# Uninstall: & $installer -Uninstall
+# Also remove user-level settings/logs: & $installer -Uninstall -Purge
+```
+
+`-Purge` removes user-level configuration and logs. Project `.amgo` data is retained.
+
+### Linux and macOS
+
+Install the latest published release:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.sh | bash
+```
+
+Choose a version or installation prefix with `--version VERSION` and `--prefix DIR`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.sh | bash -s -- --version vX.Y.Z --prefix "$HOME/.local"
+```
+
+Start and inspect the service with `amgo` and `amgo --status`. The installer supports Linux and macOS on supported architectures; see the release assets for the exact platform matrix.
+
+### Build and run from source
+
+Requirements: Go 1.25+, Node.js, and npm.
+
+```sh
+make build
+./amgo --foreground
+```
+
+The default listener is `127.0.0.1:7331`. Use `./amgo --status`, `./amgo --restart`, and `./amgo --stop` to manage a background service. `./amgo --autostart` registers startup for the current user.
+
+## Network and security
+
+Keep the default loopback listener when using amgo locally. To access it from another device, an SSH local forward is a straightforward option:
+
+```sh
+ssh -L 7331:127.0.0.1:7331 USER@SERVER
+```
+
+Then open `http://127.0.0.1:7331` on the client. For direct network access, configure the listener and firewall deliberately. `./amgo --addr 0.0.0.0:7331 --tls` enables TLS; when no certificate is supplied, amgo creates a self-signed certificate that clients will not trust automatically. Do not expose an unencrypted listener to an untrusted network.
+
+## Build, test, and develop
 
 ```sh
 npm --prefix web ci
@@ -23,73 +90,7 @@ go test ./...
 go build -o amgo ./cli/cmd
 ```
 
-Run the local app with `go run ./cli/cmd -foreground` or `make dev`.
-
-## Deployment
-
-### Install a Windows release (PowerShell)
-
-One-line install (defaults to `%LOCALAPPDATA%\Programs\amgo`, adds the current user's PATH, and requires no Go, Node.js, or administrator rights):
-
-```powershell
-irm https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.ps1 | iex
-```
-
-To pin a version, use another fork, or uninstall, download the script first; run only the operation you need:
-
-```powershell
-$installer = Join-Path $env:TEMP 'amgo-install.ps1'
-irm https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.ps1 -OutFile $installer
-```
-
-```powershell
-# Pin a release version
-& $installer -Version '0.1.0'
-```
-
-```powershell
-# Install a pinned release from another fork
-& $installer -Repo 'OWNER/REPO' -Version 'vX.Y.Z'
-```
-
-```powershell
-# Uninstall and keep user-level config/logs
-& $installer -Uninstall
-```
-
-```powershell
-# Also remove user-level config/logs; project .amgo data is kept.
-& $installer -Uninstall -Purge
-```
-
-After uninstalling, remove the downloaded script with `Remove-Item $installer -ErrorAction SilentlyContinue`.
-
-The installer supports Windows x64 and ARM64. It updates PATH in the current PowerShell session; new terminals inherit the user PATH. Start and check the service with `amgo` and `amgo --status`. For a custom installation directory, pass `-Prefix 'D:\Tools\amgo'` and use the same prefix when uninstalling.
-
-### Install a Linux/macOS release
-
-### Build from source and run
-
-Requirements: Go 1.25+, Node.js, and npm. Build the web assets and CLI:
-
-```sh
-make build
-./amgo --foreground
-```
-
-The default listener is `127.0.0.1:7331`, suitable for local access. Omit `--foreground` to run as a background service. Manage it with:
-
-```sh
-./amgo --status
-./amgo --restart
-./amgo --stop
-```
-
-Run `./amgo --autostart` to register startup for the current user. For access from another device, prefer an SSH local forward (run `ssh -L 7331:127.0.0.1:7331 USER@SERVER` on the client, then open `http://127.0.0.1:7331`). If binding directly to a network interface, configure the firewall yourself. HTTPS can be enabled with `./amgo --addr 0.0.0.0:7331 --tls`; without supplied certificate files, amgo generates a self-signed certificate that browsers will not trust by default. Do not expose an unencrypted port to an untrusted network.
-
-### Install this checkout
-
-To install the current source checkout under `~/.local` (including the CLI and web assets):
+`make build` builds the web assets and Go executable together. `make dev` starts the local development app. To install the current checkout under `~/.local`:
 
 ```sh
 make install PREFIX="$HOME/.local"
@@ -97,27 +98,12 @@ export PATH="$HOME/.local/bin:$PATH"
 amgo --foreground
 ```
 
-Check the background service with `amgo --status`. The install target requires Go 1.25+, Node.js, and npm, and builds the web assets before installing.
+Android release signing is not stored in the repository. Set `AMGO_RELEASE_STORE_FILE`, `AMGO_RELEASE_STORE_PASSWORD`, `AMGO_RELEASE_KEY_ALIAS`, and `AMGO_RELEASE_KEY_PASSWORD` (or the matching Gradle properties) before building a signed APK; without them, the release variant is unsigned.
 
-### Install from an existing GitHub Release
+## Data and configuration
 
-Install the latest published release with one command:
+The application stores user-level settings and runtime state in the current user's application-data locations and keeps project-specific state in `.amgo`. Uninstalling the application preserves user data by default. Review the relevant install script before using its purge option.
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.sh | bash
-# Pin the first release, or change the installation prefix
-curl -fsSL https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.sh | bash -s -- --version 0.1.0 --prefix "$HOME/.local"
-```
+## License
 
-For a different fork, set `AMGO_REPO=OWNER/REPO`; this overrides the default `by1021/amgo` repository:
-
-```sh
-AMGO_REPO=OWNER/REPO bash scripts/install.sh
-AMGO_REPO=OWNER/REPO bash scripts/install.sh --version vX.Y.Z --prefix "$HOME/.local"
-```
-
-After installation, run `amgo` to start or `amgo --status` to check the service. Remove the binary and application files with `bash scripts/install.sh --prefix "$HOME/.local" --uninstall`; user configuration and state are kept by default. Add `--purge` only if you also want to remove user-level configuration and logs. Project `.amgo` data is not removed by this option.
-
-## Upstream and license
-
-The initial code baseline and external design references are recorded in [`docs/upstreams.md`](docs/upstreams.md). The MindFS-derived code is licensed under AGPL-3.0; see [`LICENSE`](LICENSE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+amgo is distributed under the GNU Affero General Public License, version 3.0. See [`LICENSE`](LICENSE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for license and attribution details.

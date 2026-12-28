@@ -4,7 +4,7 @@ import { shadcnComponentDefinitions } from "@json-render/shadcn/catalog";
 import { z } from "zod";
 
 export const baseCatalog = defineCatalog(schema, {
-  name: "MindFS Base UI Catalog",
+  name: "amgo Base UI Catalog",
   components: shadcnComponentDefinitions as any,
   actions: {
     navigate: {

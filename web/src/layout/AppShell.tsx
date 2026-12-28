@@ -52,7 +52,7 @@ const sidebarStyle: React.CSSProperties = {
   gridArea: "sidebar",
   borderRight: "1px solid var(--border-color)",
   overflow: "auto",
-  background: "var(--mindfs-topbar-bg, var(--sidebar-bg))",
+  background: "var(--amgo-topbar-bg, var(--sidebar-bg))",
   display: "flex",
   flexDirection: "column",
   position: "relative",
@@ -64,7 +64,7 @@ const mainStyle: React.CSSProperties = {
   gridArea: "main",
   overflow: "hidden",
   padding: "0",
-  background: "var(--mindfs-topbar-bg, var(--mobile-overlay-bg, var(--content-bg)))",
+  background: "var(--amgo-topbar-bg, var(--mobile-overlay-bg, var(--content-bg)))",
   display: "flex",
   flexDirection: "column",
   minHeight: 0,
@@ -77,7 +77,7 @@ const rightStyle: React.CSSProperties = {
   gridArea: "right",
   borderLeft: "1px solid var(--border-color)",
   overflow: "auto",
-  background: "var(--mindfs-topbar-bg, var(--sidebar-bg))",
+  background: "var(--amgo-topbar-bg, var(--sidebar-bg))",
   display: "flex",
   flexDirection: "column",
   position: "relative",
@@ -92,7 +92,7 @@ const footerStyle: React.CSSProperties = {
   display: "flex",
   alignItems: "flex-end",
   justifyContent: "center",
-  background: "var(--mindfs-topbar-bg, var(--mobile-overlay-bg, var(--content-bg)))",
+  background: "var(--amgo-topbar-bg, var(--mobile-overlay-bg, var(--content-bg)))",
   zIndex: 100,
   minWidth: 0,
 };
@@ -152,7 +152,7 @@ export function AppShell({
 
   const sidebarWidth = isMobile ? "0px" : (isTablet ? "200px" : "260px");
   const rightWidth = isMobile ? "0px" : (rightSidebar ? (isTablet ? "240px" : "280px") : "0px");
-  const mobileHeight = "var(--mindfs-viewport-height, 100dvh)";
+  const mobileHeight = "var(--amgo-viewport-height, 100dvh)";
   const physicalLeftOpen = sidebarsSwapped ? rightOpen : leftOpen;
   const physicalRightOpen = sidebarsSwapped ? leftOpen : rightOpen;
   const physicalLeftWidth = sidebarsSwapped ? rightWidth : sidebarWidth;
@@ -168,7 +168,7 @@ export function AppShell({
   const physicalLeftFontScale = sidebarsSwapped ? sessionSidebarFontScale : fileSidebarFontScale;
   const physicalRightFontScale = sidebarsSwapped ? fileSidebarFontScale : sessionSidebarFontScale;
   const fontScaleStyle = (scale: number): React.CSSProperties => ({
-    "--mindfs-font-scale": scale,
+    "--amgo-font-scale": scale,
   } as React.CSSProperties);
 
   const drawerProgress = (side: SidebarSide): number => {
@@ -185,8 +185,8 @@ export function AppShell({
   };
 
   const shellStyle: React.CSSProperties & {
-    "--mindfs-actionbar-bottom-padding"?: string;
-    "--mindfs-file-menu-width"?: string;
+    "--amgo-actionbar-bottom-padding"?: string;
+    "--amgo-file-menu-width"?: string;
   } = {
     display: isMobile ? "flex" : "grid",
     flexDirection: isMobile ? "column" : undefined,
@@ -196,19 +196,19 @@ export function AppShell({
     minHeight: isMobile ? mobileHeight : "100vh",
     height: isMobile ? mobileHeight : "100dvh",
     background: isMobile
-      ? "var(--mindfs-topbar-bg, var(--mindfs-system-bar-bg, var(--mobile-overlay-bg, var(--content-bg))))"
+      ? "var(--amgo-topbar-bg, var(--amgo-system-bar-bg, var(--mobile-overlay-bg, var(--content-bg))))"
       : "var(--bg-gradient-composite, var(--bg-gradient-start, #f3f4f6))",
     color: "var(--text-primary)",
     position: "relative",
     width: isMobile ? "100%" : undefined,
     maxWidth: isMobile ? "100%" : undefined,
-    paddingTop: isMobile ? "var(--mindfs-safe-area-top, env(safe-area-inset-top, 0px))" : undefined,
+    paddingTop: isMobile ? "var(--amgo-safe-area-top, env(safe-area-inset-top, 0px))" : undefined,
     overflow: "hidden",
     isolation: "isolate",
     boxSizing: "border-box",
     transition: "grid-template-columns 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-    "--mindfs-actionbar-bottom-padding": "calc(var(--mindfs-safe-area-bottom) + 12px)",
-    "--mindfs-file-menu-width": isMobile ? "min(240px, calc(100vw - 16px))" : "220px",
+    "--amgo-actionbar-bottom-padding": "calc(var(--amgo-safe-area-bottom) + 12px)",
+    "--amgo-file-menu-width": isMobile ? "min(240px, calc(100vw - 16px))" : "220px",
   };
 
   const mobileSidebarStyle = (side: SidebarSide): React.CSSProperties => {
@@ -216,12 +216,12 @@ export function AppShell({
     const dragging = !!dragPreview && dragPreview.side === side;
     return {
       position: "fixed",
-      top: "var(--mindfs-safe-area-top, env(safe-area-inset-top, 0px))",
+      top: "var(--amgo-safe-area-top, env(safe-area-inset-top, 0px))",
       bottom: 0,
       [side]: 0,
       width: MOBILE_SIDEBAR_WIDTH,
       zIndex: 2000,
-      background: "var(--mindfs-topbar-bg, var(--mobile-sidebar-bg, var(--sidebar-bg)))",
+      background: "var(--amgo-topbar-bg, var(--mobile-sidebar-bg, var(--sidebar-bg)))",
       boxShadow: side === "left" ? "4px 0 24px rgba(0,0,0,0.15)" : "-4px 0 24px rgba(0,0,0,0.15)",
       transition: dragging
         ? "none"
@@ -645,8 +645,8 @@ export function AppShell({
 
       {physicalLeftContent ? (
         <aside
-          className="mindfs-font-scale-region"
-          data-mindfs-font-scale-region="sidebar"
+          className="amgo-font-scale-region"
+          data-amgo-font-scale-region="sidebar"
           aria-hidden={isMobile && drawerProgress("left") <= 0 ? true : undefined}
           data-drawer-touch={isMobile ? "left" : undefined}
           onPointerDown={isMobile ? drawerPointerDown("left", false) : undefined}
@@ -676,8 +676,8 @@ export function AppShell({
       ) : null}
 
       <main
-        className="mindfs-font-scale-region"
-        data-mindfs-font-scale-region="main"
+        className="amgo-font-scale-region"
+        data-amgo-font-scale-region="main"
         style={
           isMobile
             ? {
@@ -697,8 +697,8 @@ export function AppShell({
 
       {physicalRightContent ? (
         <aside
-          className="mindfs-font-scale-region"
-          data-mindfs-font-scale-region="sidebar"
+          className="amgo-font-scale-region"
+          data-amgo-font-scale-region="sidebar"
           aria-hidden={isMobile && drawerProgress("right") <= 0 ? true : undefined}
           data-drawer-touch={isMobile ? "right" : undefined}
           onPointerDown={isMobile ? drawerPointerDown("right", false) : undefined}
@@ -731,7 +731,7 @@ export function AppShell({
         <>
           <button
             type="button"
-            className={`mindfs-sidebar-resize-rail mindfs-sidebar-resize-rail--left${physicalLeftOpen ? " is-open" : " is-closed"}`}
+            className={`amgo-sidebar-resize-rail amgo-sidebar-resize-rail--left${physicalLeftOpen ? " is-open" : " is-closed"}`}
             onClick={physicalLeftOpen ? physicalLeftClose : physicalLeftOpenHandler}
             aria-label={physicalLeftOpen ? t("sidebar.collapse", { label: physicalLeftLabel }) : t("sidebar.expand", { label: physicalLeftLabel })}
             title={physicalLeftOpen ? t("sidebar.collapse", { label: physicalLeftLabel }) : t("sidebar.expand", { label: physicalLeftLabel })}
@@ -743,7 +743,7 @@ export function AppShell({
           {physicalRightContent ? (
             <button
               type="button"
-              className={`mindfs-sidebar-resize-rail mindfs-sidebar-resize-rail--right${physicalRightOpen ? " is-open" : " is-closed"}`}
+              className={`amgo-sidebar-resize-rail amgo-sidebar-resize-rail--right${physicalRightOpen ? " is-open" : " is-closed"}`}
               onClick={physicalRightOpen ? physicalRightClose : physicalRightOpenHandler}
               aria-label={physicalRightOpen ? t("sidebar.collapse", { label: physicalRightLabel }) : t("sidebar.expand", { label: physicalRightLabel })}
               title={physicalRightOpen ? t("sidebar.collapse", { label: physicalRightLabel }) : t("sidebar.expand", { label: physicalRightLabel })}
@@ -757,8 +757,8 @@ export function AppShell({
       ) : null}
 
       <footer
-        className="mindfs-font-scale-region"
-        data-mindfs-font-scale-region="main"
+        className="amgo-font-scale-region"
+        data-amgo-font-scale-region="main"
         style={
           isMobile
             ? { ...mobileFooterStyle, ...fontScaleStyle(mainFontScale) }

@@ -1,4 +1,4 @@
-// Error handling service for MindFS
+// Error handling service for amgo
 import { translateNow, type MessageKey } from "../i18n";
 
 export type ErrorCode =

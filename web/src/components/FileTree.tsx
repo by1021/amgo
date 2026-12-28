@@ -93,8 +93,8 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 };
 
-const PWA_INSTALL_STATE_KEY = "mindfs-pwa-installed";
-const RELAYER_AD_DISMISS_STORAGE_KEY = "mindfs-relayer-ad-dismissed";
+const PWA_INSTALL_STATE_KEY = "amgo-pwa-installed";
+const RELAYER_AD_DISMISS_STORAGE_KEY = "amgo-relayer-ad-dismissed";
 
 const APPEARANCE_OPTIONS: Array<{ value: AppearanceMode; labelKey: MessageKey }> = [
   { value: "dark", labelKey: "appearance.dark" },
@@ -146,7 +146,7 @@ export type AgentConfigSwitchRequest = {
   providerIDs?: string[];
 };
 
-const PROJECT_TREE_TAB_STORAGE_KEY = "mindfs-project-tree-tab";
+const PROJECT_TREE_TAB_STORAGE_KEY = "amgo-project-tree-tab";
 const PROJECT_TREE_ROOT_PADDING_LEFT = 0;
 const PROJECT_TREE_INDENT = 16;
 
@@ -470,7 +470,7 @@ function RestartSpinner() {
         border: "1.5px solid currentColor",
         borderTopColor: "transparent",
         borderRadius: "50%",
-        animation: "mindfs-update-spin 0.8s linear infinite",
+        animation: "amgo-update-spin 0.8s linear infinite",
         display: "inline-block",
         boxSizing: "border-box",
       }}
@@ -1696,12 +1696,12 @@ export function FileTree({
     };
     refreshNativeRuntime();
     const timers = [250, 1000, 2000].map((delay) => window.setTimeout(refreshNativeRuntime, delay));
-    window.addEventListener("mindfs:native-bridge-ready", refreshNativeRuntime);
+    window.addEventListener("amgo:native-bridge-ready", refreshNativeRuntime);
     window.addEventListener("pageshow", refreshNativeRuntime);
     window.addEventListener("focus", refreshNativeRuntime);
     return () => {
       timers.forEach((timer) => window.clearTimeout(timer));
-      window.removeEventListener("mindfs:native-bridge-ready", refreshNativeRuntime);
+      window.removeEventListener("amgo:native-bridge-ready", refreshNativeRuntime);
       window.removeEventListener("pageshow", refreshNativeRuntime);
       window.removeEventListener("focus", refreshNativeRuntime);
     };
@@ -2976,7 +2976,7 @@ export function FileTree({
                     boxSizing: "border-box",
                     border: "1.5px solid #2563eb",
                     background: isRootPending ? "#2563eb" : "transparent",
-                    animation: isRootPending ? "mindfs-bound-pulse 2.2s ease-in-out infinite" : "none",
+                    animation: isRootPending ? "amgo-bound-pulse 2.2s ease-in-out infinite" : "none",
                     boxShadow: isRootPending
                       ? "0 0 0 1.5px rgba(37,99,235,0.14)"
                       : "0 0 0 1px rgba(37,99,235,0.10)",
@@ -3003,7 +3003,7 @@ export function FileTree({
 
   return (
     <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-      <div style={{ position: "relative", height: "36px", padding: "0 3px", borderBottom: "1px solid var(--border-color)", display: "flex", justifyContent: "space-between", alignItems: "center", background: "var(--mindfs-topbar-bg, transparent)", boxSizing: "border-box", flexShrink: 0, gap: 0, overflow: "visible" }}>
+      <div style={{ position: "relative", height: "36px", padding: "0 3px", borderBottom: "1px solid var(--border-color)", display: "flex", justifyContent: "space-between", alignItems: "center", background: "var(--amgo-topbar-bg, transparent)", boxSizing: "border-box", flexShrink: 0, gap: 0, overflow: "visible" }}>
         <div style={{ display: "flex", alignItems: "center", minWidth: 0, flex: "1 1 auto", maxWidth: "calc(100% - 56px)", marginRight: "6px" }}>
           <div
             role="tablist"
@@ -3114,7 +3114,7 @@ export function FileTree({
               height="13"
               viewBox="0 0 24 24"
               aria-hidden="true"
-              style={treeRefreshing ? { animation: "mindfs-update-spin 0.8s linear infinite" } : undefined}
+              style={treeRefreshing ? { animation: "amgo-update-spin 0.8s linear infinite" } : undefined}
             >
               <path
                 fill="currentColor"
@@ -3453,7 +3453,7 @@ export function FileTree({
                           >
                             <button
                               type="button"
-                              className="mindfs-font-size-adjust"
+                              className="amgo-font-size-adjust"
                               disabled={scale <= FONT_SIZE_MIN}
                               aria-label={t("fileTree.fontSizeDecrease", { region: label })}
                               onClick={() => onFontSizePreferencesChange?.(changeFontSize(fontSizePreferences, region, -1))}
@@ -3474,7 +3474,7 @@ export function FileTree({
                             </span>
                             <button
                               type="button"
-                              className="mindfs-font-size-adjust"
+                              className="amgo-font-size-adjust"
                               disabled={scale >= FONT_SIZE_MAX}
                               aria-label={t("fileTree.fontSizeIncrease", { region: label })}
                               onClick={() => onFontSizePreferencesChange?.(changeFontSize(fontSizePreferences, region, 1))}
@@ -4421,7 +4421,7 @@ export function FileTree({
         )}
       </div>
       <div
-        data-mindfs-filetree-footer="1"
+        data-amgo-filetree-footer="1"
         style={{
           padding: hasFooterContent ? "10px 12px 12px" : "0",
           borderTop: hasFooterContent ? "1px solid var(--border-color)" : "none",
@@ -4499,7 +4499,7 @@ export function FileTree({
                       border: "2px solid currentColor",
                       borderRightColor: "transparent",
                       display: "inline-block",
-                      animation: "mindfs-update-spin 0.9s linear infinite",
+                      animation: "amgo-update-spin 0.9s linear infinite",
                     }}
                   />
                 ) : null}
@@ -4805,8 +4805,8 @@ export function FileTree({
         ) : null}
       </div>
       <style>{`
-        @keyframes mindfs-update-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        @keyframes mindfs-bound-pulse {
+        @keyframes amgo-update-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes amgo-bound-pulse {
           0%, 100% { opacity: 1; box-shadow: 0 0 0 1.5px rgba(37,99,235,0.14); }
           50% { opacity: 0.18; box-shadow: 0 0 0 4px rgba(37,99,235,0.08); }
         }

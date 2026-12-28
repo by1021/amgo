@@ -188,7 +188,7 @@ export function AgentMemoryIndicator({ refreshToken = 0 }: Props) {
   return (
     <>
       <button
-        className="mindfs-agent-memory-badge"
+        className="amgo-agent-memory-badge"
         type="button"
         onClick={handleOpen}
         title={error || t("agentMemory.badgeTitle")}

@@ -19,7 +19,7 @@ before(async () => {
 });
 after(async () => { await browser?.close(); await server?.close(); });
 
-const baseArchive = { format: "mindfs-user-config", version: 1, created_at: "2026-10-26T00:00:00Z", platform: "darwin", sections: {} };
+const baseArchive = { format: "amgo-user-config", version: 1, created_at: "2026-10-26T00:00:00Z", platform: "darwin", sections: {} };
 
 for (const mobile of [false, true]) test(`configuration transfer selection and import (${mobile ? "mobile" : "desktop"})`, async () => {
   const page = await browser.newPage({ viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 900 }, locale: "zh-CN" });
@@ -44,8 +44,8 @@ for (const mobile of [false, true]) test(`configuration transfer selection and i
     await page.mouse.click(page.viewportSize().width - 10, 20);
     await page.getByRole("dialog").waitFor({ state: "visible" });
     await page.evaluate(() => {
-      localStorage.setItem("mindfs_token", "never-export-me");
-      localStorage.setItem("mindfs-appearance-mode", "meadow");
+      localStorage.setItem("amgo_token", "never-export-me");
+      localStorage.setItem("amgo-appearance-mode", "meadow");
     });
     const checkbox = name => page.getByRole("checkbox", { name, exact: false });
     assert.equal(await page.getByRole("checkbox").count(), 15);
@@ -56,7 +56,7 @@ for (const mobile of [false, true]) test(`configuration transfer selection and i
     const download = await downloadEvent;
     const text = await readFile(await download.path(), "utf8");
     const exported = JSON.parse(text);
-    assert.equal(exported.browser.appearance["mindfs-appearance-mode"], "meadow");
+    assert.equal(exported.browser.appearance["amgo-appearance-mode"], "meadow");
     assert.equal(text.includes("never-export-me"), false);
     assert.equal(exportRequest.categories.includes("api_keys"), false);
     assert.equal(exportRequest.categories.includes("custom_agents"), false);
@@ -70,7 +70,7 @@ for (const mobile of [false, true]) test(`configuration transfer selection and i
     const archive = {
       ...baseArchive,
       sections: { projects: { dirs: [{ id: "repo", name: "Repo", root_path: "/missing/repo" }], order: ["repo"] }, api_keys: { p: "secret" }, custom_agents: { agents: [{ name: "custom", command: "custom-agent", protocol: "acp" }] } },
-      browser: { appearance: { "mindfs-appearance-mode": "moss" } },
+      browser: { appearance: { "amgo-appearance-mode": "moss" } },
     };
     const upload = content => page.locator('input[type="file"]').setInputFiles({ name: "settings.json", mimeType: "application/json", buffer: Buffer.from(content) });
     await upload(JSON.stringify(archive));
@@ -82,7 +82,7 @@ for (const mobile of [false, true]) test(`configuration transfer selection and i
     assert.equal(await page.getByText("新设备项目路径（目录需已存在）", { exact: true }).count(), 0);
     assert.equal(await page.getByText(/导入将替换所选类别/).count(), 0);
     assert.equal(await page.getByText(/所选内容可能包含 API Key/).count(), 0);
-    assert.equal(await page.getByRole("status").textContent(), "需要重启 MindFS");
+    assert.equal(await page.getByRole("status").textContent(), "需要重启 amgo");
     assert.equal(await page.getByRole("checkbox", { checked: true }).count(), 3, "every category present in the imported file is selected by default");
     await checkbox("API Key").uncheck();
     await page.getByRole("button", { name: "恢复默认选择", exact: true }).click();
@@ -94,7 +94,7 @@ for (const mobile of [false, true]) test(`configuration transfer selection and i
     await checkbox("API Key").uncheck();
     await page.getByRole("button", { name: "导入所选配置", exact: true }).click();
     await page.getByRole("alert").waitFor();
-    assert.equal(await page.evaluate(() => localStorage.getItem("mindfs-appearance-mode")), "meadow", "failed server import must restore browser settings");
+    assert.equal(await page.evaluate(() => localStorage.getItem("amgo-appearance-mode")), "meadow", "failed server import must restore browser settings");
     assert.deepEqual(imports[0].categories, ["custom_agents"]);
     assert.equal(imports[0].archive.sections.projects, undefined, "missing old project directories must not block import");
     assert.equal(imports[0].archive.browser, undefined);
@@ -102,8 +102,8 @@ for (const mobile of [false, true]) test(`configuration transfer selection and i
     failImport = false;
     await page.getByRole("button", { name: "导入所选配置", exact: true }).click();
     await page.getByRole("button", { name: "刷新页面", exact: true }).waitFor();
-    assert.equal(await page.evaluate(() => localStorage.getItem("mindfs-appearance-mode")), "moss");
-    assert.match(await page.getByRole("status").textContent(), /重启 MindFS/);
+    assert.equal(await page.evaluate(() => localStorage.getItem("amgo-appearance-mode")), "moss");
+    assert.match(await page.getByRole("status").textContent(), /重启 amgo/);
     const bounds = await page.getByRole("dialog").boundingBox();
     const sidebar = await page.getByTestId("sidebar").boundingBox();
     assert.ok(bounds.x >= sidebar.x && bounds.x + bounds.width <= sidebar.x + sidebar.width, "settings stay within the sidebar");

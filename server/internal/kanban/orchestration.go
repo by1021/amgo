@@ -44,7 +44,7 @@ func createModelOverride(in CreateTaskInput) *string {
 func (s *Service) creationTemplate(ctx context.Context, store *TaskStore, in CreateTaskInput) (TaskTemplate, error) {
 	templateID := strings.TrimSpace(in.TaskTemplateID)
 	if templateID == "" {
-		return TaskTemplate{}, errors.New("task_template_id required; list templates with mindfs -task-templates")
+		return TaskTemplate{}, errors.New("task_template_id required; list templates with amgo -task-templates")
 	}
 	if in.GroupID != "" {
 		g, err := store.getGroup(ctx, in.GroupID)

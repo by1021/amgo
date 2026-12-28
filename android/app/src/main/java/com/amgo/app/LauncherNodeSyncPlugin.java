@@ -1,4 +1,4 @@
-package com.mindfs.app;
+package com.amgo.app;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -11,7 +11,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 @CapacitorPlugin(name = "LauncherNodeSync")
 public class LauncherNodeSyncPlugin extends Plugin {
-    private static final String PREFS_NAME = "mindfs_launcher_node_sync";
+    private static final String PREFS_NAME = "amgo_launcher_node_sync";
     private static final String KEY_PENDING_RELAY_NODES = "pending_relay_nodes";
     private static final String KEY_LAUNCHER_NODES = "launcher_nodes";
 

@@ -13,7 +13,7 @@ export type TrustedPluginSet = PluginSourceSnapshot & {
   trustedAt: string;
 };
 
-const TRUST_STORAGE_PREFIX = "mindfs-plugin-trust:";
+const TRUST_STORAGE_PREFIX = "amgo-plugin-trust:";
 
 export function pluginTrustStorageKey(rootId: string): string {
   return `${TRUST_STORAGE_PREFIX}${rootId}`;

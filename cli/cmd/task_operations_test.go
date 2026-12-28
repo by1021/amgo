@@ -18,7 +18,7 @@ func TestToSessionPostsUserMessageWithoutTaskLookup(t *testing.T) {
 	}
 	var token string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost || r.URL.Path != "/api/sessions/123/messages" || r.Header.Get("X-MindFS-Local-CLI-Token") != token {
+		if r.Method != http.MethodPost || r.URL.Path != "/api/sessions/123/messages" || r.Header.Get("X-amgo-Local-CLI-Token") != token {
 			t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
 		}
 		var body map[string]string
@@ -67,7 +67,7 @@ func TestTaskOperationsDiscoverServiceTLS(t *testing.T) {
 			var token string
 			var paths []string
 			handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				if r.Header.Get("X-MindFS-Local-CLI-Token") != token || (r.TLS != nil) != useTLS {
+				if r.Header.Get("X-amgo-Local-CLI-Token") != token || (r.TLS != nil) != useTLS {
 					t.Error("incorrect authentication or transport")
 				}
 				paths = append(paths, r.URL.Path)

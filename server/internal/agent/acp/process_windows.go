@@ -136,7 +136,7 @@ func (t *windowsProcessTree) Close() error {
 		time.Sleep(10 * time.Millisecond)
 	}
 	// The job handle is not inheritable. Closing its last handle also kills
-	// descendants after the wrapper has already exited or MindFS shuts down.
+	// descendants after the wrapper has already exited or amgo shuts down.
 	if err := windows.CloseHandle(t.job); err != nil {
 		return err
 	}

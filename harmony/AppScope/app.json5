@@ -1,7 +1,7 @@
 {
   "app": {
-    "bundleName": "com.mindfs.app",
-    "vendor": "MindFS",
+    "bundleName": "com.amgo.app",
+    "vendor": "amgo",
     "versionCode": 20801,
     "versionName": "0.2.8",
     "icon": "$media:app_icon",

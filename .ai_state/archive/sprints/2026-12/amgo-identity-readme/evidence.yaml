@@ -1,0 +1,9 @@
+sprint: "amgo-identity-readme"
+shipped: "2026-12-28T09:25:32.162Z"
+tree_sha: "c74084aaa1d9449049f95b9256e8eae300894876"
+review: {run: "0f65182e-7f5f-40ec-855b-9a44b546eebb", verdict: "PASS"}
+final: {id: "dc9adf577fbb", command: "npm run build", kind: "build", exit: 0}
+acceptance:
+  - {id: AC1, text: "当前应用身份、代码/资源命名和活跃文档均使用 amgo；仅保留旧安装静态资源路径的兼容读取和必需法律归属，旧项目/用户目录数据及浏览器 localStorage 偏好均可兼容读取迁移，新键优先；不删除或覆盖用户数据。验证: athena run --covers AC1 -- bash -c 'cd server &&", evidence: ["7e10a69fb64a","3a9af7e393d6"]}
+  - {id: AC2, text: "README.md 与 README.zh.md 均完整描述 amgo，安装/开发命令与仓库脚本对应，不包含其他产品/项目的介绍或对比。验证: athena run --covers AC2 -- npm run verify:readmes", evidence: ["4ff0dd9fa1d0","dc9adf577fbb"]}
+  - {id: AC3, text: "许可证归属准确，Go 与 Web 检查通过。验证: athena run --covers AC3 -- bash -c 'cd server && go test ./... && cd ../web && npm run typecheck && npm run build && npm run test:stor", evidence: ["7e10a69fb64a","4ff0dd9fa1d0","dc9adf577fbb"]}

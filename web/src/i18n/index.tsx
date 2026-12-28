@@ -6,8 +6,8 @@ import type { I18nContextValue, Locale, MessageKey, MessageParams, Messages } fr
 
 export type { I18nContextValue, Locale, MessageKey, MessageParams } from "./types";
 
-export const LOCALE_STORAGE_KEY = "mindfs-locale";
-export const LOCALE_CHANGE_EVENT = "mindfs:locale-changed";
+export const LOCALE_STORAGE_KEY = "amgo-locale";
+export const LOCALE_CHANGE_EVENT = "amgo:locale-changed";
 
 const LOCALES: Locale[] = ["zh-CN", "en-US"];
 const localeSet = new Set<Locale>(LOCALES);

@@ -175,10 +175,10 @@ func TestNewInstructionsReopenOnlyTargetAndPreserveResults(t *testing.T) {
 	approve(t, s, p)
 	runner := &orchestrationRunner{}
 	runner.run = func(exec AgentStageExecution) error {
-		if !strings.Contains(exec.Prompt, "Read mindfs -orchestration for CLI usage. Report with -from-task; set completed: true when the current stage is complete.") {
+		if !strings.Contains(exec.Prompt, "Read amgo -orchestration for CLI usage. Report with -from-task; set completed: true when the current stage is complete.") {
 			t.Error("initial task prompt missing reporting instructions")
 		}
-		for _, redundant := range []string{"## MindFS execution", "MindFS task:", "root_id:", "task_id:"} {
+		for _, redundant := range []string{"## amgo execution", "amgo task:", "root_id:", "task_id:"} {
 			if strings.Contains(exec.Prompt, redundant) {
 				t.Errorf("task prompt duplicates session identity: %s", redundant)
 			}
@@ -229,7 +229,7 @@ func TestNewInstructionsReopenOnlyTargetAndPreserveResults(t *testing.T) {
 		if exec.Run.ID == done.StageRuns[1].ID || exec.Task.MainSessionKey != done.Task.MainSessionKey || !strings.Contains(exec.Prompt, "fix edge case") {
 			t.Error("follow-up did not reuse session with a new execution and message")
 		}
-		for _, redundant := range []string{`"message"`, "parent_task_id:", "parent_session_key:", "plan_version:", "## 共享上下文", "## MindFS execution", "root_id:", "task_id:", "## 前置任务"} {
+		for _, redundant := range []string{`"message"`, "parent_task_id:", "parent_session_key:", "plan_version:", "## 共享上下文", "## amgo execution", "root_id:", "task_id:", "## 前置任务"} {
 			if strings.Contains(exec.Prompt, redundant) {
 				t.Errorf("redundant follow-up prompt content: %s", redundant)
 			}

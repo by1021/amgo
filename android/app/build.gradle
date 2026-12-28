@@ -1,6 +1,6 @@
 apply plugin: 'com.android.application'
 
-def mindfsGitVersion() {
+def amgoGitVersion() {
     try {
         def stdout = new ByteArrayOutputStream()
         exec {
@@ -15,7 +15,7 @@ def mindfsGitVersion() {
     }
 }
 
-def mindfsVersionCodeFromName(String versionName) {
+def amgoVersionCodeFromName(String versionName) {
     def matcher = (versionName ?: '') =~ /^v?(\d+)\.(\d+)\.(\d+)(?:-(\d+)-g[0-9a-f]+.*)?$/
     if (!matcher.matches()) {
         return 1
@@ -27,26 +27,32 @@ def mindfsVersionCodeFromName(String versionName) {
     return Math.max(1, major * 1000000 + minor * 10000 + patch * 100 + commits + 1)
 }
 
-def mindfsVersionName = (
-    findProperty('mindfsVersion') ?:
+def amgoVersionName = (
+    findProperty('amgoVersion') ?:
     System.getenv('VERSION') ?:
-    mindfsGitVersion()
+    amgoGitVersion()
 ).toString().trim()
-def mindfsVersionCode = (
-    findProperty('mindfsVersionCode') ?:
+def amgoVersionCode = (
+    findProperty('amgoVersionCode') ?:
     System.getenv('ANDROID_VERSION_CODE') ?:
-    mindfsVersionCodeFromName(mindfsVersionName)
+    amgoVersionCodeFromName(amgoVersionName)
 ).toString().toInteger()
+def releaseStoreFile = findProperty('amgoReleaseStoreFile') ?: System.getenv('AMGO_RELEASE_STORE_FILE')
+def releaseStorePassword = findProperty('amgoReleaseStorePassword') ?: System.getenv('AMGO_RELEASE_STORE_PASSWORD')
+def releaseKeyAlias = findProperty('amgoReleaseKeyAlias') ?: System.getenv('AMGO_RELEASE_KEY_ALIAS')
+def releaseKeyPassword = findProperty('amgoReleaseKeyPassword') ?: System.getenv('AMGO_RELEASE_KEY_PASSWORD')
+def hasReleaseSigning = [releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword]
+    .every { it != null && !it.toString().trim().isEmpty() }
 
 android {
-    namespace = "com.mindfs.app"
+    namespace = "com.amgo.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.mindfs.app"
+        applicationId "com.amgo.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode mindfsVersionCode
-        versionName mindfsVersionName
+        versionCode amgoVersionCode
+        versionName amgoVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -56,17 +62,21 @@ android {
     }
     signingConfigs {
         release {
-            storeFile file('mindfs-release.jks')
-            storePassword 'mindfs123'
-            keyAlias 'mindfs'
-            keyPassword 'mindfs123'
+            if (hasReleaseSigning) {
+                storeFile file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
         }
     }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }

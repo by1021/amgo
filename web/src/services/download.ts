@@ -28,7 +28,7 @@ type NativeDownloadPlugin = {
 const NativeDownload = registerPlugin<NativeDownloadPlugin>("NativeDownload");
 
 type WindowWithNativeDownloadBridge = Window & {
-  MindFSNativeDownload?: {
+  amgoNativeDownload?: {
     download?: (url: string, filename: string) => string;
     saveBase64?: (dataBase64: string, filename: string, mimeType?: string) => string;
   };
@@ -103,7 +103,7 @@ async function downloadWithNativeShell(url: string, filename: string): Promise<v
     return;
   }
 
-  const nativeBridge = (window as WindowWithNativeDownloadBridge).MindFSNativeDownload;
+  const nativeBridge = (window as WindowWithNativeDownloadBridge).amgoNativeDownload;
   if (nativeBridge && typeof nativeBridge.download === "function") {
     const errorMessage = nativeBridge.download(url, filename);
     if (errorMessage) {
@@ -140,7 +140,7 @@ async function saveBlobWithNativeShell(blob: Blob, filename: string): Promise<vo
     return;
   }
 
-  const nativeBridge = (window as WindowWithNativeDownloadBridge).MindFSNativeDownload;
+  const nativeBridge = (window as WindowWithNativeDownloadBridge).amgoNativeDownload;
   if (nativeBridge && typeof nativeBridge.saveBase64 === "function") {
     const errorMessage = nativeBridge.saveBase64(dataBase64, filename, mimeType);
     if (errorMessage) {

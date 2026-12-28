@@ -51,8 +51,8 @@ func (s *Service) OperateFile(in FileOperationInput) error {
 		return err
 	}
 	parent := filepath.Join(base, filepath.Dir(rel))
-	if strings.HasPrefix(filepath.ToSlash(rel), ".mindfs/") {
-		parent = filepath.Join(root.MetaDir(), filepath.Dir(strings.TrimPrefix(filepath.ToSlash(rel), ".mindfs/")))
+	if strings.HasPrefix(filepath.ToSlash(rel), ".amgo/") {
+		parent = filepath.Join(root.MetaDir(), filepath.Dir(strings.TrimPrefix(filepath.ToSlash(rel), ".amgo/")))
 	}
 	parent, err = filepath.EvalSymlinks(parent)
 	if err != nil {

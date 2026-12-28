@@ -98,7 +98,7 @@ function MermaidBlock({ chart }: { chart: string }) {
 
       await ensureMermaidInitialized();
       const mermaid = await getMermaid();
-      const renderId = `mindfs-mermaid-${mermaidRenderId += 1}`;
+      const renderId = `amgo-mermaid-${mermaidRenderId += 1}`;
 
       try {
         const { svg: renderedSvg } = await mermaid.render(renderId, source);
@@ -379,12 +379,12 @@ function MarkdownCodeBlock({
         style={{
           width: "100%",
           boxSizing: "border-box",
-          background: "var(--mindfs-code-bg, #f8fafc)",
-          color: "var(--mindfs-code-text, var(--text-primary))",
+          background: "var(--amgo-code-bg, #f8fafc)",
+          color: "var(--amgo-code-text, var(--text-primary))",
           padding: "16px",
           borderRadius: "10px",
           overflow: "auto",
-          border: "1px solid var(--mindfs-code-border, var(--border-color))",
+          border: "1px solid var(--amgo-code-border, var(--border-color))",
           fontFamily: monoFontFamily,
           fontSize: "13px",
           margin: 0,

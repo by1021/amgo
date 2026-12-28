@@ -640,7 +640,7 @@ func (s *session) consumeMessages() {
 			s.handleTaskNotificationMessage(m)
 		case claudeagent.ThinkingTokensMessage:
 			// Live estimate for redacted thinking token progress. It is useful
-			// telemetry for clients that render token counters, but MindFS does
+			// telemetry for clients that render token counters, but amgo does
 			// not currently expose it in the session timeline.
 		case claudeagent.ResultMessage:
 			s.logRawMessage(raw)

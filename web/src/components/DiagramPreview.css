@@ -22,7 +22,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: calc(max(var(--mindfs-safe-area-top, 0px), env(safe-area-inset-top, 0px)) + 4px) max(12px, env(safe-area-inset-right, 0px)) 4px max(12px, env(safe-area-inset-left, 0px));
+  padding: calc(max(var(--amgo-safe-area-top, 0px), env(safe-area-inset-top, 0px)) + 4px) max(12px, env(safe-area-inset-right, 0px)) 4px max(12px, env(safe-area-inset-left, 0px));
   flex-shrink: 0;
   background: var(--panel-bg, #fff);
   border-bottom: 1px solid var(--panel-border, var(--border-color));
@@ -61,7 +61,7 @@
 .diagram-preview-drawing { transform: translate(-50%, -50%); pointer-events: none; }
 .diagram-preview-drawing svg { display: block; }
 .diagram-preview-hint {
-  padding: 8px max(12px, env(safe-area-inset-right, 0px)) calc(max(var(--mindfs-safe-area-bottom, 0px), env(safe-area-inset-bottom, 0px)) + 8px) max(12px, env(safe-area-inset-left, 0px));
+  padding: 8px max(12px, env(safe-area-inset-right, 0px)) calc(max(var(--amgo-safe-area-bottom, 0px), env(safe-area-inset-bottom, 0px)) + 8px) max(12px, env(safe-area-inset-left, 0px));
   flex-shrink: 0;
   text-align: center;
   font-size: 12px;

@@ -133,7 +133,7 @@ type CachedTaskMeta = {
   lastSyncedAt: string;
 };
 
-const TASK_CACHE_DB = "mindfs-task-cache";
+const TASK_CACHE_DB = "amgo-task-cache";
 const TASK_CACHE_VERSION = 1;
 const TASK_STORE = "tasks";
 const TASK_META_STORE = "meta";

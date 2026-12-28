@@ -1,4 +1,4 @@
-package com.mindfs.app;
+package com.amgo.app;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -60,11 +60,11 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class ReplyPollerService extends Service {
-    static final String ACTION_CONFIGURE = "com.mindfs.app.reply_poller.CONFIGURE";
-    static final String ACTION_RESUME = "com.mindfs.app.reply_poller.RESUME";
-    static final String ACTION_PAUSE = "com.mindfs.app.reply_poller.PAUSE";
-    static final String ACTION_CLEAR_COMPLETED = "com.mindfs.app.reply_poller.CLEAR_COMPLETED";
-    static final String ACTION_STOP = "com.mindfs.app.reply_poller.STOP";
+    static final String ACTION_CONFIGURE = "com.amgo.app.reply_poller.CONFIGURE";
+    static final String ACTION_RESUME = "com.amgo.app.reply_poller.RESUME";
+    static final String ACTION_PAUSE = "com.amgo.app.reply_poller.PAUSE";
+    static final String ACTION_CLEAR_COMPLETED = "com.amgo.app.reply_poller.CLEAR_COMPLETED";
+    static final String ACTION_STOP = "com.amgo.app.reply_poller.STOP";
     static final String EXTRA_API_BASE_URL = "apiBaseUrl";
     static final String EXTRA_TOKEN = "token";
     static final String EXTRA_E2EE_REQUIRED = "e2eeRequired";
@@ -72,8 +72,8 @@ public class ReplyPollerService extends Service {
     static final String EXTRA_E2EE_CLIENT_ID = "e2eeClientId";
     static final String EXTRA_E2EE_TRANSPORT_KEY = "e2eeTransportKey";
 
-    private static final String TAG = "MindFSReplyPoller";
-    private static final String PREFS_NAME = "mindfs_reply_poller";
+    private static final String TAG = "amgoReplyPoller";
+    private static final String PREFS_NAME = "amgo_reply_poller";
     private static final String PREF_API_BASE_URL = "api_base_url";
     private static final String PREF_TOKEN = "token";
     private static final String PREF_E2EE_REQUIRED = "e2ee_required";
@@ -81,14 +81,14 @@ public class ReplyPollerService extends Service {
     private static final String PREF_E2EE_CLIENT_ID = "e2ee_client_id";
     private static final String PREF_E2EE_TRANSPORT_KEY = "e2ee_transport_key";
     private static final String PREF_COMPLETED_KEYS = "completed_keys";
-    private static final String E2EE_HEADER = "X-MindFS-E2EE";
-    private static final String CLIENT_ID_HEADER = "X-MindFS-Client-ID";
-    private static final String PROOF_HEADER = "X-MindFS-Proof";
-    private static final String TS_HEADER = "X-MindFS-TS";
-    private static final String PROGRESS_CHANNEL_ID = "mindfs_reply_progress_v1";
-    private static final String VISIBLE_PROGRESS_CHANNEL_ID = "mindfs_reply_progress_visible_v1";
-    private static final String ALERT_CHANNEL_ID = "mindfs_reply_alert_v3";
-    private static final String REPLY_GROUP_KEY = "com.mindfs.app.REPLY_NOTIFICATIONS";
+    private static final String E2EE_HEADER = "X-amgo-E2EE";
+    private static final String CLIENT_ID_HEADER = "X-amgo-Client-ID";
+    private static final String PROOF_HEADER = "X-amgo-Proof";
+    private static final String TS_HEADER = "X-amgo-TS";
+    private static final String PROGRESS_CHANNEL_ID = "amgo_reply_progress_v1";
+    private static final String VISIBLE_PROGRESS_CHANNEL_ID = "amgo_reply_progress_visible_v1";
+    private static final String ALERT_CHANNEL_ID = "amgo_reply_alert_v3";
+    private static final String REPLY_GROUP_KEY = "com.amgo.app.REPLY_NOTIFICATIONS";
     private static final int FOREGROUND_ID = 750001;
     private static final int NOTIFICATION_BASE_ID = 760000;
     private static final long ACTIVE_POLL_INTERVAL_SECONDS = 5;
@@ -419,7 +419,7 @@ public class ReplyPollerService extends Service {
     }
 
     private static String buildRequestProof(byte[] key, String method, String path, String ts, String clientId) throws Exception {
-        String joined = "mindfs-request-proof\u001f" + method + "\u001f" + path + "\u001f" + ts + "\u001f" + clientId;
+        String joined = "amgo-request-proof\u001f" + method + "\u001f" + path + "\u001f" + ts + "\u001f" + clientId;
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         byte[] sum = digest.digest(joined.getBytes(StandardCharsets.UTF_8));
         Mac hmac = Mac.getInstance("HmacSHA256");
@@ -637,13 +637,13 @@ public class ReplyPollerService extends Service {
 
         boolean hasReplying = hasReplyingState(states);
         String status = hasReplying ? "回复中" : "回复完成";
-        String title = "MindFS";
+        String title = "amgo";
         String text = buildAggregateLine(target);
         Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
             ? new Notification.Builder(this, hasReplying ? VISIBLE_PROGRESS_CHANNEL_ID : ALERT_CHANNEL_ID)
             : new Notification.Builder(this);
         builder
-            .setSmallIcon(R.drawable.ic_stat_mindfs_notification)
+            .setSmallIcon(R.drawable.ic_stat_amgo_notification)
             .setContentTitle(title)
             .setContentText(text)
             .setContentIntent(contentIntent)
@@ -695,8 +695,8 @@ public class ReplyPollerService extends Service {
             ? new Notification.Builder(this, VISIBLE_PROGRESS_CHANNEL_ID)
             : new Notification.Builder(this);
         builder
-            .setSmallIcon(R.drawable.ic_stat_mindfs_notification)
-            .setContentTitle("MindFS")
+            .setSmallIcon(R.drawable.ic_stat_amgo_notification)
+            .setContentTitle("amgo")
             .setContentText("正在检查后台回复")
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -732,7 +732,7 @@ public class ReplyPollerService extends Service {
             ? new Notification.Builder(this, replying ? VISIBLE_PROGRESS_CHANNEL_ID : ALERT_CHANNEL_ID)
             : new Notification.Builder(this);
         builder
-            .setSmallIcon(R.drawable.ic_stat_mindfs_notification)
+            .setSmallIcon(R.drawable.ic_stat_amgo_notification)
             .setContentTitle(title)
             .setContentText(text)
             .setContentIntent(contentIntent)
@@ -774,7 +774,7 @@ public class ReplyPollerService extends Service {
             ? new Notification.Builder(this, replying ? VISIBLE_PROGRESS_CHANNEL_ID : ALERT_CHANNEL_ID)
             : new Notification.Builder(this);
         builder
-            .setSmallIcon(R.drawable.ic_stat_mindfs_notification)
+            .setSmallIcon(R.drawable.ic_stat_amgo_notification)
             .setContentTitle(title)
             .setContentText(text)
             .setContentIntent(contentIntent)
@@ -803,7 +803,7 @@ public class ReplyPollerService extends Service {
     private String buildReplyTitlePrefix(ReplyState state) {
         String root = state.rootTitle.isEmpty() ? state.rootId : state.rootTitle;
         if (root.isEmpty()) {
-            root = "MindFS";
+            root = "amgo";
         }
         String title = state.sessionTitle.isEmpty() ? "会话" : state.sessionTitle;
         return root + " · " + title;
@@ -856,10 +856,10 @@ public class ReplyPollerService extends Service {
         }
         NotificationChannel progress = new NotificationChannel(
             PROGRESS_CHANNEL_ID,
-            "MindFS reply progress",
+            "amgo reply progress",
             NotificationManager.IMPORTANCE_LOW
         );
-        progress.setDescription("MindFS background reply progress");
+        progress.setDescription("amgo background reply progress");
         progress.setSound(null, null);
         progress.enableVibration(false);
         progress.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
@@ -867,10 +867,10 @@ public class ReplyPollerService extends Service {
 
         NotificationChannel visibleProgress = new NotificationChannel(
             VISIBLE_PROGRESS_CHANNEL_ID,
-            "MindFS reply progress",
+            "amgo reply progress",
             NotificationManager.IMPORTANCE_DEFAULT
         );
-        visibleProgress.setDescription("MindFS background reply progress");
+        visibleProgress.setDescription("amgo background reply progress");
         visibleProgress.setSound(null, null);
         visibleProgress.enableVibration(false);
         visibleProgress.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
@@ -878,10 +878,10 @@ public class ReplyPollerService extends Service {
 
         NotificationChannel alert = new NotificationChannel(
             ALERT_CHANNEL_ID,
-            "MindFS reply alerts",
+            "amgo reply alerts",
             NotificationManager.IMPORTANCE_DEFAULT
         );
-        alert.setDescription("MindFS reply completion alerts");
+        alert.setDescription("amgo reply completion alerts");
         alert.enableVibration(false);
         alert.setSound(
             replyAlertSoundUri(),
@@ -895,7 +895,7 @@ public class ReplyPollerService extends Service {
     }
 
     private Uri replyAlertSoundUri() {
-        return Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.mindfs_reply_alert);
+        return Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.amgo_reply_alert);
     }
 
     private void startForegroundCompat(int notificationId, Notification notification) {

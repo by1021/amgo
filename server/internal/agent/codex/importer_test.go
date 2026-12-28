@@ -511,8 +511,8 @@ func TestImportedCodexToolOutputFlattensExecContentBlocks(t *testing.T) {
 		},
 		map[string]any{
 			"type": "input_text",
-			"text": "ok  \tmindfs/server/internal/agent/codex\t0.127s\n" +
-				"ok  \tmindfs/server/internal/agent/claude\t(cached)\n",
+			"text": "ok  \tamgo/server/internal/agent/codex\t0.127s\n" +
+				"ok  \tamgo/server/internal/agent/claude\t(cached)\n",
 		},
 	}
 	output, failed := importedCodexToolOutput(raw)
@@ -520,8 +520,8 @@ func TestImportedCodexToolOutputFlattensExecContentBlocks(t *testing.T) {
 		t.Fatal("output unexpectedly marked failed")
 	}
 	output = cleanImportedCodexExecOutput(output)
-	want := "ok  \tmindfs/server/internal/agent/codex\t0.127s\n" +
-		"ok  \tmindfs/server/internal/agent/claude\t(cached)"
+	want := "ok  \tamgo/server/internal/agent/codex\t0.127s\n" +
+		"ok  \tamgo/server/internal/agent/claude\t(cached)"
 	if output != want {
 		t.Fatalf("output = %q, want %q", output, want)
 	}

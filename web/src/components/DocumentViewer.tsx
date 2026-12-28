@@ -97,19 +97,19 @@ function WordPreview({ blob }: { blob: Blob }) {
 
     const fitPages = () => {
       if (!rendered || cancelled) return;
-      const wrapper = container.querySelector<HTMLElement>(".mindfs-docx-wrapper");
+      const wrapper = container.querySelector<HTMLElement>(".amgo-docx-wrapper");
       if (!wrapper) return;
       const wrapperStyle = window.getComputedStyle(wrapper);
       const horizontalPadding = Number.parseFloat(wrapperStyle.paddingLeft || "0")
         + Number.parseFloat(wrapperStyle.paddingRight || "0");
       const availableWidth = Math.max(1, wrapper.clientWidth - horizontalPadding);
-      wrapper.querySelectorAll<HTMLElement>("section.mindfs-docx").forEach((page) => {
-        if (page.dataset.mindfsOriginalPaddingLeft === undefined) {
-          page.dataset.mindfsOriginalPaddingLeft = page.style.paddingLeft;
-          page.dataset.mindfsOriginalPaddingRight = page.style.paddingRight;
+      wrapper.querySelectorAll<HTMLElement>("section.amgo-docx").forEach((page) => {
+        if (page.dataset.amgoOriginalPaddingLeft === undefined) {
+          page.dataset.amgoOriginalPaddingLeft = page.style.paddingLeft;
+          page.dataset.amgoOriginalPaddingRight = page.style.paddingRight;
         }
-        page.style.setProperty("padding-left", page.dataset.mindfsOriginalPaddingLeft ?? "");
-        page.style.setProperty("padding-right", page.dataset.mindfsOriginalPaddingRight ?? "");
+        page.style.setProperty("padding-left", page.dataset.amgoOriginalPaddingLeft ?? "");
+        page.style.setProperty("padding-right", page.dataset.amgoOriginalPaddingRight ?? "");
         page.style.removeProperty("transform");
         const intrinsicPageWidth = page.offsetWidth;
         if (intrinsicPageWidth > 0) {
@@ -124,20 +124,20 @@ function WordPreview({ blob }: { blob: Blob }) {
         }
 
         page.querySelectorAll<HTMLElement>("article > table").forEach((table) => {
-          if (table.dataset.mindfsOriginalWidth === undefined) {
-            table.dataset.mindfsOriginalWidth = table.style.width;
-            table.dataset.mindfsOriginalMaxWidth = table.style.maxWidth;
-            table.dataset.mindfsOriginalTableLayout = table.style.tableLayout;
+          if (table.dataset.amgoOriginalWidth === undefined) {
+            table.dataset.amgoOriginalWidth = table.style.width;
+            table.dataset.amgoOriginalMaxWidth = table.style.maxWidth;
+            table.dataset.amgoOriginalTableLayout = table.style.tableLayout;
           }
-          table.style.setProperty("width", table.dataset.mindfsOriginalWidth ?? "");
-          table.style.setProperty("max-width", table.dataset.mindfsOriginalMaxWidth ?? "");
-          table.style.setProperty("table-layout", table.dataset.mindfsOriginalTableLayout ?? "");
+          table.style.setProperty("width", table.dataset.amgoOriginalWidth ?? "");
+          table.style.setProperty("max-width", table.dataset.amgoOriginalMaxWidth ?? "");
+          table.style.setProperty("table-layout", table.dataset.amgoOriginalTableLayout ?? "");
           const columns = Array.from(table.querySelectorAll<HTMLElement>("col"));
           columns.forEach((column) => {
-            if (column.dataset.mindfsOriginalWidth === undefined) {
-              column.dataset.mindfsOriginalWidth = column.style.width;
+            if (column.dataset.amgoOriginalWidth === undefined) {
+              column.dataset.amgoOriginalWidth = column.style.width;
             }
-            column.style.setProperty("width", column.dataset.mindfsOriginalWidth ?? "");
+            column.style.setProperty("width", column.dataset.amgoOriginalWidth ?? "");
           });
           const article = table.parentElement;
           if (article && table.scrollWidth > article.clientWidth + 1) {
@@ -155,9 +155,9 @@ function WordPreview({ blob }: { blob: Blob }) {
         });
 
         let shell = page.parentElement;
-        if (!shell?.classList.contains("mindfs-docx-page-shell")) {
+        if (!shell?.classList.contains("amgo-docx-page-shell")) {
           shell = window.document.createElement("div");
-          shell.className = "mindfs-docx-page-shell";
+          shell.className = "amgo-docx-page-shell";
           page.before(shell);
           shell.appendChild(page);
         }
@@ -178,7 +178,7 @@ function WordPreview({ blob }: { blob: Blob }) {
     resizeObserver.observe(container);
     void import("docx-preview")
       .then(({ renderAsync }) => renderAsync(blob, container, undefined, {
-        className: "mindfs-docx",
+        className: "amgo-docx",
         inWrapper: true,
         breakPages: true,
         ignoreLastRenderedPageBreak: false,

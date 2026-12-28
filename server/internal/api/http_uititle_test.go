@@ -6,7 +6,7 @@ import (
 )
 
 func TestApplyUITitle(t *testing.T) {
-	const base = `<!doctype html><html><head><title>MindFS</title></head><body>hi</body></html>`
+	const base = `<!doctype html><html><head><title>amgo</title></head><body>hi</body></html>`
 
 	tests := []struct {
 		name      string
@@ -14,11 +14,11 @@ func TestApplyUITitle(t *testing.T) {
 		want      string
 		untouched bool
 	}{
-		{name: "default keeps html as-is", title: "MindFS", untouched: true},
+		{name: "default keeps html as-is", title: "amgo", untouched: true},
 		{name: "empty keeps html as-is", title: "", untouched: true},
 		{name: "blank spaces keep html as-is", title: "   ", untouched: true},
-		{name: "custom title replaced", title: "MindFS-TX", want: "<title>MindFS-TX</title>"},
-		{name: "title is html-escaped", title: `MindFS <b>&"`, want: `<title>MindFS &lt;b&gt;&amp;&#34;</title>`},
+		{name: "custom title replaced", title: "amgo-TX", want: "<title>amgo-TX</title>"},
+		{name: "title is html-escaped", title: `amgo <b>&"`, want: `<title>amgo &lt;b&gt;&amp;&#34;</title>`},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

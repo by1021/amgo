@@ -24,7 +24,7 @@ assert.match(
 );
 assert.match(
   styles,
-  /font-size: calc\(13px \* var\(--mindfs-font-scale, 1\)\) !important/,
+  /font-size: calc\(13px \* var\(--amgo-font-scale, 1\)\) !important/,
   "region scaling should change text size without scaling icons or layout",
 );
 assert.match(fontSizeService, /FONT_SIZE_MIN = 0\.8[\s\S]*?FONT_SIZE_MAX = 1\.4[\s\S]*?FONT_SIZE_STEP = 0\.1/);

@@ -52,14 +52,14 @@ func BuildSessionPayload(in SessionNotification) Payload {
 	if kind == "session.ask_user" {
 		status = "需要输入"
 	}
-	root := firstNonEmpty(in.RootTitle, in.RootID, "MindFS")
+	root := firstNonEmpty(in.RootTitle, in.RootID, "amgo")
 	sessionTitle := firstNonEmpty(in.SessionTitle, "会话")
 	title := fmt.Sprintf("%s · %s · %s", root, sessionTitle, status)
 	body := truncateRunes(strings.TrimSpace(in.Summary), BodyMaxRunes)
-	tag := fmt.Sprintf("mindfs:%s:%s:%s", kind, in.RootID, in.SessionKey)
+	tag := fmt.Sprintf("amgo:%s:%s:%s", kind, in.RootID, in.SessionKey)
 	eventID := firstNonEmpty(in.EventID, tag)
 	if kind == "session.done" {
-		tag = fmt.Sprintf("mindfs:%s:%s:%s:%s", kind, in.RootID, in.SessionKey, eventID)
+		tag = fmt.Sprintf("amgo:%s:%s:%s:%s", kind, in.RootID, in.SessionKey, eventID)
 	}
 	return Payload{
 		Type:               kind,
@@ -81,7 +81,7 @@ func BuildSessionPayload(in SessionNotification) Payload {
 }
 
 func BuildScheduledPayload(in ScheduledNotification) Payload {
-	root := firstNonEmpty(in.RootTitle, in.RootID, "MindFS")
+	root := firstNonEmpty(in.RootTitle, in.RootID, "amgo")
 	status := "定时任务完成"
 	kind := "scheduled.done"
 	body := strings.TrimSpace(in.Summary)
@@ -98,7 +98,7 @@ func BuildScheduledPayload(in ScheduledNotification) Payload {
 	} else {
 		body = taskName + ": " + body
 	}
-	tag := fmt.Sprintf("mindfs:%s:%s:%s", kind, in.RootID, in.TaskID)
+	tag := fmt.Sprintf("amgo:%s:%s:%s", kind, in.RootID, in.TaskID)
 	return Payload{
 		Type:               kind,
 		Title:              fmt.Sprintf("%s · %s", root, status),

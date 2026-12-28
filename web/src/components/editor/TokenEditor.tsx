@@ -104,7 +104,7 @@ class TokenNode extends TextNode {
 
   createDOM(config: EditorConfig): HTMLElement {
     const dom = super.createDOM(config);
-    dom.dataset.mindfsTokenNode = "true";
+    dom.dataset.amgoTokenNode = "true";
     dom.contentEditable = "false";
     dom.style.display = "inline-flex";
     dom.style.alignItems = "center";
@@ -493,7 +493,7 @@ function EditorBridge({
       if (!(target instanceof HTMLElement)) {
         return;
       }
-      const tokenElement = target.closest<HTMLElement>("[data-mindfs-token-node='true']");
+      const tokenElement = target.closest<HTMLElement>("[data-amgo-token-node='true']");
       if (tokenElement && rootElement.contains(tokenElement)) {
         event.preventDefault();
         event.stopPropagation();
@@ -654,7 +654,7 @@ const TokenEditor = forwardRef<TokenEditorHandle, TokenEditorProps>(function Tok
 
   const initialConfig = useMemo(
     () => ({
-      namespace: "mindfs-token-editor",
+      namespace: "amgo-token-editor",
       theme: {},
       onError(error: Error) {
         throw error;

@@ -12,7 +12,7 @@ import (
 
 func TestShellCommandUsesConfiguredShellOrder(t *testing.T) {
 	fallback := DefaultShell()
-	shell, _, err := shellCommand("echo ok", []ShellSpec{{Command: "definitely-not-a-mindfs-shell"}, {Command: fallback}})
+	shell, _, err := shellCommand("echo ok", []ShellSpec{{Command: "definitely-not-a-amgo-shell"}, {Command: fallback}})
 	if err != nil {
 		t.Fatalf("shellCommand returned error: %v", err)
 	}
@@ -22,7 +22,7 @@ func TestShellCommandUsesConfiguredShellOrder(t *testing.T) {
 }
 
 func TestShellCommandFailsWhenConfiguredShellsAreUnavailable(t *testing.T) {
-	_, _, err := shellCommand("echo ok", []ShellSpec{{Command: "definitely-not-a-mindfs-shell"}})
+	_, _, err := shellCommand("echo ok", []ShellSpec{{Command: "definitely-not-a-amgo-shell"}})
 	if err == nil {
 		t.Fatalf("shellCommand returned nil error")
 	}
@@ -251,7 +251,7 @@ func readTestOutput(output <-chan []byte) string {
 func TestStripShellControlEchoSuppressesSplitPowerShellLine(t *testing.T) {
 	run := &longShellCommand{}
 
-	if got := run.stripShellControlEchoLocked("ok\nPS C:\\Users\\me> $__mindfs_status = if ($global:LASTEXITCODE"); got != "ok\n" {
+	if got := run.stripShellControlEchoLocked("ok\nPS C:\\Users\\me> $__amgo_status = if ($global:LASTEXITCODE"); got != "ok\n" {
 		t.Fatalf("first chunk = %q, want ok line only", got)
 	}
 	if got := run.stripShellControlEchoLocked(" -ne $null) { 0 } else { 1 }\nnext\n"); got != "next\n" {
@@ -261,10 +261,10 @@ func TestStripShellControlEchoSuppressesSplitPowerShellLine(t *testing.T) {
 
 func TestStripShellControlEchoSuppressesPowerShellWriteOutputEcho(t *testing.T) {
 	run := &longShellCommand{}
-	end := "__MINDFS_CMD_END_abc__:"
+	end := "__amgo_CMD_END_abc__:"
 
 	value := "real output\r\n" +
-		"PS C:\\Users\\me> Write-Output ('" + end + "' + $__mindfs_status)\r\n" +
+		"PS C:\\Users\\me> Write-Output ('" + end + "' + $__amgo_status)\r\n" +
 		"next\r\n"
 	if got := run.stripShellControlEchoLocked(value); got != "real output\r\nnext\r\n" {
 		t.Fatalf("output = %q, want control Write-Output echo removed", got)
@@ -277,27 +277,27 @@ func TestStripShellControlEchoSuppressesWrappedPowerShellWriteOutputEcho(t *test
 	if got := run.stripShellControlEchoLocked("PS C:\\Users\\me> Write-Outpu\r\n"); got != "" {
 		t.Fatalf("wrapped first line = %q, want removed", got)
 	}
-	if got := run.stripShellControlEchoLocked("t ('__MINDFS_CMD_END_abc__:' + $__mindfs_status)\r\nnext\r\n"); got != "next\r\n" {
+	if got := run.stripShellControlEchoLocked("t ('__amgo_CMD_END_abc__:' + $__amgo_status)\r\nnext\r\n"); got != "next\r\n" {
 		t.Fatalf("wrapped second line = %q, want only next line", got)
 	}
 }
 
 func TestSplitCompleteLinesForEmitWaitsForPowerShellEchoLine(t *testing.T) {
-	endPrefix := "__MINDFS_CMD_END_abc__:"
-	pending := "file.txt\nPS C:\\Users\\me> $__mindfs_status"
+	endPrefix := "__amgo_CMD_END_abc__:"
+	pending := "file.txt\nPS C:\\Users\\me> $__amgo_status"
 	emit, rest := splitCompleteLinesForEmit(pending, len(endPrefix)+16)
 
 	if emit != "file.txt\n" {
 		t.Fatalf("emit = %q, want completed output line only", emit)
 	}
-	if rest != "PS C:\\Users\\me> $__mindfs_status" {
+	if rest != "PS C:\\Users\\me> $__amgo_status" {
 		t.Fatalf("rest = %q, want partial PowerShell echo retained", rest)
 	}
 }
 
 func TestFindMarkersAllowsWindowsPromptPrefix(t *testing.T) {
-	start := "__MINDFS_CMD_START_abc__"
-	end := "__MINDFS_CMD_END_abc__:"
+	start := "__amgo_CMD_START_abc__"
+	end := "__amgo_CMD_END_abc__:"
 
 	if got := findMarkerLine("C:\\Users\\me>"+start+"\r\n", start); got < 0 {
 		t.Fatalf("start marker with prompt prefix was not found")
@@ -308,7 +308,7 @@ func TestFindMarkersAllowsWindowsPromptPrefix(t *testing.T) {
 }
 
 func TestFindStartMarkerIgnoresPowerShellEcho(t *testing.T) {
-	start := "__MINDFS_CMD_START_abc__"
+	start := "__amgo_CMD_START_abc__"
 	value := "PS C:\\Users\\me> Write-Output '" + start + "'\r\n" +
 		start + "\r\n" +
 		"PS C:\\Users\\me> pwd\r\n"
@@ -323,8 +323,8 @@ func TestFindStartMarkerIgnoresPowerShellEcho(t *testing.T) {
 }
 
 func TestFindEndMarkerWithExitCodeIgnoresPowerShellEcho(t *testing.T) {
-	end := "__MINDFS_CMD_END_abc__:"
-	value := "PS C:\\Users\\me> Write-Output ('" + end + "' + $__mindfs_status)\r\n" +
+	end := "__amgo_CMD_END_abc__:"
+	value := "PS C:\\Users\\me> Write-Output ('" + end + "' + $__amgo_status)\r\n" +
 		"real output\r\n" +
 		end + "127\r\n"
 
@@ -341,7 +341,7 @@ func TestFindEndMarkerWithExitCodeIgnoresPowerShellEcho(t *testing.T) {
 }
 
 func TestTakeExitCodeRejectsPowerShellExpression(t *testing.T) {
-	if code, ok := takeExitCode("' + $__mindfs_status)\r\n"); ok {
+	if code, ok := takeExitCode("' + $__amgo_status)\r\n"); ok {
 		t.Fatalf("takeExitCode accepted expression with code %q", code)
 	}
 }

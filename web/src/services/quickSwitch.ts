@@ -66,7 +66,7 @@ export type BlueRingGestureConfig = {
 };
 
 // Keep the persisted key compatible with existing gesture preferences.
-export const BLUE_RING_GESTURE_STORAGE_KEY = "mindfs-float-ball-gestures";
+export const BLUE_RING_GESTURE_STORAGE_KEY = "amgo-float-ball-gestures";
 
 /** Mirrors the original behavior: left = new session, up = quick switch. Tap opens the panel. */
 export const DEFAULT_BLUE_RING_ACTIONS: Record<BlueRingGesture, BlueRingAction> = {

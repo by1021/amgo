@@ -20,8 +20,8 @@ type NativeReplyPollerBridge = {
 };
 
 type NativeReplyPollerSyncWindow = Window & {
-  MindFSReplyPoller?: NativeReplyPollerBridge;
-  __mindfsLatestReplyPollerConfig?: ReplyPollerConfigPayload;
+  amgoReplyPoller?: NativeReplyPollerBridge;
+  __amgoLatestReplyPollerConfig?: ReplyPollerConfigPayload;
 };
 
 const ReplyPoller = registerPlugin<ReplyPollerPlugin>("ReplyPoller");
@@ -36,7 +36,7 @@ type ReplyPollerConfigPayload = {
 
 export async function syncNativeReplyPollerE2EE(): Promise<void> {
   const native = getNativeBridge();
-  const bridge = (window as NativeReplyPollerSyncWindow).MindFSReplyPoller;
+  const bridge = (window as NativeReplyPollerSyncWindow).amgoReplyPoller;
   const hasHarmonyBridge = typeof native?.configureReplyPoller === "function" || typeof bridge?.configure === "function";
   if (!isNativeShellRuntime() && !hasHarmonyBridge) {
     return;
@@ -69,7 +69,7 @@ function rememberLatestReplyPollerConfig(payload: ReplyPollerConfigPayload): voi
   if (typeof window === "undefined") {
     return;
   }
-  (window as NativeReplyPollerSyncWindow).__mindfsLatestReplyPollerConfig = payload;
+  (window as NativeReplyPollerSyncWindow).__amgoLatestReplyPollerConfig = payload;
 }
 
 function nativeReplyPollerBaseURL(): string {
@@ -99,7 +99,7 @@ function isLocalShellURL(value: string): boolean {
   try {
     const url = new URL(value);
     if (isHarmonyRuntime()) {
-      return url.hostname === "mindfs.local";
+      return url.hostname === "amgo.local";
     }
     return url.protocol === "http:" && (url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "[::1]");
   } catch {

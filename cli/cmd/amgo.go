@@ -31,8 +31,8 @@ var version = "dev"
 var errBrowserUnavailable = errors.New("browser auto-open unavailable")
 
 const (
-	daemonEnvKey          = "MINDFS_DAEMON"
-	internalRestartEnvKey = "MINDFS_INTERNAL_RESTART"
+	daemonEnvKey          = "amgo_DAEMON"
+	internalRestartEnvKey = "amgo_INTERNAL_RESTART"
 	maxLogSizeBytes       = 10 * 1024 * 1024
 	maxLogBackups         = 3
 )
@@ -41,7 +41,7 @@ func main() {
 	autoStartBoot := autoStartRequested(os.Args[1:])
 	if autoStartBoot {
 		if err := prepareAutoStartEnvironment(); err != nil {
-			log.Printf("[mindfs/autostart] environment restore warning: %v", err)
+			log.Printf("[amgo/autostart] environment restore warning: %v", err)
 		}
 	}
 
@@ -205,7 +205,7 @@ func main() {
 	internalRestart := os.Getenv(internalRestartEnvKey) == "1"
 	daemonMode := os.Getenv(daemonEnvKey) == "1"
 	if internalRestart {
-		log.Printf("[mindfs] internal restart detected addr=%s root_arg_count=%d", *addr, flag.NArg())
+		log.Printf("[amgo] internal restart detected addr=%s root_arg_count=%d", *addr, flag.NArg())
 	}
 
 	hasRootArg := flag.NArg() > 0
@@ -250,13 +250,13 @@ func main() {
 	if *stop {
 		if err := stopService(*addr, clientTLS, pidPath); err != nil {
 			if errors.Is(err, os.ErrNotExist) {
-				fmt.Fprintln(os.Stdout, "mindfs service already stopped")
+				fmt.Fprintln(os.Stdout, "amgo service already stopped")
 				return
 			}
 			fmt.Fprintln(os.Stderr, err.Error())
 			os.Exit(1)
 		}
-		fmt.Fprintln(os.Stdout, "mindfs service stopped")
+		fmt.Fprintln(os.Stdout, "amgo service stopped")
 		return
 	}
 	if *restart {
@@ -296,11 +296,11 @@ func main() {
 				*notifyScriptFlag,
 			)
 			if _, err := configureAutoStart(logPath, autoArgs); err != nil {
-				fmt.Fprintf(os.Stderr, "mindfs autostart warning: %v\n", err)
+				fmt.Fprintf(os.Stderr, "amgo autostart warning: %v\n", err)
 			}
 		} else if autoStartExplicit {
 			if err := removeAutoStart(); err != nil {
-				fmt.Fprintf(os.Stderr, "mindfs autostart disable warning: %v\n", err)
+				fmt.Fprintf(os.Stderr, "amgo autostart disable warning: %v\n", err)
 			}
 		}
 	}
@@ -365,7 +365,7 @@ func main() {
 			os.Exit(1)
 		}
 		rootID := ""
-		fmt.Fprintln(os.Stdout, "mindfs service started")
+		fmt.Fprintln(os.Stdout, "amgo service started")
 		if hasRootArg {
 			absRoot, err = filepath.Abs(root)
 			if err != nil {
@@ -497,7 +497,7 @@ func servicePaths(stateDir, addr string) (string, string, error) {
 		return "", "", err
 	}
 	key := sanitizeAddrForFile(addr)
-	return filepath.Join(stateDir, "mindfs-"+key+".pid"), filepath.Join(logDir, "mindfs.log"), nil
+	return filepath.Join(stateDir, "amgo-"+key+".pid"), filepath.Join(logDir, "amgo.log"), nil
 }
 
 func sanitizeAddrForFile(addr string) string {
@@ -768,8 +768,8 @@ func handleUpdateCommand(ctx context.Context, addr string, useTLS bool) error {
 		return nil
 	}
 	if result.Installed {
-		fmt.Fprintln(os.Stdout, "Restart MindFS to use the new version:")
-		fmt.Fprintln(os.Stdout, "  mindfs -restart")
+		fmt.Fprintln(os.Stdout, "Restart amgo to use the new version:")
+		fmt.Fprintln(os.Stdout, "  amgo -restart")
 	}
 	return nil
 }
@@ -810,7 +810,7 @@ func resolveServicePID(addr string, useTLS bool, pidPath string) (int, error) {
 		return 0, os.ErrNotExist
 	}
 
-	pid, err = findListeningMindfsPID(addr)
+	pid, err = findListeningamgoPID(addr)
 	if err != nil {
 		return 0, err
 	}
@@ -850,7 +850,7 @@ func newHTTPClient(useTLS bool, timeout time.Duration) *http.Client {
 	c := &http.Client{Timeout: timeout}
 	if useTLS {
 		// InsecureSkipVerify is used because these CLI health checks and API
-		// calls connect to the local MindFS server (loopback or same machine),
+		// calls connect to the local amgo server (loopback or same machine),
 		// which may present a self-signed certificate. No traffic leaves the host.
 		c.Transport = &http.Transport{
 			TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
@@ -900,7 +900,7 @@ func addManagedDir(addr string, useTLS bool, path string) (managedDirResponse, e
 		return managedDirResponse{}, err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("X-MindFS-Local-CLI-Token", token)
+	req.Header.Set("X-amgo-Local-CLI-Token", token)
 	client := newHTTPClient(useTLS, 3*time.Second)
 	resp, err := client.Do(req)
 	if err != nil {
@@ -931,7 +931,7 @@ func removeManagedDir(addr string, useTLS bool, path string) error {
 	if err != nil {
 		return err
 	}
-	req.Header.Set("X-MindFS-Local-CLI-Token", token)
+	req.Header.Set("X-amgo-Local-CLI-Token", token)
 	client := newHTTPClient(useTLS, 3*time.Second)
 	resp, err := client.Do(req)
 	if err != nil {
@@ -990,7 +990,7 @@ func fetchTaskDetailByNumber(addr string, useTLS bool, token, rootID string, tas
 	if err != nil {
 		return "", nil, err
 	}
-	req.Header.Set("X-MindFS-Local-CLI-Token", token)
+	req.Header.Set("X-amgo-Local-CLI-Token", token)
 	client := newHTTPClient(useTLS, 10*time.Second)
 	resp, err := client.Do(req)
 	if err != nil {
@@ -1054,7 +1054,7 @@ func fetchRelayStatus(addr string, useTLS bool) (relayStatusResponse, error) {
 	if err != nil {
 		return relayStatusResponse{}, err
 	}
-	req.Header.Set("X-MindFS-Local-CLI-Token", token)
+	req.Header.Set("X-amgo-Local-CLI-Token", token)
 	resp, err := client.Do(req)
 	if err != nil {
 		return relayStatusResponse{}, err
@@ -1086,7 +1086,7 @@ func startRelayBinding(addr string, useTLS bool) (relayStatusResponse, error) {
 	if err != nil {
 		return relayStatusResponse{}, err
 	}
-	req.Header.Set("X-MindFS-Local-CLI-Token", token)
+	req.Header.Set("X-amgo-Local-CLI-Token", token)
 	resp, err := client.Do(req)
 	if err != nil {
 		return relayStatusResponse{}, err
@@ -1205,7 +1205,7 @@ func openBrowser(target string) error {
 		return nil
 	}
 	if runtime.GOOS == "linux" && strings.TrimSpace(os.Getenv("DISPLAY")) == "" && strings.TrimSpace(os.Getenv("WAYLAND_DISPLAY")) == "" {
-		return fmt.Errorf("%w; open this URL manually: %s; you can run `mindfs -bind-relay` to get a relay binding URL and access MindFS from the public internet after binding", errBrowserUnavailable, target)
+		return fmt.Errorf("%w; open this URL manually: %s; you can run `amgo -bind-relay` to get a relay binding URL and access amgo from the public internet after binding", errBrowserUnavailable, target)
 	}
 	var cmd *exec.Cmd
 	switch runtime.GOOS {

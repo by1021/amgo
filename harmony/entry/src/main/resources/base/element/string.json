@@ -2,15 +2,15 @@
   "string": [
     {
       "name": "entry_app_name",
-      "value": "MindFS"
+      "value": "amgo"
     },
     {
       "name": "module_desc",
-      "value": "MindFS HarmonyOS entry module"
+      "value": "amgo HarmonyOS entry module"
     },
     {
       "name": "entry_desc",
-      "value": "MindFS"
+      "value": "amgo"
     }
   ]
 }

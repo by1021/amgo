@@ -2,6 +2,7 @@ package fs
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -43,7 +44,7 @@ func TestRegistryUpsertRejectsSameNameDifferentPath(t *testing.T) {
 
 func TestMetaLocationForNewRootPrefersExistingProjectMetadata(t *testing.T) {
 	rootDir := t.TempDir()
-	if err := os.Mkdir(filepath.Join(rootDir, ".mindfs"), 0o755); err != nil {
+	if err := os.Mkdir(filepath.Join(rootDir, ".amgo"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	got, err := MetaLocationForNewRoot(rootDir, MetaLocationHome)
@@ -80,11 +81,11 @@ func TestHomeMetadataReusesSameAbsolutePathAndRejectsDifferentPath(t *testing.T)
 	if _, err := readded.EnsureMetaDir(); err != nil {
 		t.Fatalf("same-path reuse failed: %v", err)
 	}
-	read, err := readded.ReadFile(".mindfs/state.json", 0, 0, "full")
+	read, err := readded.ReadFile(".amgo/state.json", 0, 0, "full")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if read.Path != ".mindfs/state.json" || !strings.Contains(read.Content, `"ok"`) {
+	if read.Path != ".amgo/state.json" || !strings.Contains(read.Content, `"ok"`) {
 		t.Fatalf("virtual metadata read = %#v", read)
 	}
 	location, err := MetaLocationForNewRoot(rootPath, MetaLocationProject)
@@ -113,8 +114,32 @@ func TestEmptyMetaLocationDefaultsToProject(t *testing.T) {
 	if root.EffectiveMetaLocation() != MetaLocationProject {
 		t.Fatalf("effective location = %q", root.EffectiveMetaLocation())
 	}
-	if root.MetaDir() != filepath.Join(rootDir, ".mindfs") {
+	if root.MetaDir() != filepath.Join(rootDir, ".amgo") {
 		t.Fatalf("MetaDir = %q", root.MetaDir())
+	}
+}
+
+func TestLegacyProjectMetadataRemainsAttached(t *testing.T) {
+	rootDir := t.TempDir()
+	legacyMeta := filepath.Join(rootDir, ".mindfs")
+	if err := os.MkdirAll(legacyMeta, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(legacyMeta, "state.json"), []byte(`{"kept":true}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	root := NewRootInfo("project", "project", rootDir)
+	if got := root.MetaDir(); got != legacyMeta {
+		t.Fatalf("MetaDir = %q, want existing legacy directory %q", got, legacyMeta)
+	}
+	location, err := MetaLocationForNewRoot(rootDir, MetaLocationHome)
+	if err != nil || location != MetaLocationProject {
+		t.Fatalf("MetaLocationForNewRoot() = %q, %v; want project metadata", location, err)
+	}
+	data, err := root.ReadMetaFile("state.json")
+	if err != nil || !strings.Contains(string(data), `"kept":true`) {
+		t.Fatalf("legacy project metadata not preserved: %q, %v", data, err)
 	}
 }
 
@@ -141,10 +166,10 @@ func TestEnsureMetaDirAddsGitExcludeEntry(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := string(data), "*.tmp\n/.mindfs/\n"; got != want {
+	if got, want := string(data), "*.tmp\n/.amgo/\n"; got != want {
 		t.Fatalf("exclude content = %q, want %q", got, want)
 	}
-	if _, err := os.Stat(filepath.Join(rootDir, ".mindfs")); err != nil {
+	if _, err := os.Stat(filepath.Join(rootDir, ".amgo")); err != nil {
 		t.Fatalf("metadata directory was not created: %v", err)
 	}
 }
@@ -167,6 +192,50 @@ func TestEnsureHomeMetaDirDoesNotChangeGitExclude(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(gitInfoDir, "exclude")); !os.IsNotExist(err) {
 		t.Fatalf("project git exclude was unexpectedly created: %v", err)
+	}
+}
+
+func TestLegacyHomeMetadataIdentityRemainsRecognized(t *testing.T) {
+	originalHome := userHomeDir
+	home := t.TempDir()
+	userHomeDir = func() (string, error) { return home, nil }
+	t.Cleanup(func() { userHomeDir = originalHome })
+
+	rootDir := filepath.Join(t.TempDir(), "project")
+	if err := os.MkdirAll(rootDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	legacyMeta := filepath.Join(home, ".mindfs", "project")
+	if err := os.MkdirAll(legacyMeta, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	canonical, err := canonicalProjectPath(rootDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	identity, err := json.Marshal(homeMetaIdentity{RootPath: canonical})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(legacyMeta, legacyHomeMetaIdentityFile), identity, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(legacyMeta, "state.json"), []byte(`{"kept":true}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	location, err := MetaLocationForNewRoot(rootDir, MetaLocationProject)
+	if err != nil || location != MetaLocationHome {
+		t.Fatalf("MetaLocationForNewRoot() = %q, %v; want home metadata", location, err)
+	}
+	root := NewRootInfo("project", "project", rootDir)
+	root.MetaLocation = MetaLocationHome
+	if _, err := root.EnsureMetaDir(); err != nil {
+		t.Fatalf("EnsureMetaDir rejected existing home metadata: %v", err)
+	}
+	data, err := root.ReadMetaFile("state.json")
+	if err != nil || !strings.Contains(string(data), `"kept":true`) {
+		t.Fatalf("legacy home metadata not preserved: %q, %v", data, err)
 	}
 }
 
@@ -202,7 +271,7 @@ func TestRegistryRenameMovesHomeMetadataAndUpdatesIdentity(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(filepath.Join(home, ".mindfs", "old-project")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(home, ".amgo", "old-project")); !os.IsNotExist(err) {
 		t.Fatalf("old metadata directory still exists: %v", err)
 	}
 	if _, err := renamed.EnsureMetaDir(); err != nil {
@@ -302,9 +371,9 @@ func TestSharedFileWatcherResolveRelatedFileRecordTaskWorktreeAbsolutePath(t *te
 }
 
 func TestRootInfoNormalizePathAcceptsAbsolutePathWithoutLeadingSlash(t *testing.T) {
-	root := NewRootInfo("mindfs", "mindfs", "/Users/bixin/project/mindfs")
+	root := NewRootInfo("amgo", "amgo", "/Users/bixin/project/amgo")
 
-	got, err := root.NormalizePath("Users/bixin/project/mindfs/test.json")
+	got, err := root.NormalizePath("Users/bixin/project/amgo/test.json")
 	if err != nil {
 		t.Fatalf("NormalizePath returned error: %v", err)
 	}
@@ -314,9 +383,9 @@ func TestRootInfoNormalizePathAcceptsAbsolutePathWithoutLeadingSlash(t *testing.
 }
 
 func TestRootInfoNormalizePathStripsFragment(t *testing.T) {
-	root := NewRootInfo("mindfs", "mindfs", "/Users/bixin/project/mindfs")
+	root := NewRootInfo("amgo", "amgo", "/Users/bixin/project/amgo")
 
-	got, err := root.NormalizePath("Users/bixin/project/mindfs/design/test.md#L89")
+	got, err := root.NormalizePath("Users/bixin/project/amgo/design/test.md#L89")
 	if err != nil {
 		t.Fatalf("NormalizePath returned error: %v", err)
 	}
@@ -334,7 +403,7 @@ func TestRootInfoListEntriesIncludesSizeAndMTime(t *testing.T) {
 		t.Fatalf("Mkdir returned error: %v", err)
 	}
 
-	root := NewRootInfo("mindfs", "mindfs", rootDir)
+	root := NewRootInfo("amgo", "amgo", rootDir)
 	entries, err := root.ListEntries(".")
 	if err != nil {
 		t.Fatalf("ListEntries returned error: %v", err)
@@ -372,7 +441,7 @@ func TestRootInfoListEntriesTreatsDirectorySymlinkAsDirectory(t *testing.T) {
 		t.Skipf("Symlink unavailable: %v", err)
 	}
 
-	root := NewRootInfo("mindfs", "mindfs", rootDir)
+	root := NewRootInfo("amgo", "amgo", rootDir)
 	entries, err := root.ListEntries(".")
 	if err != nil {
 		t.Fatalf("ListEntries returned error: %v", err)
@@ -405,7 +474,7 @@ func TestRootInfoListEntriesTreatsDirectorySymlinkAsDirectory(t *testing.T) {
 
 func TestSharedFileWatcherShouldIgnoreLargeGeneratedDirectories(t *testing.T) {
 	rootDir := t.TempDir()
-	root := NewRootInfo("mindfs", "mindfs", rootDir)
+	root := NewRootInfo("amgo", "amgo", rootDir)
 	watcher := &SharedFileWatcher{root: root}
 
 	tests := []struct {
@@ -415,9 +484,9 @@ func TestSharedFileWatcherShouldIgnoreLargeGeneratedDirectories(t *testing.T) {
 		{filepath.Join(rootDir, "node_modules"), true},
 		{filepath.Join(rootDir, "web", "dist"), true},
 		{filepath.Join(rootDir, ".next", "cache"), true},
-		{filepath.Join(rootDir, ".mindfs"), true},
-		{filepath.Join(rootDir, ".mindfs", "state.json"), true},
-		{filepath.Join(rootDir, ".mindfs2"), false},
+		{filepath.Join(rootDir, ".amgo"), true},
+		{filepath.Join(rootDir, ".amgo", "state.json"), true},
+		{filepath.Join(rootDir, ".amgo2"), false},
 		{filepath.Join(rootDir, "src"), false},
 		{filepath.Join(rootDir, "tmpfile"), false},
 	}
@@ -435,7 +504,7 @@ func TestSharedFileWatcherWatchesOnlyRequestedDirectory(t *testing.T) {
 		t.Fatalf("MkdirAll returned error: %v", err)
 	}
 
-	root := NewRootInfo("mindfs", "mindfs", rootDir)
+	root := NewRootInfo("amgo", "amgo", rootDir)
 	watcher, err := NewSharedFileWatcher(root, nil)
 	if err != nil {
 		t.Fatalf("NewSharedFileWatcher returned error: %v", err)
@@ -467,7 +536,7 @@ func TestSharedFileWatcherWatchesOnlyRequestedDirectory(t *testing.T) {
 
 func TestSharedFileWatcherConcurrentWatchDirAndEvents(t *testing.T) {
 	rootDir := t.TempDir()
-	root := NewRootInfo("mindfs", "mindfs", rootDir)
+	root := NewRootInfo("amgo", "amgo", rootDir)
 	watcher, err := NewSharedFileWatcher(root, nil)
 	if err != nil {
 		t.Fatalf("NewSharedFileWatcher returned error: %v", err)
@@ -515,7 +584,7 @@ func TestRootInfoReadFileDecodesGB18030CodeFile(t *testing.T) {
 		t.Fatalf("WriteFile returned error: %v", err)
 	}
 
-	root := NewRootInfo("mindfs", "mindfs", rootDir)
+	root := NewRootInfo("amgo", "amgo", rootDir)
 	got, err := root.ReadFile("main.go", 0, 0, "full")
 	if err != nil {
 		t.Fatalf("ReadFile returned error: %v", err)
@@ -543,7 +612,7 @@ func TestRootInfoReadFileFullRejectsFilesLargerThanLimit(t *testing.T) {
 		t.Fatalf("Close returned error: %v", err)
 	}
 
-	root := NewRootInfo("mindfs", "mindfs", rootDir)
+	root := NewRootInfo("amgo", "amgo", rootDir)
 	_, err = root.ReadFile("large.txt", 0, 0, "full")
 	if err == nil {
 		t.Fatal("expected full read of large file to fail")

@@ -4,27 +4,27 @@
 
 :root {
   color-scheme: light;
-  --mindfs-safe-area-top: 0px;
-  --mindfs-safe-area-bottom: 0px;
-  --mindfs-ime-bottom: 0px;
-  --mindfs-viewport-height: 100dvh;
-  --mindfs-viewport-offset-top: 0px;
-  --mindfs-system-bar-bg: #ffffff;
-  --mindfs-topbar-bg: #ffffff;
-  --mindfs-launcher-bg: radial-gradient(circle at top left, rgba(91, 125, 184, 0.07), transparent 22%), radial-gradient(circle at right 18%, rgba(148, 163, 184, 0.18), transparent 24%), linear-gradient(180deg, #f8fafc 0%, #edf2f7 100%);
-  --mindfs-launcher-surface: rgba(255, 255, 255, 0.82);
-  --mindfs-launcher-surface-strong: rgba(255, 255, 255, 0.94);
-  --mindfs-launcher-surface-soft: rgba(255, 255, 255, 0.46);
-  --mindfs-launcher-border: rgba(148, 163, 184, 0.2);
-  --mindfs-launcher-border-strong: rgba(100, 116, 139, 0.34);
-  --mindfs-launcher-modal-border: rgba(255, 255, 255, 0.66);
-  --mindfs-launcher-input-bg: rgba(255, 255, 255, 0.74);
-  --mindfs-launcher-text: #172033;
-  --mindfs-launcher-muted: #5f6f86;
-  --mindfs-launcher-accent: #5b7db8;
-  --mindfs-launcher-shadow: 0 16px 44px rgba(15, 23, 42, 0.08);
-  --mindfs-launcher-error-bg: #fef2f2;
-  --mindfs-launcher-error-text: #c2410c;
+  --amgo-safe-area-top: 0px;
+  --amgo-safe-area-bottom: 0px;
+  --amgo-ime-bottom: 0px;
+  --amgo-viewport-height: 100dvh;
+  --amgo-viewport-offset-top: 0px;
+  --amgo-system-bar-bg: #ffffff;
+  --amgo-topbar-bg: #ffffff;
+  --amgo-launcher-bg: radial-gradient(circle at top left, rgba(91, 125, 184, 0.07), transparent 22%), radial-gradient(circle at right 18%, rgba(148, 163, 184, 0.18), transparent 24%), linear-gradient(180deg, #f8fafc 0%, #edf2f7 100%);
+  --amgo-launcher-surface: rgba(255, 255, 255, 0.82);
+  --amgo-launcher-surface-strong: rgba(255, 255, 255, 0.94);
+  --amgo-launcher-surface-soft: rgba(255, 255, 255, 0.46);
+  --amgo-launcher-border: rgba(148, 163, 184, 0.2);
+  --amgo-launcher-border-strong: rgba(100, 116, 139, 0.34);
+  --amgo-launcher-modal-border: rgba(255, 255, 255, 0.66);
+  --amgo-launcher-input-bg: rgba(255, 255, 255, 0.74);
+  --amgo-launcher-text: #172033;
+  --amgo-launcher-muted: #5f6f86;
+  --amgo-launcher-accent: #5b7db8;
+  --amgo-launcher-shadow: 0 16px 44px rgba(15, 23, 42, 0.08);
+  --amgo-launcher-error-bg: #fef2f2;
+  --amgo-launcher-error-text: #c2410c;
   --bg-gradient-start: #f3f4f6;
   --bg-gradient-end: #e5e7eb;
   --text-primary: #0F172A; /* Better contrast */
@@ -38,9 +38,9 @@
   --panel-border: rgba(15, 23, 42, 0.15);
   --panel-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
   --panel-focus-shadow: 0 4px 24px rgba(37, 99, 235, 0.1);
-  --mindfs-code-bg: #f8fafc;
-  --mindfs-code-text: #0f172a;
-  --mindfs-code-border: rgba(15, 23, 42, 0.12);
+  --amgo-code-bg: #f8fafc;
+  --amgo-code-text: #0f172a;
+  --amgo-code-border: rgba(15, 23, 42, 0.12);
   --menu-bg: #ffffff;
   --menu-border: rgba(15, 23, 42, 0.08);
   --menu-divider: rgba(15, 23, 42, 0.06);
@@ -54,40 +54,40 @@
 }
 
 /* Region font preferences preserve the existing type hierarchy while scaling text only. */
-.mindfs-font-scale-region {
-  font-size: calc(16px * var(--mindfs-font-scale, 1));
+.amgo-font-scale-region {
+  font-size: calc(16px * var(--amgo-font-scale, 1));
 }
 
-.mindfs-font-scale-region [style*="font-size: 7px"] { font-size: calc(7px * var(--mindfs-font-scale, 1)) !important; }
-.mindfs-font-scale-region [style*="font-size: 8px"] { font-size: calc(8px * var(--mindfs-font-scale, 1)) !important; }
-.mindfs-font-scale-region [style*="font-size: 9px"] { font-size: calc(9px * var(--mindfs-font-scale, 1)) !important; }
-.mindfs-font-scale-region [style*="font-size: 10px"] { font-size: calc(10px * var(--mindfs-font-scale, 1)) !important; }
-.mindfs-font-scale-region [style*="font-size: 11px"] { font-size: calc(11px * var(--mindfs-font-scale, 1)) !important; }
-.mindfs-font-scale-region [style*="font-size: 12px"] { font-size: calc(12px * var(--mindfs-font-scale, 1)) !important; }
-.mindfs-font-scale-region [style*="font-size: 13px"] { font-size: calc(13px * var(--mindfs-font-scale, 1)) !important; }
-.mindfs-font-scale-region [style*="font-size: 14px"] { font-size: calc(14px * var(--mindfs-font-scale, 1)) !important; }
-.mindfs-font-scale-region [style*="font-size: 15px"] { font-size: calc(15px * var(--mindfs-font-scale, 1)) !important; }
-.mindfs-font-scale-region [style*="font-size: 16px"] { font-size: calc(16px * var(--mindfs-font-scale, 1)) !important; }
-.mindfs-font-scale-region [style*="font-size: 17px"] { font-size: calc(17px * var(--mindfs-font-scale, 1)) !important; }
-.mindfs-font-scale-region [style*="font-size: 18px"] { font-size: calc(18px * var(--mindfs-font-scale, 1)) !important; }
-.mindfs-font-scale-region [style*="font-size: 20px"] { font-size: calc(20px * var(--mindfs-font-scale, 1)) !important; }
-.mindfs-font-scale-region [style*="font-size: 22px"] { font-size: calc(22px * var(--mindfs-font-scale, 1)) !important; }
-.mindfs-font-scale-region [style*="font-size: 24px"] { font-size: calc(24px * var(--mindfs-font-scale, 1)) !important; }
-.mindfs-font-scale-region [style*="font-size: 28px"] { font-size: calc(28px * var(--mindfs-font-scale, 1)) !important; }
-.mindfs-font-scale-region [style*="font-size: 32px"] { font-size: calc(32px * var(--mindfs-font-scale, 1)) !important; }
+.amgo-font-scale-region [style*="font-size: 7px"] { font-size: calc(7px * var(--amgo-font-scale, 1)) !important; }
+.amgo-font-scale-region [style*="font-size: 8px"] { font-size: calc(8px * var(--amgo-font-scale, 1)) !important; }
+.amgo-font-scale-region [style*="font-size: 9px"] { font-size: calc(9px * var(--amgo-font-scale, 1)) !important; }
+.amgo-font-scale-region [style*="font-size: 10px"] { font-size: calc(10px * var(--amgo-font-scale, 1)) !important; }
+.amgo-font-scale-region [style*="font-size: 11px"] { font-size: calc(11px * var(--amgo-font-scale, 1)) !important; }
+.amgo-font-scale-region [style*="font-size: 12px"] { font-size: calc(12px * var(--amgo-font-scale, 1)) !important; }
+.amgo-font-scale-region [style*="font-size: 13px"] { font-size: calc(13px * var(--amgo-font-scale, 1)) !important; }
+.amgo-font-scale-region [style*="font-size: 14px"] { font-size: calc(14px * var(--amgo-font-scale, 1)) !important; }
+.amgo-font-scale-region [style*="font-size: 15px"] { font-size: calc(15px * var(--amgo-font-scale, 1)) !important; }
+.amgo-font-scale-region [style*="font-size: 16px"] { font-size: calc(16px * var(--amgo-font-scale, 1)) !important; }
+.amgo-font-scale-region [style*="font-size: 17px"] { font-size: calc(17px * var(--amgo-font-scale, 1)) !important; }
+.amgo-font-scale-region [style*="font-size: 18px"] { font-size: calc(18px * var(--amgo-font-scale, 1)) !important; }
+.amgo-font-scale-region [style*="font-size: 20px"] { font-size: calc(20px * var(--amgo-font-scale, 1)) !important; }
+.amgo-font-scale-region [style*="font-size: 22px"] { font-size: calc(22px * var(--amgo-font-scale, 1)) !important; }
+.amgo-font-scale-region [style*="font-size: 24px"] { font-size: calc(24px * var(--amgo-font-scale, 1)) !important; }
+.amgo-font-scale-region [style*="font-size: 28px"] { font-size: calc(28px * var(--amgo-font-scale, 1)) !important; }
+.amgo-font-scale-region [style*="font-size: 32px"] { font-size: calc(32px * var(--amgo-font-scale, 1)) !important; }
 
-.mindfs-font-scale-region .markdown-outline-toggle,
-.mindfs-font-scale-region .markdown-outline-item,
-.mindfs-font-scale-region .mindfs-git-branch-wrap[data-branch-tooltip]::after {
-  font-size: calc(12px * var(--mindfs-font-scale, 1));
+.amgo-font-scale-region .markdown-outline-toggle,
+.amgo-font-scale-region .markdown-outline-item,
+.amgo-font-scale-region .amgo-git-branch-wrap[data-branch-tooltip]::after {
+  font-size: calc(12px * var(--amgo-font-scale, 1));
 }
 
-.mindfs-font-size-adjust:disabled {
+.amgo-font-size-adjust:disabled {
   opacity: 0.35;
   cursor: default;
 }
 
-@keyframes mindfs-task-ask-user-pulse {
+@keyframes amgo-task-ask-user-pulse {
   0%, 100% {
     opacity: 1;
     transform: scale(1);
@@ -98,7 +98,7 @@
   }
 }
 
-@keyframes mindfs-update-spin {
+@keyframes amgo-update-spin {
   from {
     transform: rotate(0deg);
   }
@@ -107,7 +107,7 @@
   }
 }
 
-@keyframes mindfs-bound-pulse {
+@keyframes amgo-bound-pulse {
   0%, 100% {
     opacity: 1;
     box-shadow: 0 0 0 1.5px rgba(37,99,235,0.14);
@@ -118,11 +118,11 @@
   }
 }
 
-.mindfs-git-status-header {
+.amgo-git-status-header {
   overflow: visible;
 }
 
-.mindfs-agent-memory-badge {
+.amgo-agent-memory-badge {
   border: 1px solid color-mix(in srgb, var(--accent-color) 34%, var(--border-color));
   background:
     linear-gradient(
@@ -135,7 +135,7 @@
   transition: transform 120ms ease, border-color 120ms ease, background 120ms ease, box-shadow 120ms ease;
 }
 
-.mindfs-agent-memory-badge:hover {
+.amgo-agent-memory-badge:hover {
   border-color: color-mix(in srgb, var(--accent-color) 62%, var(--border-color));
   background:
     linear-gradient(
@@ -147,22 +147,22 @@
   transform: translateY(-1px);
 }
 
-.mindfs-agent-memory-badge:active {
+.amgo-agent-memory-badge:active {
   box-shadow: 0 1px 3px color-mix(in srgb, var(--accent-color) 12%, transparent);
   transform: translateY(0) scale(0.98);
 }
 
-.mindfs-agent-memory-badge:focus-visible {
+.amgo-agent-memory-badge:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--accent-color) 52%, transparent);
   outline-offset: 2px;
 }
 
-.mindfs-git-branch-wrap {
+.amgo-git-branch-wrap {
   width: min(180px, 100%);
 }
 
-.mindfs-git-branch-wrap[data-branch-tooltip]:hover::after,
-.mindfs-git-branch-wrap[data-branch-tooltip]:focus-within::after {
+.amgo-git-branch-wrap[data-branch-tooltip]:hover::after,
+.amgo-git-branch-wrap[data-branch-tooltip]:focus-within::after {
   content: attr(data-branch-tooltip);
   position: absolute;
   top: calc(100% + 8px);
@@ -185,8 +185,8 @@
   white-space: normal;
 }
 
-.mindfs-git-branch-wrap[data-branch-tooltip]:hover::before,
-.mindfs-git-branch-wrap[data-branch-tooltip]:focus-within::before {
+.amgo-git-branch-wrap[data-branch-tooltip]:hover::before,
+.amgo-git-branch-wrap[data-branch-tooltip]:focus-within::before {
   content: "";
   position: absolute;
   top: calc(100% + 3px);
@@ -201,17 +201,17 @@
   transform: rotate(45deg);
 }
 
-.mindfs-git-branch-wrap-compact {
+.amgo-git-branch-wrap-compact {
   width: min(112px, 100%);
 }
 
-.mindfs-git-branch-button {
+.amgo-git-branch-button {
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
 }
 
-.mindfs-git-branch-label {
+.amgo-git-branch-label {
   min-width: 0;
   flex: 1 1 auto;
   max-width: 100%;
@@ -221,18 +221,18 @@
 }
 
 @media (max-width: 767px) {
-  .mindfs-git-branch-wrap {
+  .amgo-git-branch-wrap {
     width: min(34vw, 136px, 100%);
   }
 
-  .mindfs-git-branch-wrap-compact {
+  .amgo-git-branch-wrap-compact {
     width: min(28vw, 96px, 100%);
   }
 }
 
 html {
   height: 100%;
-  height: var(--mindfs-viewport-height, 100dvh);
+  height: var(--amgo-viewport-height, 100dvh);
   width: 100%;
   background: var(--bg-gradient-start);
   overflow-x: hidden;
@@ -243,22 +243,22 @@ html {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    --mindfs-system-bar-bg: #020617;
-    --mindfs-topbar-bg: #020617;
-    --mindfs-launcher-bg: radial-gradient(circle at top left, rgba(59, 130, 246, 0.10), transparent 22%), radial-gradient(circle at right 18%, rgba(15, 23, 42, 0.72), transparent 24%), linear-gradient(180deg, #020617 0%, #0f172a 100%);
-    --mindfs-launcher-surface: rgba(15, 23, 42, 0.82);
-    --mindfs-launcher-surface-strong: rgba(15, 23, 42, 0.94);
-    --mindfs-launcher-surface-soft: rgba(15, 23, 42, 0.56);
-    --mindfs-launcher-border: rgba(148, 163, 184, 0.18);
-    --mindfs-launcher-border-strong: rgba(148, 163, 184, 0.34);
-    --mindfs-launcher-modal-border: rgba(148, 163, 184, 0.26);
-    --mindfs-launcher-input-bg: rgba(2, 6, 23, 0.72);
-    --mindfs-launcher-text: #f8fafc;
-    --mindfs-launcher-muted: #94a3b8;
-    --mindfs-launcher-accent: #60a5fa;
-    --mindfs-launcher-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
-    --mindfs-launcher-error-bg: rgba(127, 29, 29, 0.35);
-    --mindfs-launcher-error-text: #fecaca;
+    --amgo-system-bar-bg: #020617;
+    --amgo-topbar-bg: #020617;
+    --amgo-launcher-bg: radial-gradient(circle at top left, rgba(59, 130, 246, 0.10), transparent 22%), radial-gradient(circle at right 18%, rgba(15, 23, 42, 0.72), transparent 24%), linear-gradient(180deg, #020617 0%, #0f172a 100%);
+    --amgo-launcher-surface: rgba(15, 23, 42, 0.82);
+    --amgo-launcher-surface-strong: rgba(15, 23, 42, 0.94);
+    --amgo-launcher-surface-soft: rgba(15, 23, 42, 0.56);
+    --amgo-launcher-border: rgba(148, 163, 184, 0.18);
+    --amgo-launcher-border-strong: rgba(148, 163, 184, 0.34);
+    --amgo-launcher-modal-border: rgba(148, 163, 184, 0.26);
+    --amgo-launcher-input-bg: rgba(2, 6, 23, 0.72);
+    --amgo-launcher-text: #f8fafc;
+    --amgo-launcher-muted: #94a3b8;
+    --amgo-launcher-accent: #60a5fa;
+    --amgo-launcher-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+    --amgo-launcher-error-bg: rgba(127, 29, 29, 0.35);
+    --amgo-launcher-error-text: #fecaca;
     --bg-gradient-start: #0F172A;
     --bg-gradient-end: #020617;
     --text-primary: #F8FAFC;
@@ -272,9 +272,9 @@ html {
     --panel-border: rgba(148, 163, 184, 0.2);
     --panel-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     --panel-focus-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
-    --mindfs-code-bg: #0f172a;
-    --mindfs-code-text: #e2e8f0;
-    --mindfs-code-border: rgba(255, 255, 255, 0.1);
+    --amgo-code-bg: #0f172a;
+    --amgo-code-text: #e2e8f0;
+    --amgo-code-border: rgba(255, 255, 255, 0.1);
     --menu-bg: #0f172a;
     --menu-border: rgba(148, 163, 184, 0.18);
     --menu-divider: rgba(148, 163, 184, 0.1);
@@ -290,10 +290,10 @@ html {
   /* 仅修正语法高亮代码块，避免全局 pre/code 叠出双层边框 */
   pre[class*="language-"], code[class*="language-"] {
     box-shadow: none !important;
-    background: var(--mindfs-code-bg) !important;
-    color: var(--mindfs-code-text) !important;
+    background: var(--amgo-code-bg) !important;
+    color: var(--amgo-code-text) !important;
     text-shadow: none !important;
-    border: 1px solid var(--mindfs-code-border) !important;
+    border: 1px solid var(--amgo-code-border) !important;
   }
 
   pre[class*="language-"] > code[class*="language-"] {
@@ -305,22 +305,22 @@ html {
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --mindfs-system-bar-bg: #020617;
-  --mindfs-topbar-bg: #020617;
-  --mindfs-launcher-bg: radial-gradient(circle at top left, rgba(59, 130, 246, 0.10), transparent 22%), radial-gradient(circle at right 18%, rgba(15, 23, 42, 0.72), transparent 24%), linear-gradient(180deg, #020617 0%, #0f172a 100%);
-  --mindfs-launcher-surface: rgba(15, 23, 42, 0.82);
-  --mindfs-launcher-surface-strong: rgba(15, 23, 42, 0.94);
-  --mindfs-launcher-surface-soft: rgba(15, 23, 42, 0.56);
-  --mindfs-launcher-border: rgba(148, 163, 184, 0.18);
-  --mindfs-launcher-border-strong: rgba(148, 163, 184, 0.34);
-  --mindfs-launcher-modal-border: rgba(148, 163, 184, 0.26);
-  --mindfs-launcher-input-bg: rgba(2, 6, 23, 0.72);
-  --mindfs-launcher-text: #f8fafc;
-  --mindfs-launcher-muted: #94a3b8;
-  --mindfs-launcher-accent: #60a5fa;
-  --mindfs-launcher-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
-  --mindfs-launcher-error-bg: rgba(127, 29, 29, 0.35);
-  --mindfs-launcher-error-text: #fecaca;
+  --amgo-system-bar-bg: #020617;
+  --amgo-topbar-bg: #020617;
+  --amgo-launcher-bg: radial-gradient(circle at top left, rgba(59, 130, 246, 0.10), transparent 22%), radial-gradient(circle at right 18%, rgba(15, 23, 42, 0.72), transparent 24%), linear-gradient(180deg, #020617 0%, #0f172a 100%);
+  --amgo-launcher-surface: rgba(15, 23, 42, 0.82);
+  --amgo-launcher-surface-strong: rgba(15, 23, 42, 0.94);
+  --amgo-launcher-surface-soft: rgba(15, 23, 42, 0.56);
+  --amgo-launcher-border: rgba(148, 163, 184, 0.18);
+  --amgo-launcher-border-strong: rgba(148, 163, 184, 0.34);
+  --amgo-launcher-modal-border: rgba(148, 163, 184, 0.26);
+  --amgo-launcher-input-bg: rgba(2, 6, 23, 0.72);
+  --amgo-launcher-text: #f8fafc;
+  --amgo-launcher-muted: #94a3b8;
+  --amgo-launcher-accent: #60a5fa;
+  --amgo-launcher-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+  --amgo-launcher-error-bg: rgba(127, 29, 29, 0.35);
+  --amgo-launcher-error-text: #fecaca;
   --bg-gradient-start: #0F172A;
   --bg-gradient-end: #020617;
   --text-primary: #F8FAFC;
@@ -334,9 +334,9 @@ html {
   --panel-border: rgba(148, 163, 184, 0.2);
   --panel-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
   --panel-focus-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
-  --mindfs-code-bg: #0f172a;
-  --mindfs-code-text: #e2e8f0;
-  --mindfs-code-border: rgba(255, 255, 255, 0.1);
+  --amgo-code-bg: #0f172a;
+  --amgo-code-text: #e2e8f0;
+  --amgo-code-border: rgba(255, 255, 255, 0.1);
   --menu-bg: #0f172a;
   --menu-border: rgba(148, 163, 184, 0.18);
   --menu-divider: rgba(148, 163, 184, 0.1);
@@ -352,10 +352,10 @@ html {
 :root[data-theme="dark"] pre[class*="language-"],
 :root[data-theme="dark"] code[class*="language-"] {
   box-shadow: none !important;
-  background: var(--mindfs-code-bg) !important;
-  color: var(--mindfs-code-text) !important;
+  background: var(--amgo-code-bg) !important;
+  color: var(--amgo-code-text) !important;
   text-shadow: none !important;
-  border: 1px solid var(--mindfs-code-border) !important;
+  border: 1px solid var(--amgo-code-border) !important;
 }
 
 :root[data-theme="dark"] pre[class*="language-"] > code[class*="language-"] {
@@ -367,10 +367,10 @@ html {
 :root[data-theme="light"] pre[class*="language-"],
 :root[data-theme="light"] code[class*="language-"] {
   box-shadow: none !important;
-  background: var(--mindfs-code-bg) !important;
-  color: var(--mindfs-code-text) !important;
+  background: var(--amgo-code-bg) !important;
+  color: var(--amgo-code-text) !important;
   text-shadow: none !important;
-  border: 1px solid var(--mindfs-code-border) !important;
+  border: 1px solid var(--amgo-code-border) !important;
 }
 
 :root[data-theme="light"] pre[class*="language-"] > code[class*="language-"] {
@@ -382,22 +382,22 @@ html {
 /* ===== Meadow theme (翠谷金光) ===== */
 :root[data-theme="meadow"] {
   color-scheme: light;
-  --mindfs-system-bar-bg: #f4efe6;
-  --mindfs-topbar-bg: rgba(255, 250, 241, 0.92);
-  --mindfs-launcher-bg: radial-gradient(circle at top left, rgba(198, 151, 56, 0.18), transparent 34%), radial-gradient(circle at top right, rgba(40, 80, 45, 0.22), transparent 30%), linear-gradient(180deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
-  --mindfs-launcher-surface: rgba(255, 250, 241, 0.82);
-  --mindfs-launcher-surface-strong: rgba(255, 252, 247, 0.94);
-  --mindfs-launcher-surface-soft: rgba(255, 255, 255, 0.58);
-  --mindfs-launcher-border: rgba(25, 48, 51, 0.12);
-  --mindfs-launcher-border-strong: rgba(40, 80, 45, 0.22);
-  --mindfs-launcher-modal-border: rgba(255, 255, 255, 0.72);
-  --mindfs-launcher-input-bg: rgba(255, 255, 255, 0.68);
-  --mindfs-launcher-text: #193033;
-  --mindfs-launcher-muted: #6d7b77;
-  --mindfs-launcher-accent: #2d5a32;
-  --mindfs-launcher-shadow: 0 24px 70px rgba(63, 54, 33, 0.12);
-  --mindfs-launcher-error-bg: rgba(213, 78, 78, 0.12);
-  --mindfs-launcher-error-text: #d54e4e;
+  --amgo-system-bar-bg: #f4efe6;
+  --amgo-topbar-bg: rgba(255, 250, 241, 0.92);
+  --amgo-launcher-bg: radial-gradient(circle at top left, rgba(198, 151, 56, 0.18), transparent 34%), radial-gradient(circle at top right, rgba(40, 80, 45, 0.22), transparent 30%), linear-gradient(180deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+  --amgo-launcher-surface: rgba(255, 250, 241, 0.82);
+  --amgo-launcher-surface-strong: rgba(255, 252, 247, 0.94);
+  --amgo-launcher-surface-soft: rgba(255, 255, 255, 0.58);
+  --amgo-launcher-border: rgba(25, 48, 51, 0.12);
+  --amgo-launcher-border-strong: rgba(40, 80, 45, 0.22);
+  --amgo-launcher-modal-border: rgba(255, 255, 255, 0.72);
+  --amgo-launcher-input-bg: rgba(255, 255, 255, 0.68);
+  --amgo-launcher-text: #193033;
+  --amgo-launcher-muted: #6d7b77;
+  --amgo-launcher-accent: #2d5a32;
+  --amgo-launcher-shadow: 0 24px 70px rgba(63, 54, 33, 0.12);
+  --amgo-launcher-error-bg: rgba(213, 78, 78, 0.12);
+  --amgo-launcher-error-text: #d54e4e;
   --bg-gradient-start: #f4efe6;
   --bg-gradient-end: #efe5d3;
   --bg-gradient-composite:
@@ -415,9 +415,9 @@ html {
   --panel-border: rgba(25, 48, 51, 0.14);
   --panel-shadow: 0 24px 70px rgba(63, 54, 33, 0.12);
   --panel-focus-shadow: 0 0 0 3px rgba(40, 80, 45, 0.16);
-  --mindfs-code-bg: rgba(255, 252, 247, 0.94);
-  --mindfs-code-text: #193033;
-  --mindfs-code-border: rgba(25, 48, 51, 0.14);
+  --amgo-code-bg: rgba(255, 252, 247, 0.94);
+  --amgo-code-text: #193033;
+  --amgo-code-border: rgba(25, 48, 51, 0.14);
   --menu-bg: rgba(255, 252, 247, 0.96);
   --menu-border: rgba(25, 48, 51, 0.12);
   --menu-divider: rgba(25, 48, 51, 0.10);
@@ -449,21 +449,21 @@ html {
 :root[data-theme="meadow"] a { color: #2d5a32; }
 :root[data-theme="meadow"] a:hover { color: #3a6b3f; }
 
-:root[data-theme="meadow"] .mindfs-sidebar-resize-rail::before {
+:root[data-theme="meadow"] .amgo-sidebar-resize-rail::before {
   background: linear-gradient(transparent, rgba(40, 80, 45, 0.08) 12%, rgba(40, 80, 45, 0.55), rgba(40, 80, 45, 0.08) 88%, transparent);
   box-shadow: 0 0 16px rgba(40, 80, 45, 0.22);
 }
-:root[data-theme="meadow"] .mindfs-sidebar-resize-rail:focus-visible::before {
+:root[data-theme="meadow"] .amgo-sidebar-resize-rail:focus-visible::before {
   background: linear-gradient(transparent, rgba(40, 80, 45, 0.12) 12%, rgba(40, 80, 45, 0.7), rgba(40, 80, 45, 0.12) 88%, transparent);
 }
 
 :root[data-theme="meadow"] pre[class*="language-"],
 :root[data-theme="meadow"] code[class*="language-"] {
   box-shadow: none !important;
-  background: var(--mindfs-code-bg) !important;
-  color: var(--mindfs-code-text) !important;
+  background: var(--amgo-code-bg) !important;
+  color: var(--amgo-code-text) !important;
   text-shadow: none !important;
-  border: 1px solid var(--mindfs-code-border) !important;
+  border: 1px solid var(--amgo-code-border) !important;
 }
 
 :root[data-theme="meadow"] pre[class*="language-"] > code[class*="language-"] {
@@ -484,22 +484,22 @@ html {
 /* ===== Moss theme (苔痕绿影) ===== */
 :root[data-theme="moss"] {
   color-scheme: light;
-  --mindfs-system-bar-bg: #dfe5d4;
-  --mindfs-topbar-bg: rgba(224, 229, 210, 0.78);
-  --mindfs-launcher-bg: radial-gradient(circle at top left, rgba(116, 133, 91, 0.20), transparent 36%), radial-gradient(circle at top right, rgba(65, 91, 63, 0.20), transparent 34%), linear-gradient(180deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
-  --mindfs-launcher-surface: rgba(224, 229, 210, 0.76);
-  --mindfs-launcher-surface-strong: rgba(244, 247, 238, 0.94);
-  --mindfs-launcher-surface-soft: rgba(238, 241, 231, 0.58);
-  --mindfs-launcher-border: rgba(55, 75, 50, 0.12);
-  --mindfs-launcher-border-strong: rgba(65, 91, 63, 0.24);
-  --mindfs-launcher-modal-border: rgba(255, 255, 255, 0.68);
-  --mindfs-launcher-input-bg: rgba(246, 248, 241, 0.72);
-  --mindfs-launcher-text: #1d261f;
-  --mindfs-launcher-muted: #536052;
-  --mindfs-launcher-accent: #415b3f;
-  --mindfs-launcher-shadow: 0 24px 70px rgba(39, 51, 36, 0.10);
-  --mindfs-launcher-error-bg: rgba(180, 50, 50, 0.10);
-  --mindfs-launcher-error-text: #a13a34;
+  --amgo-system-bar-bg: #dfe5d4;
+  --amgo-topbar-bg: rgba(224, 229, 210, 0.78);
+  --amgo-launcher-bg: radial-gradient(circle at top left, rgba(116, 133, 91, 0.20), transparent 36%), radial-gradient(circle at top right, rgba(65, 91, 63, 0.20), transparent 34%), linear-gradient(180deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+  --amgo-launcher-surface: rgba(224, 229, 210, 0.76);
+  --amgo-launcher-surface-strong: rgba(244, 247, 238, 0.94);
+  --amgo-launcher-surface-soft: rgba(238, 241, 231, 0.58);
+  --amgo-launcher-border: rgba(55, 75, 50, 0.12);
+  --amgo-launcher-border-strong: rgba(65, 91, 63, 0.24);
+  --amgo-launcher-modal-border: rgba(255, 255, 255, 0.68);
+  --amgo-launcher-input-bg: rgba(246, 248, 241, 0.72);
+  --amgo-launcher-text: #1d261f;
+  --amgo-launcher-muted: #536052;
+  --amgo-launcher-accent: #415b3f;
+  --amgo-launcher-shadow: 0 24px 70px rgba(39, 51, 36, 0.10);
+  --amgo-launcher-error-bg: rgba(180, 50, 50, 0.10);
+  --amgo-launcher-error-text: #a13a34;
   --bg-gradient-start: #dfe5d4;
   --bg-gradient-end: #cfd8c4;
   --bg-gradient-composite:
@@ -517,9 +517,9 @@ html {
   --panel-border: rgba(55, 75, 50, 0.14);
   --panel-shadow: 0 24px 70px rgba(39, 51, 36, 0.10);
   --panel-focus-shadow: 0 0 0 3px rgba(65, 91, 63, 0.18);
-  --mindfs-code-bg: rgba(246, 248, 241, 0.94);
-  --mindfs-code-text: #1d261f;
-  --mindfs-code-border: rgba(55, 75, 50, 0.14);
+  --amgo-code-bg: rgba(246, 248, 241, 0.94);
+  --amgo-code-text: #1d261f;
+  --amgo-code-border: rgba(55, 75, 50, 0.14);
   --menu-bg: rgba(246, 248, 241, 0.96);
   --menu-border: rgba(55, 75, 50, 0.12);
   --menu-divider: rgba(55, 75, 50, 0.08);
@@ -551,21 +551,21 @@ html {
 :root[data-theme="moss"] a { color: #415b3f; }
 :root[data-theme="moss"] a:hover { color: #344a33; }
 
-:root[data-theme="moss"] .mindfs-sidebar-resize-rail::before {
+:root[data-theme="moss"] .amgo-sidebar-resize-rail::before {
   background: linear-gradient(transparent, rgba(65, 91, 63, 0.08) 12%, rgba(65, 91, 63, 0.55), rgba(65, 91, 63, 0.08) 88%, transparent);
   box-shadow: 0 0 16px rgba(65, 91, 63, 0.22);
 }
-:root[data-theme="moss"] .mindfs-sidebar-resize-rail:focus-visible::before {
+:root[data-theme="moss"] .amgo-sidebar-resize-rail:focus-visible::before {
   background: linear-gradient(transparent, rgba(65, 91, 63, 0.12) 12%, rgba(65, 91, 63, 0.7), rgba(65, 91, 63, 0.12) 88%, transparent);
 }
 
 :root[data-theme="moss"] pre[class*="language-"],
 :root[data-theme="moss"] code[class*="language-"] {
   box-shadow: none !important;
-  background: var(--mindfs-code-bg) !important;
-  color: var(--mindfs-code-text) !important;
+  background: var(--amgo-code-bg) !important;
+  color: var(--amgo-code-text) !important;
   text-shadow: none !important;
-  border: 1px solid var(--mindfs-code-border) !important;
+  border: 1px solid var(--amgo-code-border) !important;
 }
 
 :root[data-theme="moss"] pre[class*="language-"] > code[class*="language-"] {
@@ -626,7 +626,7 @@ html {
   }
 }
 
-.mindfs-sidebar-resize-rail {
+.amgo-sidebar-resize-rail {
   position: absolute;
   top: 50%;
   width: 12px;
@@ -641,7 +641,7 @@ html {
   transform: translateY(-50%);
 }
 
-.mindfs-sidebar-resize-rail::before {
+.amgo-sidebar-resize-rail::before {
   content: "";
   position: absolute;
   top: 8px;
@@ -667,27 +667,27 @@ html {
     box-shadow 0.16s ease;
 }
 
-.mindfs-sidebar-resize-rail:hover::before,
-.mindfs-sidebar-resize-rail:focus-visible::before {
+.amgo-sidebar-resize-rail:hover::before,
+.amgo-sidebar-resize-rail:focus-visible::before {
   opacity: 1;
   width: 5px;
   transform: translateX(-50%) scaleY(1.06);
   box-shadow: 0 0 16px rgba(148, 163, 184, 0.22);
 }
 
-.mindfs-sidebar-resize-rail--left.is-open::before {
+.amgo-sidebar-resize-rail--left.is-open::before {
   left: calc(50% + 2px);
 }
 
-.mindfs-sidebar-resize-rail--left.is-closed::before {
+.amgo-sidebar-resize-rail--left.is-closed::before {
   left: 3px;
 }
 
-.mindfs-sidebar-resize-rail--right.is-open::before {
+.amgo-sidebar-resize-rail--right.is-open::before {
   left: calc(50% - 2px);
 }
 
-.mindfs-sidebar-resize-rail--right.is-closed::before {
+.amgo-sidebar-resize-rail--right.is-closed::before {
   left: 9px;
 }
 
@@ -710,18 +710,18 @@ body {
   overflow: hidden;
   overflow-x: hidden;
   height: 100%;
-  height: var(--mindfs-viewport-height, 100dvh);
+  height: var(--amgo-viewport-height, 100dvh);
   width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
-  min-height: var(--mindfs-viewport-height, 100dvh);
+  min-height: var(--amgo-viewport-height, 100dvh);
 }
 
 #root {
   min-height: 100%;
   height: 100vh;
   height: 100dvh;
-  height: var(--mindfs-viewport-height, 100dvh);
+  height: var(--amgo-viewport-height, 100dvh);
   width: 100%;
   max-width: 100%;
   overflow-x: hidden;
@@ -729,22 +729,22 @@ body {
   background-color: var(--bg-gradient-start);
 }
 
-.mindfs-ansi-output {
+.amgo-ansi-output {
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
 }
 
-.mindfs-ansi-output::-webkit-scrollbar {
+.amgo-ansi-output::-webkit-scrollbar {
   width: 4px;
   height: 4px;
 }
 
-.mindfs-ansi-output::-webkit-scrollbar-track {
+.amgo-ansi-output::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.mindfs-ansi-output::-webkit-scrollbar-thumb {
+.amgo-ansi-output::-webkit-scrollbar-thumb {
   background: rgba(148, 163, 184, 0.45);
   border-radius: 999px;
 }
@@ -763,8 +763,8 @@ body {
     position: fixed;
     left: 0;
     right: 0;
-    top: var(--mindfs-viewport-offset-top, 0px);
-    height: var(--mindfs-viewport-height, 100dvh);
+    top: var(--amgo-viewport-offset-top, 0px);
+    height: var(--amgo-viewport-height, 100dvh);
     min-height: 0;
     overflow: hidden;
   }
@@ -1060,7 +1060,7 @@ body[data-plugin-theme="1"] [data-slot="drawer-content"] {
   padding: 0 7px;
   border: 1px solid var(--border-color);
   border-radius: 6px;
-  background: var(--mindfs-topbar-bg, var(--input-bg));
+  background: var(--amgo-topbar-bg, var(--input-bg));
   color: var(--text-secondary);
   cursor: pointer;
   font: inherit;
@@ -1185,7 +1185,7 @@ body[data-plugin-theme="1"] [data-slot="drawer-content"] {
   z-index: 22;
   display: flex;
   width: 60vw;
-  max-height: calc(var(--mindfs-viewport-height, 100dvh) - 150px);
+  max-height: calc(var(--amgo-viewport-height, 100dvh) - 150px);
   box-sizing: border-box;
   overflow: auto;
   padding: 8px;
@@ -1269,18 +1269,18 @@ body[data-plugin-theme="1"] [data-slot="drawer-content"] {
   box-shadow: 0 6px 24px rgba(15, 23, 42, 0.14);
 }
 
-.document-preview-word .mindfs-docx-wrapper {
+.document-preview-word .amgo-docx-wrapper {
   padding: 16px !important;
   background: transparent !important;
 }
 
-.document-preview-word .mindfs-docx-page-shell {
+.document-preview-word .amgo-docx-page-shell {
   flex: 0 0 auto;
   position: relative;
   margin: 0 auto 18px;
 }
 
-.document-preview-word .mindfs-docx-page-shell > section.mindfs-docx {
+.document-preview-word .amgo-docx-page-shell > section.amgo-docx {
   margin: 0;
   max-width: none;
   box-shadow: 0 6px 24px rgba(15, 23, 42, 0.14);
@@ -1300,7 +1300,7 @@ body[data-plugin-theme="1"] [data-slot="drawer-content"] {
   padding: 8px 10px 0;
   overflow-x: auto;
   border-bottom: 1px solid var(--border-color);
-  background: var(--mindfs-topbar-bg, transparent);
+  background: var(--amgo-topbar-bg, transparent);
 }
 
 .document-preview-sheet-tabs button {
@@ -1356,7 +1356,7 @@ body[data-plugin-theme="1"] [data-slot="drawer-content"] {
   color: var(--text-secondary);
   text-align: center;
   font-weight: 500;
-  background: var(--mindfs-topbar-bg, #f6f7f9);
+  background: var(--amgo-topbar-bg, #f6f7f9);
 }
 
 .document-preview-sheet-grid tbody th {
@@ -1378,7 +1378,7 @@ body[data-plugin-theme="1"] [data-slot="drawer-content"] {
     padding: 10px 8px 24px;
   }
 
-  .document-preview-word .mindfs-docx-wrapper {
+  .document-preview-word .amgo-docx-wrapper {
     padding: 4px !important;
   }
 }

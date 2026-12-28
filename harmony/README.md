@@ -1,11 +1,11 @@
-# MindFS HarmonyOS NEXT Shell
+# amgo HarmonyOS NEXT Shell
 
 This is the Stage/ArkTS shell for the pure HarmonyOS target.
 
 Current scope:
 
-- Loads MindFS web assets from `entry/src/main/resources/rawfile/public/index.html`.
-- Registers `window.MindFSNative` and `window.MindFSHarmony` for the shared frontend.
+- Loads amgo web assets from `entry/src/main/resources/rawfile/public/index.html`.
+- Registers `window.amgoNative` and `window.amgoHarmony` for the shared frontend.
 - Keeps Android behavior separate; Android still uses the existing Capacitor project.
 
 Build web assets into this shell:
@@ -33,8 +33,8 @@ OHOS_BASE_SDK_HOME="$HOME/Library/OpenHarmony/Sdk" \
 
 Native TODOs before real-device release:
 
-- Replace `MindFSNativeBridge.download` with HarmonyOS download + system Downloads + progress/completion notification integration.
-- Replace `MindFSNativeBridge.configureReplyPoller` with a real background polling task and notification tap route.
+- Replace `amgoNativeBridge.download` with HarmonyOS download + system Downloads + progress/completion notification integration.
+- Replace `amgoNativeBridge.configureReplyPoller` with a real background polling task and notification tap route.
 - Replace in-memory launcher node/cache storage with HarmonyOS preferences/storage.
 - Replace `getAppInfo`, `openExternalURL`, and `writeClipboardText` stubs with Bundle/Want/Pasteboard Kit calls.
 - Add the final HarmonyOS permissions required by the selected notification/background/download APIs.

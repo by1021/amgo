@@ -59,21 +59,21 @@ const primaryButtonStyle: React.CSSProperties = {
 };
 
 const dialogScopedStyle = `
-  .mindfs-handoff-textarea:focus {
+  .amgo-handoff-textarea:focus {
     border-color: var(--accent-color) !important;
     box-shadow: none;
   }
   @media (max-width: 640px) {
-    .mindfs-handoff-overlay {
+    .amgo-handoff-overlay {
       top: 36px !important;
       align-items: flex-start !important;
       padding: 8px 12px 12px !important;
     }
-    .mindfs-handoff-dialog {
+    .amgo-handoff-dialog {
       width: 100% !important;
       max-height: calc(100dvh - 56px) !important;
     }
-    .mindfs-handoff-textarea {
+    .amgo-handoff-textarea {
       min-height: 120px !important;
     }
   }
@@ -187,7 +187,7 @@ export function HandoffPackDialog({ session, onClose, onInsert }: HandoffPackDia
 
   return (
     <div
-      className="mindfs-handoff-overlay"
+      className="amgo-handoff-overlay"
       style={overlayStyle}
       // onMouseDown 而非 onClick：文本选区拖拽出弹层不会误关；仅左键生效
       onMouseDown={(e) => {
@@ -198,7 +198,7 @@ export function HandoffPackDialog({ session, onClose, onInsert }: HandoffPackDia
     >
       <style>{dialogScopedStyle}</style>
       <div
-        className="mindfs-handoff-dialog"
+        className="amgo-handoff-dialog"
         style={dialogStyle}
         role="dialog"
         aria-modal="true"
@@ -232,7 +232,7 @@ export function HandoffPackDialog({ session, onClose, onInsert }: HandoffPackDia
             ref={textareaRef}
             value={editingTemplate ? templateDraft : pack}
             aria-label={editingTemplate ? t("session.handoff.editTemplate") : title}
-            className="mindfs-handoff-textarea"
+            className="amgo-handoff-textarea"
             onChange={(e) => {
               if (editingTemplate) setTemplateDraft(e.target.value);
               else setPack(e.target.value);

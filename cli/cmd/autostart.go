@@ -17,7 +17,7 @@ import (
 
 const (
 	autoStartSnapshotName = "autostart-environment.json"
-	autoStartMarker       = "__MINDFS_ENV_START__"
+	autoStartMarker       = "__AMGO_ENV_START__"
 	autoStartShellTimeout = 5 * time.Second
 )
 
@@ -168,7 +168,7 @@ func applyEnvironment(env map[string]string, preserveSystemValues bool) {
 
 func shouldSkipRestoredEnvironment(key string) bool {
 	upper := strings.ToUpper(strings.TrimSpace(key))
-	if strings.HasPrefix(upper, "MINDFS_") {
+	if strings.HasPrefix(upper, "AMGO_") {
 		return true
 	}
 	switch upper {
@@ -191,7 +191,7 @@ func shouldPreserveSystemEnvironment(key string) bool {
 }
 
 func currentUserShell() string {
-	if shell := strings.TrimSpace(os.Getenv("MINDFS_SHELL")); shell != "" {
+	if shell := strings.TrimSpace(os.Getenv("AMGO_SHELL")); shell != "" {
 		return shell
 	}
 	return detectedPlatformShell()

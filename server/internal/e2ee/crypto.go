@@ -46,11 +46,11 @@ func DecodePublicKey(encoded string) (*ecdh.PublicKey, error) {
 }
 
 func BuildOpenProof(pairingSecret, nodeID, clientEphPK, clientNonce string) string {
-	return buildProof(pairingSecret, "mindfs-e2ee-open", nodeID, clientEphPK, clientNonce)
+	return buildProof(pairingSecret, "amgo-e2ee-open", nodeID, clientEphPK, clientNonce)
 }
 
 func BuildAcceptProof(pairingSecret, nodeID, clientEphPK, nodeEphPK, clientNonce, serverNonce string) string {
-	return buildProof(pairingSecret, "mindfs-e2ee-accept", nodeID, clientEphPK, nodeEphPK, clientNonce, serverNonce)
+	return buildProof(pairingSecret, "amgo-e2ee-accept", nodeID, clientEphPK, nodeEphPK, clientNonce, serverNonce)
 }
 
 func buildProof(pairingSecret, label string, parts ...string) string {
@@ -66,7 +66,7 @@ func VerifyProof(expected, provided string) bool {
 
 func BuildRequestProof(key []byte, method, path, ts, clientID string) string {
 	h := hmac.New(sha256.New, key)
-	sum := sha256.Sum256([]byte(joinParts("mindfs-request-proof", method, path, ts, clientID)))
+	sum := sha256.Sum256([]byte(joinParts("amgo-request-proof", method, path, ts, clientID)))
 	_, _ = h.Write(sum[:])
 	return base64.StdEncoding.EncodeToString(h.Sum(nil))
 }

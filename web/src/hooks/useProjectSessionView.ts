@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 export type ProjectSessionView = "grouped" | "flat";
-const STORAGE_KEY = "mindfs-project-session-view";
+const STORAGE_KEY = "amgo-project-session-view";
 
 export function useProjectSessionView() {
   const [view, setView] = useState<ProjectSessionView>(() => {

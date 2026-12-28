@@ -387,7 +387,7 @@ func (s *Service) runGroupTurn(ctx context.Context, store *TaskStore, runner Gro
 		s.mu.Unlock()
 		s.Schedule(g.RootID)
 	}()
-	prompt := fmt.Sprintf("MindFS task group: root_id=%s group_id=%s plan_version=%d\n", g.RootID, g.ID, g.PlanVersion)
+	prompt := fmt.Sprintf("amgo task group: root_id=%s group_id=%s plan_version=%d\n", g.RootID, g.ID, g.PlanVersion)
 	acceptance := false
 	for _, m := range graph.Messages {
 		acceptance = acceptance || m.Type == "acceptance_ready"

@@ -610,7 +610,7 @@ function GitHubPanel({
               border: "2px solid currentColor",
               borderRightColor: "transparent",
               display: "inline-block",
-              animation: "mindfs-update-spin 0.9s linear infinite",
+              animation: "amgo-update-spin 0.9s linear infinite",
             }}
           />
         ) : null}

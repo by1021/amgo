@@ -78,8 +78,8 @@ export function extractMarkdownOutline(content: string): MarkdownOutlineItem[] {
 
 // Outline visibility preference (shared by the file preview and the
 // blue-ring "outlineToggle" quick action). Defaults to on, like before.
-const OUTLINE_PREFERENCE_KEY = "mindfs-markdown-outline-enabled";
-export const MARKDOWN_OUTLINE_CHANGE_EVENT = "mindfs:markdown-outline-changed";
+const OUTLINE_PREFERENCE_KEY = "amgo-markdown-outline-enabled";
+export const MARKDOWN_OUTLINE_CHANGE_EVENT = "amgo:markdown-outline-changed";
 
 function loadOutlinePreference(): boolean {
   if (typeof window === "undefined") return true;

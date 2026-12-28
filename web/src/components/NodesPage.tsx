@@ -19,7 +19,7 @@ export function NodesPage() {
   if (state.phase === "ready") {
     return <Login repository={backendNodes} onOpenNode={(url) => window.location.assign(nodeDestinationURL(url))} />;
   }
-  return <main style={{ minHeight: "100dvh", display: "grid", placeItems: "center", padding: 24, background: "var(--mindfs-system-bar-bg)", color: "var(--text-primary)" }}>
+  return <main style={{ minHeight: "100dvh", display: "grid", placeItems: "center", padding: 24, background: "var(--amgo-system-bar-bg)", color: "var(--text-primary)" }}>
     <form style={{ width: "min(460px, 100%)", display: "grid", gap: 16 }} onSubmit={async (event) => {
       event.preventDefault();
       if (busy) return;

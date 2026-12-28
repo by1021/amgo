@@ -1,8 +1,8 @@
-# amgo v0.1.0
+# amgo v0.1.1
 
 ## 当前开发基线
 
-amgo 是基于现有 Go 版 MindFS 代码逐步适配的自托管 Agent 工作台。本说明记录当前仓库中已有的能力，不代表路线图中的后续目标已经完成。
+amgo 是自托管 Agent 工作台。本说明记录当前仓库中已有的能力，不代表规划中的后续目标已经完成。
 
 ### 服务端与命令行
 
@@ -14,7 +14,7 @@ amgo 是基于现有 Go 版 MindFS 代码逐步适配的自托管 Agent 工作�
 ### Web 与 Agent runtime
 
 - 保留 React + TypeScript Web/PWA 工作台，并由 Go 服务提供构建后的静态资源。
-- 延续已有 Agent 会话、配置和协议适配基础；当前代码包含 ACP、Codex SDK 与 Claude SDK runtime。
+- 提供 Agent 会话、配置和协议适配；当前代码包含 ACP、Codex SDK 与 Claude SDK runtime。
 - Relay 客户端集成默认关闭；只有显式配置相关地址或启动选项时才启用。
 
 ### 构建与部署
@@ -25,7 +25,7 @@ amgo 是基于现有 Go 版 MindFS 代码逐步适配的自托管 Agent 工作�
 
 ### 兼容性与当前边界
 
-- 继续兼容现存 `.mindfs/` 项目元数据；当前开发构建不自动迁移、删除或覆盖既有项目数据。
-- Android/Harmony 目录仍包含继承内容；本开发基线不宣称已交付 amgo 原生客户端。
-- 自动发现并初始化全部 Agent、DSH 专用 runtime、Provider 档案管理、amgo Relay 服务及完整远程会话闭环仍属于后续开发范围。
-- Release 安装与发布使用显式仓库 `by1021/amgo`；不会默认指向 MindFS 上游。
+- 项目元数据位于 `.amgo/`；当前版本不自动迁移、删除或覆盖既有项目数据。
+- Android/Harmony 工程已纳入仓库；原生客户端的完整能力仍需继续实现和验证。
+- 自动发现并初始化全部 Agent、Provider 档案管理、Relay 服务端及完整远程会话闭环仍属于后续开发范围。
+- Release 安装与发布使用显式仓库 `by1021/amgo`。

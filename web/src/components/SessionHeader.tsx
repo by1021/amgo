@@ -87,7 +87,7 @@ export function SessionHeader({ title, sessionKey, rootId, pending, chat = true,
   const run = (action: () => void) => { setOpen(false); action(); };
   const icon = (paths: React.ReactNode) => <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>{paths}</svg>;
 
-  return <header style={{ height: 36, padding: "0 3px 0 16px", borderBottom: "1px solid var(--border-color)", display: "flex", alignItems: "center", gap: 8, background: "var(--mindfs-topbar-bg, transparent)", boxSizing: "border-box", zIndex: 10, flexShrink: 0 }}>
+  return <header style={{ height: 36, padding: "0 3px 0 16px", borderBottom: "1px solid var(--border-color)", display: "flex", alignItems: "center", gap: 8, background: "var(--amgo-topbar-bg, transparent)", boxSizing: "border-box", zIndex: 10, flexShrink: 0 }}>
     <h1 style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 600, margin: 0, minWidth: 0, flex: "1 1 auto" }}>
       {rootId ? <button type="button" onClick={() => onRootClick?.(rootId)} style={{ ...rootBadgeButtonStyle, flexShrink: 0, cursor: onRootClick ? "pointer" : "default" }}>{rootId}</button> : null}
       {renaming ? <input ref={input} aria-label={t("sessionList.rename")} value={draft} disabled={saving} onChange={(event) => setDraft(event.target.value)} onCompositionStart={() => { composing.current = true; }} onCompositionEnd={() => { composing.current = false; }}

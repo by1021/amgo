@@ -1,7 +1,7 @@
 export type AppearanceMode = "dark" | "light" | "system" | "meadow" | "moss";
 
-export const APPEARANCE_STORAGE_KEY = "mindfs-appearance-mode";
-export const APPEARANCE_CHANGE_EVENT = "mindfs:appearance-changed";
+export const APPEARANCE_STORAGE_KEY = "amgo-appearance-mode";
+export const APPEARANCE_CHANGE_EVENT = "amgo:appearance-changed";
 
 const appearanceModes = new Set<AppearanceMode>(["dark", "light", "system", "meadow", "moss"]);
 const themeColors: Record<AppearanceMode, string> = {

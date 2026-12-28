@@ -1,4 +1,4 @@
-package com.mindfs.app;
+package com.amgo.app;
 
 import android.app.DownloadManager;
 import android.content.ContentValues;

@@ -5,7 +5,7 @@ const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
 
 assert.match(
   app,
-  /const DEFAULT_MAIN_CONTENT_VIEW_STORAGE_KEY = "mindfs-default-main-content-view"/,
+  /const DEFAULT_MAIN_CONTENT_VIEW_STORAGE_KEY = "amgo-default-main-content-view"/,
   "the last manually selected main view should have its own persisted preference",
 );
 assert.match(

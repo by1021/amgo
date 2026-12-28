@@ -9,7 +9,7 @@ import {
 } from "./configTransferData";
 
 function browserStorageKey(key: string): string {
-  return key === "mindfs-recent-dirs" ? `${key}:v2:${encodeURIComponent(appPath("/"))}` : key;
+  return key === "amgo-recent-dirs" ? `${key}:v2:${encodeURIComponent(appPath("/"))}` : key;
 }
 
 export async function exportUserConfig(categories: ConfigCategory[]): Promise<void> {
@@ -33,7 +33,7 @@ export async function exportUserConfig(categories: ConfigCategory[]): Promise<vo
     const serverNodes = (archive.sections.nodes as { launcher_nodes?: LauncherNode[] } | undefined)?.launcher_nodes || [];
     const nodes = [...serverNodes, ...getStoredLauncherNodes(), ...await getNativeLauncherNodes()];
     const unique = nodes.filter((n, i) => nodes.findIndex(other => other.url === n.url || other.id === n.id) === i);
-    archive.browser.nodes = { mindfs_launcher_nodes: JSON.stringify(unique) };
+    archive.browser.nodes = { amgo_launcher_nodes: JSON.stringify(unique) };
     // One portable list can be restored from either a server-backed node page
     // or the native launcher, whose persistence mechanisms differ.
     archive.sections.nodes = { launcher_nodes: unique.map(({ id, name, url, createdAt }) => ({ id, name, url, createdAt })) };
@@ -43,7 +43,7 @@ export async function exportUserConfig(categories: ConfigCategory[]): Promise<vo
   parseConfigArchive(text);
   const blob = new Blob([text], { type: "application/json" });
   if (blob.size > CONFIG_ARCHIVE_MAX_BYTES) throw new Error("configTransfer.tooLarge");
-  await downloadBlob(blob, `mindfs-config-${new Date().toISOString().slice(0, 10)}.json`);
+  await downloadBlob(blob, `amgo-config-${new Date().toISOString().slice(0, 10)}.json`);
 }
 
 export async function importUserConfig(archive: ConfigArchive, categories: ConfigCategory[]): Promise<{ restart_required: boolean; native_sync_failed?: boolean }> {
@@ -78,7 +78,7 @@ export async function importUserConfig(archive: ConfigArchive, categories: Confi
     throw error;
   }
   if (selected.includes("nodes") && archive.browser?.nodes) {
-    const raw = archive.browser.nodes.mindfs_launcher_nodes;
+    const raw = archive.browser.nodes.amgo_launcher_nodes;
     const nodes = raw ? JSON.parse(raw) as LauncherNode[] : [];
     try { await setNativeLauncherNodes(nodes, true); }
     catch { result.native_sync_failed = true; }

@@ -12,14 +12,14 @@ func TestBuildSessionPayloadMatchesNativeReplyShape(t *testing.T) {
 	payload := BuildSessionPayload(SessionNotification{
 		Type:         "session.done",
 		RootID:       "root-1",
-		RootTitle:    "MindFS Repo",
+		RootTitle:    "amgo Repo",
 		SessionKey:   "sess-1",
 		SessionTitle: "实现通知",
 		Summary:      "已经完成 Web Push 接入",
 		EventID:      "event-1",
 	})
 
-	if payload.Title != "MindFS Repo · 实现通知 · 完成" {
+	if payload.Title != "amgo Repo · 实现通知 · 完成" {
 		t.Fatalf("title = %q", payload.Title)
 	}
 	if payload.Body != "已经完成 Web Push 接入" {
@@ -74,25 +74,25 @@ func TestBuildSessionPayloadPrefixesTruncatedBody(t *testing.T) {
 
 func TestBuildScheduledPayload(t *testing.T) {
 	done := BuildScheduledPayload(ScheduledNotification{
-		RootTitle:  "MindFS",
+		RootTitle:  "amgo",
 		TaskID:     "task-1",
 		TaskName:   "每日总结",
 		SessionKey: "sess-1",
 		Summary:    "运行完成",
 		Success:    true,
 	})
-	if done.Title != "MindFS · 定时任务完成" || done.Body != "每日总结: 运行完成" {
+	if done.Title != "amgo · 定时任务完成" || done.Body != "每日总结: 运行完成" {
 		t.Fatalf("done payload = %#v", done)
 	}
 
 	failed := BuildScheduledPayload(ScheduledNotification{
-		RootTitle: "MindFS",
+		RootTitle: "amgo",
 		TaskID:    "task-1",
 		TaskName:  "每日总结",
 		Error:     "agent unavailable",
 		Success:   false,
 	})
-	if failed.Title != "MindFS · 定时任务失败" || failed.Body != "每日总结: agent unavailable" {
+	if failed.Title != "amgo · 定时任务失败" || failed.Body != "每日总结: agent unavailable" {
 		t.Fatalf("failed payload = %#v", failed)
 	}
 	if !failed.RequireInteraction || !failed.Renotify {
@@ -102,7 +102,7 @@ func TestBuildScheduledPayload(t *testing.T) {
 
 func TestTestPayloadDoesNotUseFixedNotificationTag(t *testing.T) {
 	payload := testPayload()
-	if payload.Type != "test" || payload.Title != "MindFS" {
+	if payload.Type != "test" || payload.Title != "amgo" {
 		t.Fatalf("payload = %#v", payload)
 	}
 	if payload.Tag != "" {

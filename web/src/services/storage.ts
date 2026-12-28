@@ -1,3 +1,25 @@
+const LEGACY_STORAGE_KEYS: Record<string, string> = {
+  amgo_token: "mindfs_token",
+  amgo_api_base_url: "mindfs_api_base_url",
+  amgo_ws_base_url: "mindfs_ws_base_url",
+  amgo_launcher_nodes: "mindfs_launcher_nodes",
+  "amgo-multi-project-session-list": "mindfs-multi-project-session-list",
+  "amgo.relay.last_node_id": "mindfs.relay.last_node_id",
+  "amgo-tree-sort-mode": "mindfs-tree-sort-mode",
+  "amgo-directory-sort-overrides": "mindfs-directory-sort-overrides",
+  "amgo-file-scroll-positions": "mindfs-file-scroll-positions",
+  "amgo-last-root-id": "mindfs-last-root-id",
+  "amgo-git-status-expanded": "mindfs-git-status-expanded",
+  "amgo-git-history-expanded": "mindfs-git-history-expanded",
+  "amgo-task-template-selection": "mindfs-task-template-selection",
+  "amgo-mobile-enter-key-sends": "mindfs-mobile-enter-key-sends",
+  "amgo-sidebars-swapped": "mindfs-sidebars-swapped",
+  "amgo-git-diff-side-by-side": "mindfs-git-diff-side-by-side",
+  "amgo-task-create-worktree-pref": "mindfs-task-create-worktree-pref",
+  "amgo-main-content-view": "mindfs-main-content-view",
+  "amgo-default-main-content-view": "mindfs-default-main-content-view",
+};
+
 function canUseStorage(): boolean {
   return typeof window !== "undefined";
 }
@@ -7,7 +29,29 @@ export function getStoredString(key: string): string | null {
     return null;
   }
   try {
-    return window.localStorage.getItem(key);
+    const current = window.localStorage.getItem(key);
+    if (current !== null) {
+      return current;
+    }
+  } catch {
+    return null;
+  }
+  const legacyKey = LEGACY_STORAGE_KEYS[key];
+  if (!legacyKey) {
+    return null;
+  }
+  try {
+    const legacy = window.localStorage.getItem(legacyKey);
+    if (legacy === null) {
+      return null;
+    }
+    try {
+      window.localStorage.setItem(key, legacy);
+      window.localStorage.removeItem(legacyKey);
+    } catch {
+      // Keep the old value available if storage is temporarily read-only.
+    }
+    return legacy;
   } catch {
     return null;
   }
@@ -19,6 +63,10 @@ export function setStoredString(key: string, value: string): void {
   }
   try {
     window.localStorage.setItem(key, value);
+    const legacyKey = LEGACY_STORAGE_KEYS[key];
+    if (legacyKey) {
+      window.localStorage.removeItem(legacyKey);
+    }
   } catch {}
 }
 
@@ -28,13 +76,17 @@ export function removeStoredString(key: string): void {
   }
   try {
     window.localStorage.removeItem(key);
+    const legacyKey = LEGACY_STORAGE_KEYS[key];
+    if (legacyKey) {
+      window.localStorage.removeItem(legacyKey);
+    }
   } catch {}
 }
 
-const TOKEN_KEY = "mindfs_token";
-const API_BASE_URL_KEY = "mindfs_api_base_url";
-const WS_BASE_URL_KEY = "mindfs_ws_base_url";
-const LAUNCHER_NODES_KEY = "mindfs_launcher_nodes";
+const TOKEN_KEY = "amgo_token";
+const API_BASE_URL_KEY = "amgo_api_base_url";
+const WS_BASE_URL_KEY = "amgo_ws_base_url";
+const LAUNCHER_NODES_KEY = "amgo_launcher_nodes";
 
 export type LauncherNode = {
   id: string;

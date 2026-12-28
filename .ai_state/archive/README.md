@@ -11,3 +11,5 @@
 | sprints/release-010-one-command-install/ | archive/sprints/2026-12/release-010-one-command-install/ |
 | sprints/windows-install/ | archive/sprints/2026-12/windows-install/ |
 | sprints/oneclick-install-docs/ | archive/sprints/2026-12/oneclick-install-docs/ |
+| sprints/amgo-identity-readme/ | archive/sprints/2026-12/amgo-identity-readme/ |
+| sprints/release-0-1-1/ | archive/sprints/2026-12/release-0-1-1/ |

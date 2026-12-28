@@ -30,7 +30,7 @@ func TestLocalHTTPCommandsDiscoverTransport(t *testing.T) {
 				if (r.TLS != nil) != useTLS {
 					t.Error("incorrect transport")
 				}
-				if r.URL.Path != "/health" && r.Header.Get("X-MindFS-Local-CLI-Token") != token {
+				if r.URL.Path != "/health" && r.Header.Get("X-amgo-Local-CLI-Token") != token {
 					http.Error(w, "local CLI token required", http.StatusUnauthorized)
 					return
 				}
@@ -80,7 +80,7 @@ func TestLocalHTTPCommandsDiscoverTransport(t *testing.T) {
 				{"-addr", addr, "-remove", "/project"},
 			} {
 				cmd := exec.Command(os.Args[0], append([]string{"-test.run=^TestLocalCLICommandProcess$", "--"}, args...)...)
-				cmd.Env = append(os.Environ(), "MINDFS_TEST_LOCAL_CLI_PROCESS=1")
+				cmd.Env = append(os.Environ(), "amgo_TEST_LOCAL_CLI_PROCESS=1")
 				if output, err := cmd.CombinedOutput(); err != nil {
 					t.Fatalf("CLI %v failed: %v\n%s", args, err, output)
 				}
@@ -113,7 +113,7 @@ func TestLocalHTTPCommandsDiscoverTransport(t *testing.T) {
 }
 
 func TestLocalCLICommandProcess(t *testing.T) {
-	if os.Getenv("MINDFS_TEST_LOCAL_CLI_PROCESS") != "1" {
+	if os.Getenv("amgo_TEST_LOCAL_CLI_PROCESS") != "1" {
 		return
 	}
 	for i, arg := range os.Args {

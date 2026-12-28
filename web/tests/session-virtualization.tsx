@@ -91,7 +91,7 @@ Object.assign(window, { runScrollIntentChecks: async () => {
     assert(gap() >= 45, `${input}: slow upward scrolling made no progress`);
     const top = el.scrollTop;
     (window as any).check.append();
-    window.dispatchEvent(new Event('mindfs:safe-area-updated'));
+    window.dispatchEvent(new Event('amgo:safe-area-updated'));
     await settle();
     assert(Math.abs(el.scrollTop - top) < 2, `${input}: append/viewport change stole reading position`);
     el.scrollTop = el.scrollHeight;

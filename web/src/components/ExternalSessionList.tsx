@@ -85,7 +85,7 @@ export function ExternalSessionList({
           justifyContent: "space-between",
           padding: "0 10px 0 4px",
           borderBottom: "1px solid var(--border-color)",
-          background: "var(--mindfs-topbar-bg, transparent)",
+          background: "var(--amgo-topbar-bg, transparent)",
           flexShrink: 0,
           boxSizing: "border-box",
         }}
@@ -165,7 +165,7 @@ export function ExternalSessionList({
             flexShrink: 0,
             borderTop: "1px solid var(--border-color)",
             padding: "8px 10px",
-            background: "var(--mindfs-topbar-bg, transparent)",
+            background: "var(--amgo-topbar-bg, transparent)",
             display: "flex",
             alignItems: "center",
             gap: "8px",

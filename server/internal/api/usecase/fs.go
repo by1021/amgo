@@ -210,7 +210,7 @@ func (s *Service) SaveUploadedFiles(_ context.Context, in SaveUploadedFilesInput
 		if err != nil {
 			return SaveUploadedFilesOutput{}, err
 		}
-		if root.EffectiveMetaLocation() == fs.MetaLocationHome && strings.HasPrefix(result.Path, ".mindfs/") {
+		if root.EffectiveMetaLocation() == fs.MetaLocationHome && strings.HasPrefix(result.Path, ".amgo/") {
 			if agentPath, resolveErr := root.ResolvePath(result.Path); resolveErr == nil {
 				result.AgentPath = agentPath
 			}
@@ -576,7 +576,7 @@ func resolveUploadDir(root fs.RootInfo, dir string) (string, string, error) {
 }
 
 func defaultUploadDir() string {
-	return filepath.ToSlash(filepath.Join(".mindfs", "upload", time.Now().Format("2006-01-02")))
+	return filepath.ToSlash(filepath.Join(".amgo", "upload", time.Now().Format("2006-01-02")))
 }
 
 func saveUploadFile(destDir, destAbs string, file UploadFile) (UploadedFile, error) {

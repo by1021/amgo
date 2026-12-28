@@ -64,11 +64,11 @@ const (
 	multiRootSessionLimit = 6
 	childSessionPageSize  = 20
 	childSessionMaxLimit  = 50
-	e2eeHeaderName        = "X-MindFS-E2EE"
-	clientIDHeaderName    = "X-MindFS-Client-ID"
-	e2eeProofHeaderName   = "X-MindFS-Proof"
-	e2eeTSHeaderName      = "X-MindFS-TS"
-	localCLIHeaderName    = "X-MindFS-Local-CLI-Token"
+	e2eeHeaderName        = "X-amgo-E2EE"
+	clientIDHeaderName    = "X-amgo-Client-ID"
+	e2eeProofHeaderName   = "X-amgo-Proof"
+	e2eeTSHeaderName      = "X-amgo-TS"
+	localCLIHeaderName    = "X-amgo-Local-CLI-Token"
 	requestProofMaxSkew   = 5 * time.Minute
 	pairingInterval       = 3 * time.Second
 	pairingMaxInFlight    = 4
@@ -1683,16 +1683,16 @@ func (h *HTTPHandler) serveFrontendIndex(w http.ResponseWriter, r *http.Request,
 	w.Write(content)
 }
 
-// applyUITitle swaps the page <title> for the -title flag (e.g. MindFS-TX) so
+// applyUITitle swaps the page <title> for the -title flag (e.g. amgo-TX) so
 // multiple instances can be told apart in the browser tab. Empty or the
 // default value leaves the served HTML untouched.
 func (h *HTTPHandler) applyUITitle(content []byte) []byte {
 	title := strings.TrimSpace(h.UITitle)
-	if title == "" || title == "MindFS" {
+	if title == "" || title == "amgo" {
 		return content
 	}
 	replacement := []byte("<title>" + htmpl.HTMLEscapeString(title) + "</title>")
-	return bytes.Replace(content, []byte("<title>MindFS</title>"), replacement, 1)
+	return bytes.Replace(content, []byte("<title>amgo</title>"), replacement, 1)
 }
 
 func missingFrontendIndexResource(staticDir string, indexContent []byte) string {
@@ -1768,7 +1768,7 @@ func applyStaticCacheHeaders(w http.ResponseWriter, cleanPath string) {
 }
 
 func isRelayedRequest(r *http.Request) bool {
-	return strings.TrimSpace(r.Header.Get("X-MindFS-Relayed")) == "1"
+	return strings.TrimSpace(r.Header.Get("X-amgo-Relayed")) == "1"
 }
 
 func (h *HTTPHandler) shouldRewriteRelayedAssets(r *http.Request) bool {
@@ -1808,7 +1808,7 @@ func shouldRewriteRelayedStaticAsset(cleanPath string) bool {
 }
 
 func rewriteRelayedFrontendContent(content string) string {
-	return strings.ReplaceAll(content, "./assets/", "/mindfs-assets/")
+	return strings.ReplaceAll(content, "./assets/", "/amgo-assets/")
 }
 
 func serveRewrittenStaticAsset(w http.ResponseWriter, r *http.Request, assetPath string) {
@@ -1844,7 +1844,7 @@ func (h *HTTPHandler) handleTree(w http.ResponseWriter, r *http.Request) {
 		Dir:    r.URL.Query().Get("dir"),
 	})
 	if err != nil {
-		// 目录不存在时返回空树，而非 400：前端会轮询 .mindfs/plugins 等可选目录
+		// 目录不存在时返回空树，而非 400：前端会轮询 .amgo/plugins 等可选目录
 		if errors.Is(err, os.ErrNotExist) {
 			respondJSON(w, http.StatusOK, map[string]any{"entries": []any{}})
 			return
@@ -2821,7 +2821,7 @@ const indexHTML = `<!doctype html>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>MindFS</title>
+    <title>amgo</title>
     <style>
       :root {
         color-scheme: light;

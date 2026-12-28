@@ -11,8 +11,8 @@ import (
 
 // Starts empty threads in an isolated Codex home; never starts a model turn.
 func TestSessionCloseLive(t *testing.T) {
-	if os.Getenv("MINDFS_TEST_CODEX_CLOSE") != "1" {
-		t.Skip("set MINDFS_TEST_CODEX_CLOSE=1 to test the installed app server")
+	if os.Getenv("amgo_TEST_CODEX_CLOSE") != "1" {
+		t.Skip("set amgo_TEST_CODEX_CLOSE=1 to test the installed app server")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()

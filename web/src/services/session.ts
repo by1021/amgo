@@ -53,8 +53,8 @@ function estimateCommandTerminalCols(): number | undefined {
       const rect = element.getBoundingClientRect();
       return rect.width > 0 && rect.height > 0 ? Math.max(max, rect.width) : max;
     }, 0);
-  const inputWidth = maxElementWidth('[data-mindfs-command-input-width="1"]');
-  const contentWidth = maxElementWidth('[data-mindfs-session-content-width="1"]');
+  const inputWidth = maxElementWidth('[data-amgo-command-input-width="1"]');
+  const contentWidth = maxElementWidth('[data-amgo-session-content-width="1"]');
   const elementWidth = Math.max(inputWidth, contentWidth);
   const width = elementWidth || window.visualViewport?.width || window.innerWidth || 0;
   if (width <= 0) return undefined;
@@ -1640,7 +1640,7 @@ type CachedSessionListRecord<T> = {
   payload: T;
 };
 
-const SESSION_CACHE_DB = "mindfs-session-cache";
+const SESSION_CACHE_DB = "amgo-session-cache";
 const SESSION_CACHE_STORE = "sessions";
 const SESSION_LIST_CACHE_STORE = "session-lists";
 const SESSION_CACHE_VERSION = 3;

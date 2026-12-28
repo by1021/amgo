@@ -31,14 +31,14 @@ const RELAY_BASE_URL = String(import.meta.env.VITE_AMGO_RELAY_BASE_URL || "").tr
 const RELAY_URL = RELAY_BASE_URL ? `${RELAY_BASE_URL}/nodes` : "";
 const LAUNCHER_BG =
   "radial-gradient(circle at top left, rgba(91, 125, 184, 0.07), transparent 22%), radial-gradient(circle at right 18%, rgba(148, 163, 184, 0.18), transparent 24%), linear-gradient(180deg, #f8fafc 0%, #edf2f7 100%)";
-const SURFACE = "var(--mindfs-launcher-surface)";
-const SURFACE_STRONG = "var(--mindfs-launcher-surface-strong)";
-const BORDER = "var(--mindfs-launcher-border)";
-const BORDER_STRONG = "var(--mindfs-launcher-border-strong)";
-const TEXT = "var(--mindfs-launcher-text)";
-const MUTED = "var(--mindfs-launcher-muted)";
-const ACCENT = "var(--mindfs-launcher-accent)";
-const SHADOW = "var(--mindfs-launcher-shadow)";
+const SURFACE = "var(--amgo-launcher-surface)";
+const SURFACE_STRONG = "var(--amgo-launcher-surface-strong)";
+const BORDER = "var(--amgo-launcher-border)";
+const BORDER_STRONG = "var(--amgo-launcher-border-strong)";
+const TEXT = "var(--amgo-launcher-text)";
+const MUTED = "var(--amgo-launcher-muted)";
+const ACCENT = "var(--amgo-launcher-accent)";
+const SHADOW = "var(--amgo-launcher-shadow)";
 
 function normalizeNodeURL(value: string): string {
   const trimmed = value.trim();
@@ -347,11 +347,11 @@ export function Login({ onOpenNode, repository }: LoginProps): ReactElement {
     void syncLauncherNodes();
     timers.push(window.setTimeout(() => void syncLauncherNodes(), 1200));
     timers.push(window.setTimeout(() => void syncLauncherNodes(), 3200));
-    window.addEventListener("mindfs:launcher-nodes-updated", handleLauncherNodesUpdated);
+    window.addEventListener("amgo:launcher-nodes-updated", handleLauncherNodesUpdated);
 
     return () => {
       cancelled = true;
-      window.removeEventListener("mindfs:launcher-nodes-updated", handleLauncherNodesUpdated);
+      window.removeEventListener("amgo:launcher-nodes-updated", handleLauncherNodesUpdated);
       timers.forEach((timer) => window.clearTimeout(timer));
     };
   }, [repository]);
@@ -406,10 +406,10 @@ export function Login({ onOpenNode, repository }: LoginProps): ReactElement {
     <div
       style={{
         minHeight: "100dvh",
-        background: "var(--mindfs-system-bar-bg)",
+        background: "var(--amgo-system-bar-bg)",
         color: TEXT,
         padding:
-          "calc(var(--mindfs-safe-area-top, env(safe-area-inset-top, 0px)) + 20px) 16px calc(var(--mindfs-safe-area-bottom, env(safe-area-inset-bottom, 0px)) + 24px)",
+          "calc(var(--amgo-safe-area-top, env(safe-area-inset-top, 0px)) + 20px) 16px calc(var(--amgo-safe-area-bottom, env(safe-area-inset-bottom, 0px)) + 24px)",
         display: "flex",
         justifyContent: "center",
       }}
@@ -418,7 +418,7 @@ export function Login({ onOpenNode, repository }: LoginProps): ReactElement {
         style={{
           position: "fixed",
           inset: 0,
-          background: `var(--mindfs-launcher-bg, ${LAUNCHER_BG})`,
+          background: `var(--amgo-launcher-bg, ${LAUNCHER_BG})`,
           pointerEvents: "none",
           zIndex: 0,
         }}
@@ -436,14 +436,14 @@ export function Login({ onOpenNode, repository }: LoginProps): ReactElement {
           width: "100%",
           maxWidth: "640px",
           minHeight:
-            "calc(100dvh - var(--mindfs-safe-area-top, env(safe-area-inset-top, 0px)) - var(--mindfs-safe-area-bottom, env(safe-area-inset-bottom, 0px)) - 44px)",
+            "calc(100dvh - var(--amgo-safe-area-top, env(safe-area-inset-top, 0px)) - var(--amgo-safe-area-bottom, env(safe-area-inset-bottom, 0px)) - 44px)",
           display: "flex",
           flexDirection: "column",
           gap: "8px",
         }}
       >
         {busy ? <div role="status">{t("common.loading")}</div> : null}
-        {storageError ? <div role="alert" style={{ color: "var(--mindfs-launcher-error-text)" }}>
+        {storageError ? <div role="alert" style={{ color: "var(--amgo-launcher-error-text)" }}>
           {storageError}
         </div> : null}
         {!loaded && !busy ? <a href="#" onClick={(event) => { event.preventDefault(); setLoadAttempt((value) => value + 1); }}>{t("nodes.retry")}</a> : null}
@@ -561,7 +561,7 @@ export function Login({ onOpenNode, repository }: LoginProps): ReactElement {
                         minWidth: 0,
                         borderRadius: "10px",
                         border: `1px solid ${BORDER_STRONG}`,
-                        background: "var(--mindfs-launcher-input-bg)",
+                        background: "var(--amgo-launcher-input-bg)",
                         padding: "6px 10px",
                         fontSize: "17px",
                         fontWeight: 500,
@@ -795,7 +795,7 @@ export function Login({ onOpenNode, repository }: LoginProps): ReactElement {
             textAlign: "center",
             border: `1px dashed ${BORDER_STRONG}`,
             borderRadius: "20px",
-            background: "var(--mindfs-launcher-surface-soft)",
+            background: "var(--amgo-launcher-surface-soft)",
             padding: "18px",
             fontSize: "24px",
             fontWeight: 500,
@@ -830,7 +830,7 @@ export function Login({ onOpenNode, repository }: LoginProps): ReactElement {
               maxWidth: "420px",
               borderRadius: "22px",
               background: SURFACE_STRONG,
-              border: `1px solid var(--mindfs-launcher-modal-border)`,
+              border: `1px solid var(--amgo-launcher-modal-border)`,
               boxShadow: SHADOW,
               padding: "18px",
               backdropFilter: "blur(20px)",
@@ -838,7 +838,7 @@ export function Login({ onOpenNode, repository }: LoginProps): ReactElement {
               gap: "12px",
             }}
           >
-            {formError ? <div role="alert" style={{ color: "var(--mindfs-launcher-error-text)" }}>{formError}</div> : null}
+            {formError ? <div role="alert" style={{ color: "var(--amgo-launcher-error-text)" }}>{formError}</div> : null}
             <input
               type="text"
               value={nodeName}
@@ -848,8 +848,8 @@ export function Login({ onOpenNode, repository }: LoginProps): ReactElement {
               style={{
                 width: "100%",
                 borderRadius: "14px",
-                border: `1px solid ${formError ? "var(--mindfs-launcher-error-text)" : BORDER_STRONG}`,
-                background: "var(--mindfs-launcher-input-bg)",
+                border: `1px solid ${formError ? "var(--amgo-launcher-error-text)" : BORDER_STRONG}`,
+                background: "var(--amgo-launcher-input-bg)",
                 padding: "14px 15px",
                 fontSize: "15px",
                 color: TEXT,
@@ -857,7 +857,7 @@ export function Login({ onOpenNode, repository }: LoginProps): ReactElement {
                 boxSizing: "border-box",
               }}
             />
-            {storageError ? <div role="alert" style={{ color: "var(--mindfs-launcher-error-text)" }}>{storageError}</div> : null}
+            {storageError ? <div role="alert" style={{ color: "var(--amgo-launcher-error-text)" }}>{storageError}</div> : null}
 
             <input
               type="text"
@@ -868,8 +868,8 @@ export function Login({ onOpenNode, repository }: LoginProps): ReactElement {
               style={{
                 width: "100%",
                 borderRadius: "14px",
-                border: `1px solid ${formError ? "var(--mindfs-launcher-error-text)" : BORDER_STRONG}`,
-                background: "var(--mindfs-launcher-input-bg)",
+                border: `1px solid ${formError ? "var(--amgo-launcher-error-text)" : BORDER_STRONG}`,
+                background: "var(--amgo-launcher-input-bg)",
                 padding: "14px 15px",
                 fontSize: "15px",
                 color: TEXT,

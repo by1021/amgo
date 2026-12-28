@@ -28,12 +28,12 @@ const (
 	relayReconnectStableDuration = time.Minute
 )
 
-const relayDeviceIDHeader = "X-MindFS-Device-ID"
-const relayNodeNameHeader = "X-MindFS-Relay-Node-Name"
+const relayDeviceIDHeader = "X-amgo-Device-ID"
+const relayNodeNameHeader = "X-amgo-Relay-Node-Name"
 
 // ConnectionModeResponseHeader defers a relayed mode change until the connector
 // has forwarded the save response. The connector consumes this internal header.
-const ConnectionModeResponseHeader = "X-MindFS-Relay-Connection-Mode"
+const ConnectionModeResponseHeader = "X-amgo-Relay-Connection-Mode"
 
 type Service struct {
 	localAddr             string
@@ -119,7 +119,7 @@ func NewService(localAddr string, useTLS bool) (*Service, error) {
 	var client *http.Client
 	if useTLS {
 		// InsecureSkipVerify is used because the relay connects to the local
-		// MindFS server (loopback or same machine), which may present a
+		// amgo server (loopback or same machine), which may present a
 		// self-signed certificate. No traffic leaves the host.
 		client = &http.Client{
 			Transport: &http.Transport{
@@ -479,8 +479,8 @@ func (s *Service) proxyWebSocketToBase(req *http.Request, stream io.ReadWriter, 
 	headers.Del("Sec-WebSocket-Extensions")
 	headers.Del("Origin")
 	if stripRelayInternalHeaders {
-		headers.Del("X-MindFS-Relay-Service-Slug")
-		headers.Del("X-MindFS-Relayed")
+		headers.Del("X-amgo-Relay-Service-Slug")
+		headers.Del("X-amgo-Relayed")
 	}
 	if localOrigin := originFromBaseURL(baseURL); localOrigin != "" {
 		headers.Set("Origin", localOrigin)
@@ -489,7 +489,7 @@ func (s *Service) proxyWebSocketToBase(req *http.Request, stream io.ReadWriter, 
 	dialer := *websocket.DefaultDialer
 	if s.useTLS {
 		// InsecureSkipVerify is used because the relay connects to the local
-		// MindFS server (loopback or same machine), which may present a
+		// amgo server (loopback or same machine), which may present a
 		// self-signed certificate. No traffic leaves the host.
 		dialer.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
 	}
@@ -611,8 +611,8 @@ func websocketTargetURL(base string, requestURL *url.URL) (string, error) {
 
 func prepareLocalProxyHeaders(outbound, original *http.Request, targetURL *url.URL, stripRelayInternalHeaders bool) {
 	if stripRelayInternalHeaders {
-		outbound.Header.Del("X-MindFS-Relay-Service-Slug")
-		outbound.Header.Del("X-MindFS-Relayed")
+		outbound.Header.Del("X-amgo-Relay-Service-Slug")
+		outbound.Header.Del("X-amgo-Relayed")
 	}
 	if original.Host != "" {
 		outbound.Header.Set("X-Forwarded-Host", original.Host)

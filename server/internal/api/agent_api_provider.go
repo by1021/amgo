@@ -1215,7 +1215,7 @@ func applyKimiAPIProvider(provider agentAPIProvider) error {
 		providerType = "anthropic"
 		baseURL = anthropicBaseURL(provider.BaseURL)
 	}
-	block := fmt.Sprintf(`# BEGIN MINDFS API PROVIDER
+	block := fmt.Sprintf(`# BEGIN amgo API PROVIDER
 default_model = %q
 
 %s
@@ -1226,9 +1226,9 @@ api_key = %q
 %s
 provider = %q
 model = %q
-# END MINDFS API PROVIDER
+# END amgo API PROVIDER
 `, providerName, tomlDottedTable("providers", providerName), providerType, baseURL, provider.APIKey, tomlDottedTable("models", providerName), providerName, model)
-	return writeTextFile(path, replaceManagedBlock(string(existing), block, "# BEGIN MINDFS API PROVIDER", "# END MINDFS API PROVIDER"), 0o600)
+	return writeTextFile(path, replaceManagedBlock(string(existing), block, "# BEGIN amgo API PROVIDER", "# END amgo API PROVIDER"), 0o600)
 }
 
 func applyOpenCodeAPIProvider(provider agentAPIProvider) error {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { normalizePathForRoot, shouldRedirectToRelayNodes } from "../src/services/fileNavigation.ts";
 
-const root = "/Volumes/Extention/Users/csdc/project/mindfs";
+const root = "/Volumes/Extention/Users/csdc/project/amgo";
 const external = "/Volumes/Extention/Users/csdc/.codex/backups/astra-skills-20260912-212006/REPORT.md";
 assert.equal(normalizePathForRoot(external, root), external);
 assert.equal(normalizePathForRoot(external), external);

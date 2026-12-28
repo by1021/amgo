@@ -22,7 +22,7 @@ var ignoredWatchNames = map[string]struct{}{
 	".cache":        {},
 	".git":          {},
 	".gradle":       {},
-	".mindfs":       {},
+	".amgo":       {},
 	".mypy_cache":   {},
 	".next":         {},
 	".nuxt":         {},
@@ -273,7 +273,7 @@ func validRelatedPath(path string) bool {
 	if path == "." || path == ".." || path == "" {
 		return false
 	}
-	return !(len(path) >= len(".mindfs") && path[:len(".mindfs")] == ".mindfs")
+	return !(len(path) >= len(".amgo") && path[:len(".amgo")] == ".amgo")
 }
 
 func relativePathInside(rootPath, filePath string) (string, bool) {

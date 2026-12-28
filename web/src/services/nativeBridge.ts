@@ -39,8 +39,8 @@ export type NativeBridge = {
 };
 
 type LegacyBridgeWindow = Window & {
-  MindFSNative?: NativeBridge;
-  MindFSHarmony?: NativeBridge;
+  amgoNative?: NativeBridge;
+  amgoHarmony?: NativeBridge;
 };
 
 export function getNativeBridge(): NativeBridge | null {
@@ -48,7 +48,7 @@ export function getNativeBridge(): NativeBridge | null {
     return null;
   }
   const win = window as LegacyBridgeWindow;
-  const bridges = [win.MindFSNative, win.MindFSHarmony].filter(Boolean) as NativeBridge[];
+  const bridges = [win.amgoNative, win.amgoHarmony].filter(Boolean) as NativeBridge[];
   return bridges.find(hasCallableNativeMethod) || bridges[0] || null;
 }
 

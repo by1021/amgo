@@ -270,10 +270,10 @@ func (s *longShellSession) run(_ context.Context, command string) (*longShellCom
 		started:     time.Now().UTC(),
 		out:         make(chan []byte, 32),
 		done:        make(chan Result, 1),
-		startMarker: "__MINDFS_CMD_START__",
+		startMarker: "__amgo_CMD_START__",
 	}
-	run.startMarker = "__MINDFS_CMD_START_" + run.id + "__"
-	run.endPrefix = "__MINDFS_CMD_END_" + run.id + "__:"
+	run.startMarker = "__amgo_CMD_START_" + run.id + "__"
+	run.endPrefix = "__amgo_CMD_END_" + run.id + "__:"
 
 	s.mu.Lock()
 	if s.closed {
@@ -299,15 +299,15 @@ func shellRunScript(shell, command, startMarker, endPrefix string) string {
 	if runtime.GOOS == "windows" {
 		switch base {
 		case "powershell.exe", "powershell", "pwsh.exe", "pwsh":
-			return fmt.Sprintf("Write-Output %s\n%s\n$__mindfs_status = if ($global:LASTEXITCODE -ne $null) { $global:LASTEXITCODE } elseif ($?) { 0 } else { 1 }\n$global:LASTEXITCODE = $null\nWrite-Output (%s + $__mindfs_status)\n", powershellQuote(startMarker), command, powershellQuote(endPrefix))
+			return fmt.Sprintf("Write-Output %s\n%s\n$__amgo_status = if ($global:LASTEXITCODE -ne $null) { $global:LASTEXITCODE } elseif ($?) { 0 } else { 1 }\n$global:LASTEXITCODE = $null\nWrite-Output (%s + $__amgo_status)\n", powershellQuote(startMarker), command, powershellQuote(endPrefix))
 		case "cmd.exe", "cmd":
 			return fmt.Sprintf("echo %s\r\n%s\r\necho %s%%ERRORLEVEL%%\r\n", startMarker, command, endPrefix)
 		}
 	}
 	if base == "fish" {
-		return fmt.Sprintf("command printf '\\n%s\\n'\neval %s </dev/null\nset -l __mindfs_status $status\ncommand printf '\\n%s%%s\\n' $__mindfs_status\n", shellQuote(startMarker), shellQuote(command), shellQuote(endPrefix))
+		return fmt.Sprintf("command printf '\\n%s\\n'\neval %s </dev/null\nset -l __amgo_status $status\ncommand printf '\\n%s%%s\\n' $__amgo_status\n", shellQuote(startMarker), shellQuote(command), shellQuote(endPrefix))
 	}
-	return fmt.Sprintf("command printf '\\n%%s\\n' %s\neval %s </dev/null\n__mindfs_status=$?\ncommand printf '\\n%%s%%s\\n' %s \"$__mindfs_status\"\n", shellQuote(startMarker), shellQuote(command), shellQuote(endPrefix))
+	return fmt.Sprintf("command printf '\\n%%s\\n' %s\neval %s </dev/null\n__amgo_status=$?\ncommand printf '\\n%%s%%s\\n' %s \"$__amgo_status\"\n", shellQuote(startMarker), shellQuote(command), shellQuote(endPrefix))
 }
 
 func shellQuote(value string) string {
@@ -582,7 +582,7 @@ func isPowerShellControlEchoLine(line string) bool {
 	}
 	if strings.Contains(text, "[Console]::OutputEncoding") ||
 		strings.Contains(text, "[Console]::InputEncoding") ||
-		strings.Contains(text, "$__mindfs_status") ||
+		strings.Contains(text, "$__amgo_status") ||
 		strings.Contains(text, "$global:LASTEXITCODE") {
 		return true
 	}
@@ -632,9 +632,9 @@ func shellControlEchoIndex(line string) int {
 		return -1
 	}
 	tokens := []string{
-		"__MINDFS_CMD_START_",
-		"__MINDFS_CMD_END_",
-		"__mindfs_status",
+		"__amgo_CMD_START_",
+		"__amgo_CMD_END_",
+		"__amgo_status",
 		"$global:LASTEXITCODE",
 		"[Console]::OutputEncoding",
 		"[Console]::InputEncoding",

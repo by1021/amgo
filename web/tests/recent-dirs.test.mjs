@@ -14,8 +14,8 @@ const baseCompiled = ts.transpileModule(fs.readFileSync("src/services/base.ts", 
 // 近期目录是纯 localStorage 逻辑：用一个内存 stub 顶上 window.localStorage。
 const makeSandbox = () => {
   const store = new Map();
-  const endpoint = { base: "https://mindfs.test", prefix: "" };
-  const storageKey = () => `mindfs-recent-dirs:v2:${encodeURIComponent(`${endpoint.base}${endpoint.prefix}/`)}`;
+  const endpoint = { base: "https://amgo.test", prefix: "" };
+  const storageKey = () => `amgo-recent-dirs:v2:${encodeURIComponent(`${endpoint.base}${endpoint.prefix}/`)}`;
   const localStorage = {
     __failWrite: false,
     getItem: (key) => (store.has(key) ? store.get(key) : null),
@@ -52,19 +52,19 @@ const { recordRecentDir, listRecentDirs, nextRecentDir, clearRecentDirs, RECENT_
 const host = (value) => JSON.parse(JSON.stringify(value));
 
 // 记录 + 展示名回退（basename）
-recordRecentDir({ rootId: "mnt", path: "/mnt/Projects/MindFS" });
+recordRecentDir({ rootId: "mnt", path: "/mnt/Projects/amgo" });
 assert.deepEqual(host(listRecentDirs()), [
-  { rootId: "mnt", path: "/mnt/Projects/MindFS", name: "MindFS", at: listRecentDirs()[0].at },
+  { rootId: "mnt", path: "/mnt/Projects/amgo", name: "amgo", at: listRecentDirs()[0].at },
 ]);
 
 // 去重：同 root+path 重新记录会挪到最前，不产生重复项
 recordRecentDir({ rootId: "root", path: "/root/docs" });
-recordRecentDir({ rootId: "mnt", path: "/mnt/Projects/MindFS", name: "MindFS" });
+recordRecentDir({ rootId: "mnt", path: "/mnt/Projects/amgo", name: "amgo" });
 assert.equal(listRecentDirs().length, 2);
-assert.equal(listRecentDirs()[0].path, "/mnt/Projects/MindFS");
+assert.equal(listRecentDirs()[0].path, "/mnt/Projects/amgo");
 
 // 同路径不同 root 是两个条目
-recordRecentDir({ rootId: "d-project", path: "/mnt/Projects/MindFS" });
+recordRecentDir({ rootId: "d-project", path: "/mnt/Projects/amgo" });
 assert.equal(listRecentDirs().length, 3);
 
 // 上限截断
@@ -98,10 +98,10 @@ assert.equal(rot.nextRecentDir(null, null).path, "/root/c");
 
 // 跨 root 混合轮转：路径同、root 不同不算同一项
 const cross = load();
-cross.recordRecentDir({ rootId: "root", path: "/mnt/Projects/MindFS" });
-cross.recordRecentDir({ rootId: "d-project", path: "/mnt/Projects/MindFS" });
-assert.equal(cross.nextRecentDir("root", "/mnt/Projects/MindFS").rootId, "d-project");
-assert.equal(cross.nextRecentDir("d-project", "/mnt/Projects/MindFS").rootId, "root");
+cross.recordRecentDir({ rootId: "root", path: "/mnt/Projects/amgo" });
+cross.recordRecentDir({ rootId: "d-project", path: "/mnt/Projects/amgo" });
+assert.equal(cross.nextRecentDir("root", "/mnt/Projects/amgo").rootId, "d-project");
+assert.equal(cross.nextRecentDir("d-project", "/mnt/Projects/amgo").rootId, "root");
 
 // 存储坏 JSON / 非数组：静默回空列表，后续记录可恢复
 const broken = load();
@@ -153,12 +153,12 @@ nodes.recordRecentDir({ rootId: "001", path: "/backend-one" });
 nodes.endpoint.base = "https://other-backend.test";
 assert.deepEqual(host(nodes.listRecentDirs()), []);
 nodes.recordRecentDir({ rootId: "001", path: "/backend-two" });
-nodes.endpoint.base = "https://mindfs.test";
+nodes.endpoint.base = "https://amgo.test";
 assert.equal(nodes.listRecentDirs()[0].path, "/backend-one");
 
 // Legacy history has no node identity and must not be attributed to a new node.
 const legacy = load();
-legacy.localStorage.setItem("mindfs-recent-dirs", JSON.stringify([{ rootId: "001", path: "/unknown-node/private" }]));
+legacy.localStorage.setItem("amgo-recent-dirs", JSON.stringify([{ rootId: "001", path: "/unknown-node/private" }]));
 assert.deepEqual(host(legacy.listRecentDirs()), []);
 legacy.recordRecentDir({ rootId: "001", path: "/current-node" });
 assert.equal(legacy.listRecentDirs().length, 1);

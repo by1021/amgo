@@ -48,12 +48,12 @@ func TestPathForStaticAssetCleansURLPaths(t *testing.T) {
 func TestRequestProofPathPreservesEscapedPathSegments(t *testing.T) {
 	req := httptest.NewRequest(
 		http.MethodGet,
-		"/api/sessions/session-1/toolcalls/claude-task-list%3A1?root=mindfs",
+		"/api/sessions/session-1/toolcalls/claude-task-list%3A1?root=amgo",
 		nil,
 	)
 
 	got := requestProofPath(req)
-	want := "/api/sessions/session-1/toolcalls/claude-task-list%3A1?root=mindfs"
+	want := "/api/sessions/session-1/toolcalls/claude-task-list%3A1?root=amgo"
 	if got != want {
 		t.Fatalf("requestProofPath() = %q, want %q", got, want)
 	}
@@ -78,7 +78,7 @@ func TestServeFrontendIndexRewritesRelayedAssetRefsForReleaseVersion(t *testing.
 
 	handler := &HTTPHandler{StaticDir: staticDir, Version: "v0.3.5"}
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
-	req.Header.Set("X-MindFS-Relayed", "1")
+	req.Header.Set("X-amgo-Relayed", "1")
 	resp := httptest.NewRecorder()
 
 	handler.serveFrontendIndex(resp, req, staticDir, indexPath)
@@ -87,7 +87,7 @@ func TestServeFrontendIndexRewritesRelayedAssetRefsForReleaseVersion(t *testing.
 	if strings.Contains(body, "./assets/") {
 		t.Fatalf("body still contains local assets path: %s", body)
 	}
-	if !strings.Contains(body, "/mindfs-assets/index-test.js") || !strings.Contains(body, "/mindfs-assets/index-test.css") {
+	if !strings.Contains(body, "/amgo-assets/index-test.js") || !strings.Contains(body, "/amgo-assets/index-test.css") {
 		t.Fatalf("body missing relayed asset paths: %s", body)
 	}
 }
@@ -108,7 +108,7 @@ func TestServeFrontendIndexKeepsLocalAssetRefsForDevVersion(t *testing.T) {
 
 	handler := &HTTPHandler{StaticDir: staticDir, Version: "v0.3.5-9-g92b8c85-dirty"}
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
-	req.Header.Set("X-MindFS-Relayed", "1")
+	req.Header.Set("X-amgo-Relayed", "1")
 	resp := httptest.NewRecorder()
 
 	handler.serveFrontendIndex(resp, req, staticDir, indexPath)
@@ -117,7 +117,7 @@ func TestServeFrontendIndexKeepsLocalAssetRefsForDevVersion(t *testing.T) {
 	if !strings.Contains(body, "./assets/index-test.js") {
 		t.Fatalf("body should keep local asset path for dev version: %s", body)
 	}
-	if strings.Contains(body, "/mindfs-assets/") {
+	if strings.Contains(body, "/amgo-assets/") {
 		t.Fatalf("body should not contain relayed asset path for dev version: %s", body)
 	}
 }

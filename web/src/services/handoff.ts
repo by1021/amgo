@@ -1,4 +1,4 @@
-export const HANDOFF_TEMPLATE_STORAGE_KEY = "mindfs-handoff-template";
+export const HANDOFF_TEMPLATE_STORAGE_KEY = "amgo-handoff-template";
 
 export const HANDOFF_PATH_FALLBACK = "（路径获取失败，请手动补填）";
 export const HANDOFF_AGENT_ID_FALLBACK = "（无）";
@@ -6,7 +6,7 @@ export const HANDOFF_AGENT_ID_FALLBACK = "（无）";
 // 模板有意保持中文：接力包的读者是主人手下的 AI 代理（工作语言中文），
 // 且模板是用户数据存 localStorage，随界面语言切换会造成同值双语混乱
 export const DEFAULT_HANDOFF_TEMPLATE = [
-  "【会话接力】接手以下 MindFS 会话，继续未完成的任务。",
+  "【会话接力】接手以下 amgo 会话，继续未完成的任务。",
   "1. 会话源文件（JSONL，每行一条消息；文件可能很大，先用 tail 读最后 200 行，不够再往前翻）：",
   "   {jsonl_path}",
   "2. 会话 ID：{session_key}",

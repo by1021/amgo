@@ -1,4 +1,4 @@
-package com.mindfs.app;
+package com.amgo.app;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -10,7 +10,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 @CapacitorPlugin(name = "NativeCacheControl")
 public class NativeCacheControlPlugin extends Plugin {
-    private static final String PREFS_NAME = "mindfs_native_cache_control";
+    private static final String PREFS_NAME = "amgo_native_cache_control";
     private static final String KEY_CLEAR_WEBVIEW_CACHE_ON_NEXT_LAUNCH =
         "clear_webview_cache_on_next_launch";
 

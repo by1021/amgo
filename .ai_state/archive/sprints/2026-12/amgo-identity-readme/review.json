@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "run": "0f65182e-7f5f-40ec-855b-9a44b546eebb",
+  "scope": "implementation",
+  "base_commit": "98b4ae3",
+  "tree_sha": "c74084aaa1d9449049f95b9256e8eae300894876",
+  "ignore": [],
+  "packet_sha": "411751a8ff2384b35de9f842e551bdccab6f2a548fee3689f3ed363007b1af9d",
+  "ac_sha": "3038c34bfdd0756170ba794189372873e12ed9f1f6039f3155e1ece88fd1ece0",
+  "output_sha": "08bddb027f94fcb78cd6b40eb6ed4c462c3e9655efa48319ca75111f9afe2022",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "sev": "P3",
+      "loc": "android/app/build.gradle:77",
+      "text": "未安装 Android SDK，未执行 `assembleRelease`；无签名和配置虚拟签名值两种情况下的 `signingReport` 均已通过。"
+    }
+  ],
+  "reviewer": {
+    "platform": null,
+    "agent_id": null,
+    "family": "unknown"
+  },
+  "accepted_at": "2026-12-28T09:25:08.170Z"
+}

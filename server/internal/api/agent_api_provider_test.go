@@ -13,7 +13,7 @@ func TestApplyClaudeAPIProviderReplacesConfiguredEnv(t *testing.T) {
 	home := t.TempDir()
 	testutil.IsolateUserDirs(t, home)
 	configPath := filepath.Join(home, "agents.json")
-	t.Setenv("MINDFS_AGENTS_CONFIG", configPath)
+	t.Setenv("amgo_AGENTS_CONFIG", configPath)
 
 	writeJSON(t, configPath, agent.Config{
 		Agents: []agent.Definition{

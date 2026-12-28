@@ -24,7 +24,7 @@ const LauncherNodeSync = registerPlugin<LauncherNodeSyncPlugin>(
 );
 
 type LauncherNodeSyncWindow = Window & {
-  MindFSLauncherNodeSync?: {
+  amgoLauncherNodeSync?: {
     storeRelayNodes?: (rawJSON: string) => unknown;
   };
 };
@@ -74,7 +74,7 @@ export async function storeRelayNodes(nodes: RelayNodePayload[]): Promise<void> 
     const legacyBridge =
       typeof window === "undefined"
         ? undefined
-        : (window as LauncherNodeSyncWindow).MindFSLauncherNodeSync;
+        : (window as LauncherNodeSyncWindow).amgoLauncherNodeSync;
     if (typeof legacyBridge?.storeRelayNodes === "function") {
       legacyBridge.storeRelayNodes(JSON.stringify(nodes));
       return;

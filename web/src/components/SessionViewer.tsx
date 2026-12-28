@@ -1476,11 +1476,11 @@ function SessionViewerInner({
     };
     window.visualViewport?.addEventListener("resize", queueStickToBottom);
     window.visualViewport?.addEventListener("scroll", queueStickToBottom);
-    window.addEventListener("mindfs:safe-area-updated", queueStickToBottom as EventListener);
+    window.addEventListener("amgo:safe-area-updated", queueStickToBottom as EventListener);
     return () => {
       window.visualViewport?.removeEventListener("resize", queueStickToBottom);
       window.visualViewport?.removeEventListener("scroll", queueStickToBottom);
-      window.removeEventListener("mindfs:safe-area-updated", queueStickToBottom as EventListener);
+      window.removeEventListener("amgo:safe-area-updated", queueStickToBottom as EventListener);
       if (viewportStickFrameRef.current !== null) {
         window.cancelAnimationFrame(viewportStickFrameRef.current);
         viewportStickFrameRef.current = null;
@@ -2714,7 +2714,7 @@ function SessionViewerInner({
             padding: "24px 16px",
             boxSizing: "border-box",
             overflowX: "hidden",
-          }} data-mindfs-session-content-width="1">
+          }} data-amgo-session-content-width="1">
           <div style={{ width: "100%", minWidth: 0, margin: "0", display: "flex", flexDirection: "column" }}>
             {loading && !hasVisibleTimeline ? (
               <div

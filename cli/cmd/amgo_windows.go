@@ -57,7 +57,7 @@ func processExistsPlatform(pid int) bool {
 	return err == nil && name != ""
 }
 
-func findListeningMindfsPID(addr string) (int, error) {
+func findListeningamgoPID(addr string) (int, error) {
 	port := "7331"
 	if idx := strings.LastIndex(addr, ":"); idx >= 0 && idx+1 < len(addr) {
 		port = strings.TrimSpace(addr[idx+1:])
@@ -95,7 +95,7 @@ func findListeningMindfsPID(addr string) (int, error) {
 			continue
 		}
 		name, err := processNameForPID(pid)
-		if err == nil && strings.EqualFold(name, "mindfs.exe") {
+		if err == nil && strings.EqualFold(name, "amgo.exe") {
 			return pid, nil
 		}
 	}

@@ -23,7 +23,7 @@ func TestResolveStaticDirFromExecutablePrefersBuiltWebDist(t *testing.T) {
 	writeFrontendAssets(t, releaseWeb)
 	writeFrontendAssets(t, installedWeb)
 
-	got := resolveStaticDirFromExecutable(filepath.Join(exeDir, "mindfs.exe"))
+	got := resolveStaticDirFromExecutable(filepath.Join(exeDir, "amgo.exe"))
 	if got != builtWeb {
 		t.Fatalf("resolveStaticDirFromExecutable() = %q, want %q", got, builtWeb)
 	}
@@ -33,11 +33,11 @@ func TestResolveStaticDirFromExecutableFallsBackToReleaseArchiveLayout(t *testin
 	root := t.TempDir()
 	exeDir := filepath.Join(root, "bin")
 	releaseWeb := filepath.Join(exeDir, "web")
-	installedWeb := filepath.Join(root, "share", "mindfs", "web")
+	installedWeb := filepath.Join(root, "share", "amgo", "web")
 	writeFrontendAssets(t, releaseWeb)
 	writeFrontendAssets(t, installedWeb)
 
-	got := resolveStaticDirFromExecutable(filepath.Join(exeDir, "mindfs.exe"))
+	got := resolveStaticDirFromExecutable(filepath.Join(exeDir, "amgo.exe"))
 	if got != releaseWeb {
 		t.Fatalf("resolveStaticDirFromExecutable() = %q, want %q", got, releaseWeb)
 	}
@@ -46,12 +46,24 @@ func TestResolveStaticDirFromExecutableFallsBackToReleaseArchiveLayout(t *testin
 func TestResolveStaticDirFromExecutableFallsBackToInstalledLayout(t *testing.T) {
 	root := t.TempDir()
 	exeDir := filepath.Join(root, "bin")
-	installedWeb := filepath.Join(root, "share", "mindfs", "web")
+	installedWeb := filepath.Join(root, "share", "amgo", "web")
 	writeFrontendAssets(t, installedWeb)
 
-	got := resolveStaticDirFromExecutable(filepath.Join(exeDir, "mindfs.exe"))
+	got := resolveStaticDirFromExecutable(filepath.Join(exeDir, "amgo.exe"))
 	if got != installedWeb {
 		t.Fatalf("resolveStaticDirFromExecutable() = %q, want %q", got, installedWeb)
+	}
+}
+
+func TestResolveStaticDirFromExecutableKeepsLegacyInstallAssets(t *testing.T) {
+	root := t.TempDir()
+	exeDir := filepath.Join(root, "bin")
+	legacyWeb := filepath.Join(root, "share", "mindfs", "web")
+	writeFrontendAssets(t, legacyWeb)
+
+	got := resolveStaticDirFromExecutable(filepath.Join(exeDir, "amgo.exe"))
+	if got != legacyWeb {
+		t.Fatalf("resolveStaticDirFromExecutable() = %q, want %q", got, legacyWeb)
 	}
 }
 
@@ -65,7 +77,7 @@ func TestResolveStaticDirFromExecutableUsesBuiltWebDistWhenSourceWebIsPresent(t 
 	}
 	writeFrontendAssets(t, builtWeb)
 
-	got := resolveStaticDirFromExecutable(filepath.Join(root, "mindfs"))
+	got := resolveStaticDirFromExecutable(filepath.Join(root, "amgo"))
 	if got != builtWeb {
 		t.Fatalf("resolveStaticDirFromExecutable() = %q, want %q", got, builtWeb)
 	}
@@ -76,7 +88,7 @@ func TestAutoAddExternalProjectRootsSkipsGitWorktrees(t *testing.T) {
 		t.Skip("git not found")
 	}
 	workspace := t.TempDir()
-	mainRoot := filepath.Join(workspace, "mindfs")
+	mainRoot := filepath.Join(workspace, "amgo")
 	mkdirAll(t, mainRoot)
 	runAppTestGit(t, mainRoot, "init")
 	runAppTestGit(t, mainRoot, "config", "user.email", "test@example.com")

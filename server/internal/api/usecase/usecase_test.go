@@ -142,11 +142,11 @@ func TestFileOperationUsesLiteralNames(t *testing.T) {
 
 func TestSaveUploadedFilesDefaultsToAttachmentDirAndRenamesConflicts(t *testing.T) {
 	rootDir := t.TempDir()
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 	service := Service{Registry: uploadTestRegistry{root: root}}
 
 	out, err := service.SaveUploadedFiles(context.Background(), SaveUploadedFilesInput{
-		RootID: "mindfs",
+		RootID: "amgo",
 		Files: []UploadFile{
 			{
 				Name:        "demo.txt",
@@ -168,8 +168,8 @@ func TestSaveUploadedFilesDefaultsToAttachmentDirAndRenamesConflicts(t *testing.
 	}
 
 	dateDir := time.Now().Format("2006-01-02")
-	wantFirst := filepath.ToSlash(filepath.Join(".mindfs", "upload", dateDir, "demo.txt"))
-	wantSecond := filepath.ToSlash(filepath.Join(".mindfs", "upload", dateDir, "demo (1).txt"))
+	wantFirst := filepath.ToSlash(filepath.Join(".amgo", "upload", dateDir, "demo.txt"))
+	wantSecond := filepath.ToSlash(filepath.Join(".amgo", "upload", dateDir, "demo (1).txt"))
 	if out.Files[0].Path != wantFirst {
 		t.Fatalf("first upload path = %q, want %q", out.Files[0].Path, wantFirst)
 	}
@@ -207,7 +207,7 @@ func TestGetGitRelatedFileDiffResolvesTaskWorktreePath(t *testing.T) {
 	mustWriteFile(t, filepath.Join(rootDir, "note.txt"), "main-only\n")
 	mustWriteFile(t, filepath.Join(worktreeRoot, "note.txt"), "worktree-only\n")
 
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 	service := Service{Registry: uploadTestRegistry{root: root}}
 	out, err := service.GetGitRelatedFileDiff(context.Background(), GitRelatedFileDiffInput{
 		RootID:   root.ID,
@@ -261,7 +261,7 @@ func TestNormalizeSessionRelatedFilesResolvesLegacyTaskWorktreePath(t *testing.T
 	runUsecaseGit(t, rootDir, "worktree", "add", worktreeRoot, "task-1")
 	mustWriteFile(t, filepath.Join(worktreeRoot, "note.txt"), "worktree-only\n")
 
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 	files := normalizeSessionRelatedFiles(context.Background(), root, []session.RelatedFile{{
 		RootID:   root.ID,
 		RepoPath: rootDir,
@@ -300,7 +300,7 @@ func TestGetGitDiffUsesRepoPath(t *testing.T) {
 	mustWriteFile(t, filepath.Join(rootDir, "note.txt"), "main-only\n")
 	mustWriteFile(t, filepath.Join(worktreeRoot, "note.txt"), "worktree-only\n")
 
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 	service := Service{Registry: uploadTestRegistry{root: root}}
 	out, err := service.GetGitDiff(context.Background(), GitDiffInput{
 		RootID:   root.ID,
@@ -320,7 +320,7 @@ func TestGetGitDiffUsesRepoPath(t *testing.T) {
 
 func TestSendCommandMessagePersistsFinalToolCallAndSuggestion(t *testing.T) {
 	rootDir := t.TempDir()
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 	manager := session.NewManager(root)
 	registry := &commandTestRegistry{root: root, manager: manager}
 	service := Service{Registry: registry}
@@ -337,7 +337,7 @@ func TestSendCommandMessagePersistsFinalToolCallAndSuggestion(t *testing.T) {
 	err = service.SendMessage(context.Background(), SendMessageInput{
 		RootID:  root.ID,
 		Key:     created.Key,
-		Content: "printf mindfs-command",
+		Content: "printf amgo-command",
 		OnUpdate: func(event agenttypes.Event) {
 			if event.Type == agenttypes.EventTypeMessageDone {
 				sawDone = true
@@ -358,7 +358,7 @@ func TestSendCommandMessagePersistsFinalToolCallAndSuggestion(t *testing.T) {
 				if toolCall.Status != "success" {
 					t.Fatalf("final status = %q meta=%#v content=%#v, want success", toolCall.Status, toolCall.Meta, toolCall.Content)
 				}
-				if len(toolCall.Content) == 0 || !strings.Contains(toolCall.Content[0].Text, "mindfs-command") {
+				if len(toolCall.Content) == 0 || !strings.Contains(toolCall.Content[0].Text, "amgo-command") {
 					t.Fatalf("final content = %#v, want command output", toolCall.Content)
 				}
 			}
@@ -390,7 +390,7 @@ func TestSendCommandMessagePersistsFinalToolCallAndSuggestion(t *testing.T) {
 	if err != nil {
 		t.Fatalf("SearchCommandSuggestions: %v", err)
 	}
-	if len(candidates) != 1 || candidates[0].Name != "printf mindfs-command" {
+	if len(candidates) != 1 || candidates[0].Name != "printf amgo-command" {
 		t.Fatalf("candidates = %#v", candidates)
 	}
 }
@@ -474,7 +474,7 @@ func TestSearchSessionsMultiRootAppliesGlobalLimit(t *testing.T) {
 }
 
 func TestListSessionsReturnsPinnedSnapshotWithAfterTime(t *testing.T) {
-	root := rootfs.NewRootInfo("mindfs", "mindfs", t.TempDir())
+	root := rootfs.NewRootInfo("amgo", "amgo", t.TempDir())
 	now := time.Date(2026, 7, 30, 10, 0, 0, 0, time.UTC)
 	manager := session.NewManager(root, session.WithClock(func() time.Time { return now }))
 	registry := &commandTestRegistry{root: root, manager: manager}
@@ -528,7 +528,7 @@ func usecaseSessionKeys(items []*session.Session) []string {
 
 func TestSendCommandMessagePersistsCancelledSuggestion(t *testing.T) {
 	rootDir := t.TempDir()
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 	manager := session.NewManager(root)
 	registry := &commandTestRegistry{root: root, manager: manager}
 	service := Service{Registry: registry}
@@ -584,7 +584,7 @@ func TestSendCommandMessagePersistsCancelledSuggestion(t *testing.T) {
 func TestDeleteSessionDeletesSubSessionTree(t *testing.T) {
 	ctx := context.Background()
 	rootDir := t.TempDir()
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 	manager := session.NewManager(root)
 	registry := &commandTestRegistry{root: root, manager: manager}
 	service := Service{Registry: registry}
@@ -621,7 +621,7 @@ func TestDeleteSessionDeletesSubSessionTree(t *testing.T) {
 
 func TestDeleteSessionKeepsChildrenAsIndependentSessions(t *testing.T) {
 	ctx := context.Background()
-	root := rootfs.NewRootInfo("mindfs", "mindfs", t.TempDir())
+	root := rootfs.NewRootInfo("amgo", "amgo", t.TempDir())
 	manager := session.NewManager(root)
 	parent, err := manager.Create(ctx, session.CreateInput{Type: session.TypeChat, Name: "parent"})
 	if err != nil {
@@ -674,7 +674,7 @@ func TestDeleteSessionKeepsChildrenAsIndependentSessions(t *testing.T) {
 func TestSubSessionSyntheticDonePersistsPartialResponse(t *testing.T) {
 	ctx := context.Background()
 	rootDir := t.TempDir()
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 	manager := session.NewManager(root)
 	child, err := manager.Create(ctx, session.CreateInput{Type: session.TypeChat, Agent: "codex", Name: "child"})
 	if err != nil {
@@ -717,7 +717,7 @@ func TestSubSessionSyntheticDonePersistsPartialResponse(t *testing.T) {
 func TestClaudeSubagentRouterCreatesChildSessionAndRoutesChunks(t *testing.T) {
 	ctx := context.Background()
 	rootDir := t.TempDir()
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 	manager := session.NewManager(root)
 	parent, err := manager.Create(ctx, session.CreateInput{Type: session.TypeChat, Agent: "claude", Name: "parent"})
 	if err != nil {
@@ -801,7 +801,7 @@ func TestClaudeSubagentRouterCreatesChildSessionAndRoutesChunks(t *testing.T) {
 func TestClaudeSubagentRouterDoesNotCreateChildFromTaskIDOnly(t *testing.T) {
 	ctx := context.Background()
 	rootDir := t.TempDir()
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 	manager := session.NewManager(root)
 	parent, err := manager.Create(ctx, session.CreateInput{Type: session.TypeChat, Agent: "claude", Name: "parent"})
 	if err != nil {
@@ -864,7 +864,7 @@ func TestClaudeSubagentRouterDoesNotCreateChildFromTaskIDOnly(t *testing.T) {
 func TestClaudeSubagentRouterRoutesTaskNotificationSummaryAndKeepsParentUpdate(t *testing.T) {
 	ctx := context.Background()
 	rootDir := t.TempDir()
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 	manager := session.NewManager(root)
 	parent, err := manager.Create(ctx, session.CreateInput{Type: session.TypeChat, Agent: "claude", Name: "parent"})
 	if err != nil {
@@ -1139,7 +1139,7 @@ func TestSendCommandMessageUsesLongShellPerSession(t *testing.T) {
 	if err := os.Mkdir(filepath.Join(rootDir, "nested"), 0o755); err != nil {
 		t.Fatalf("mkdir nested: %v", err)
 	}
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 	manager := session.NewManager(root)
 	registry := &commandTestRegistry{root: root, manager: manager}
 	service := Service{Registry: registry}
@@ -1198,9 +1198,9 @@ func sendCommandAndFinal(t *testing.T, service Service, rootID, sessionKey, comm
 	return final, err
 }
 
-func TestSearchCommandCandidatesMergesMindFSAndShellHistory(t *testing.T) {
+func TestSearchCommandCandidatesMergesamgoAndShellHistory(t *testing.T) {
 	rootDir := t.TempDir()
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 	manager := session.NewManager(root)
 	if err := UpsertCommandSuggestion(manager, CommandSuggestion{
 		Command:      "git status",
@@ -1231,16 +1231,16 @@ func TestSearchCommandCandidatesMergesMindFSAndShellHistory(t *testing.T) {
 	}
 }
 
-func TestSearchCommandCandidatesCleansMindFSControlHistory(t *testing.T) {
+func TestSearchCommandCandidatesCleansamgoControlHistory(t *testing.T) {
 	rootDir := t.TempDir()
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 	manager := session.NewManager(root)
 	historyFile := filepath.Join(rootDir, "zsh_history")
 	history := strings.Join([]string{
-		": 1710000000:0;command printf '\\n%s\\n' '__MINDFS_CMD_START_abc__'",
+		": 1710000000:0;command printf '\\n%s\\n' '__amgo_CMD_START_abc__'",
 		": 1710000001:0;eval 'git status' </dev/null",
-		": 1710000002:0;__mindfs_status=$?",
-		": 1710000003:0;command printf '\\n%s%s\\n' '__MINDFS_CMD_END_abc__:' \"$__mindfs_status\"",
+		": 1710000002:0;__amgo_status=$?",
+		": 1710000003:0;command printf '\\n%s%s\\n' '__amgo_CMD_END_abc__:' \"$__amgo_status\"",
 		": 1710000004:0;eval 'printf '\\''x y'\\''' </dev/null",
 		": 1710000005:0;git stash",
 	}, "\n") + "\n"
@@ -1265,11 +1265,11 @@ func TestSearchCommandCandidatesCleansMindFSControlHistory(t *testing.T) {
 
 func TestSaveUploadedFilesUsesExplicitDir(t *testing.T) {
 	rootDir := t.TempDir()
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 	service := Service{Registry: uploadTestRegistry{root: root}}
 
 	out, err := service.SaveUploadedFiles(context.Background(), SaveUploadedFilesInput{
-		RootID: "mindfs",
+		RootID: "amgo",
 		Dir:    "design",
 		Files: []UploadFile{
 			{
@@ -1297,9 +1297,9 @@ func TestFileCandidateProviderSearch(t *testing.T) {
 	mustWriteFile(t, filepath.Join(rootDir, "design", "14-json-render-refactoring.md"), "a")
 	mustWriteFile(t, filepath.Join(rootDir, "node_modules", "pkg", "index.js"), "a")
 	mustWriteFile(t, filepath.Join(rootDir, ".git", "config"), "a")
-	mustWriteFile(t, filepath.Join(rootDir, ".mindfs", "state.json"), "a")
+	mustWriteFile(t, filepath.Join(rootDir, ".amgo", "state.json"), "a")
 	mustWriteFile(t, filepath.Join(rootDir, ".DS_Store"), "a")
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 
 	provider := NewFileCandidateProvider()
 	items, err := provider.Search(context.Background(), root, "", "design")
@@ -1314,7 +1314,7 @@ func TestFileCandidateProviderSearch(t *testing.T) {
 	}
 	for _, item := range items {
 		switch item.Name {
-		case "node_modules/pkg/index.js", ".git/config", ".mindfs/state.json", ".DS_Store":
+		case "node_modules/pkg/index.js", ".git/config", ".amgo/state.json", ".DS_Store":
 			t.Fatalf("unexpected filtered path in results: %q", item.Name)
 		}
 	}
@@ -1393,7 +1393,7 @@ func TestSkillCandidateProviderSearch(t *testing.T) {
 	mustWriteFile(t, filepath.Join(homeDir, ".agents", "skills", "review", "SKILL.md"), "---\nname: review\ndescription: Shared review skill\n---\n")
 	mustWriteFile(t, filepath.Join(rootDir, ".codex", "skills", "status", "SKILL.md"), "---\nname: status\ndescription: Root status skill\n---\n")
 	mustWriteFile(t, filepath.Join(rootDir, ".agents", "skills", "trellis-start", "SKILL.md"), "---\nname: trellis-start\ndescription: Start Trellis\n---\n")
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 
 	provider := NewSkillCandidateProvider()
 	items, err := provider.Search(context.Background(), root, "codex", "")
@@ -1428,7 +1428,7 @@ func TestSkillCandidateProviderSearchIncludesCodexPluginCacheSkills(t *testing.T
 	mustWriteFile(t, filepath.Join(homeDir, ".codex", "plugins", "cache", "openai-primary-runtime", "documents", "26.1.0", "skills", "documents", "SKILL.md"), "---\nname: documents\ndescription: Old documents skill\n---\n")
 	mustWriteFile(t, filepath.Join(homeDir, ".codex", "plugins", "cache", "openai-primary-runtime", "documents", "26.10.0", "skills", "documents", "SKILL.md"), "---\nname: documents\ndescription: Current documents skill\n---\n")
 	mustWriteFile(t, filepath.Join(homeDir, ".codex", "plugins", "cache", "openai-curated-remote", "product-design", "0.1.47", "skills", "audit", "SKILL.md"), "---\nname: audit\ndescription: Audit product flows\n---\n")
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 
 	provider := NewSkillCandidateProvider()
 	items, err := provider.Search(context.Background(), root, "codex", "")
@@ -1461,7 +1461,7 @@ func TestSkillCandidateProviderSearchFollowsSymlinkedSkillDir(t *testing.T) {
 	if err := os.Symlink(targetDir, filepath.Join(skillsDir, "linked")); err != nil {
 		t.Skipf("symlink not available: %v", err)
 	}
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 
 	provider := NewSkillCandidateProvider()
 	items, err := provider.Search(context.Background(), root, "codex", "linked")
@@ -1494,7 +1494,7 @@ func TestSkillCandidateProviderSearchExpandsNamespacedSkillBundle(t *testing.T) 
 	if err := os.Symlink(targetDir, filepath.Join(skillsDir, "aegis")); err != nil {
 		t.Skipf("symlink not available: %v", err)
 	}
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 
 	provider := NewSkillCandidateProvider()
 	items, err := provider.Search(context.Background(), root, "codex", "aegis")
@@ -1524,7 +1524,7 @@ func TestSkillCandidateProviderSearchMatchesNamespacedChildName(t *testing.T) {
 	testutil.IsolateUserDirs(t, homeDir)
 	rootDir := t.TempDir()
 	mustWriteFile(t, filepath.Join(homeDir, ".agents", "skills", "aegis", "brainstorming", "SKILL.md"), "---\nname: brainstorming\ndescription: Aegis brainstorm\n---\n")
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 
 	provider := NewSkillCandidateProvider()
 	items, err := provider.Search(context.Background(), root, "codex", "brain")
@@ -1545,7 +1545,7 @@ func TestSkillCandidateProviderSearchSkipsNonDirectoryScanPath(t *testing.T) {
 	rootDir := t.TempDir()
 	mustWriteFile(t, filepath.Join(homeDir, ".codex"), "not a directory")
 	mustWriteFile(t, filepath.Join(homeDir, ".agents", "skills", "review", "SKILL.md"), "---\nname: review\ndescription: Shared review skill\n---\n")
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 
 	provider := NewSkillCandidateProvider()
 	items, err := provider.Search(context.Background(), root, "codex", "")
@@ -1726,7 +1726,7 @@ func TestPromptStoreDeleteRemovesOnlyMatchingPrompt(t *testing.T) {
 
 func TestSwitchReadHintPathUsesRuntimeRoot(t *testing.T) {
 	rootDir := t.TempDir()
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 	manager := session.NewManager(root)
 	created, err := manager.Create(context.Background(), session.CreateInput{
 		Type: session.TypeChat,
@@ -1737,19 +1737,19 @@ func TestSwitchReadHintPathUsesRuntimeRoot(t *testing.T) {
 	}
 
 	basePath := switchReadHintPath(manager, created.Key, rootDir)
-	if !strings.HasPrefix(basePath, ".mindfs/") {
-		t.Fatalf("base path = %q, want .mindfs relative path", basePath)
+	if !strings.HasPrefix(basePath, ".amgo/") {
+		t.Fatalf("base path = %q, want .amgo relative path", basePath)
 	}
 
 	worktreeRoot := filepath.Join(rootDir, ".worktree", "task-1")
 	worktreePath := switchReadHintPath(manager, created.Key, worktreeRoot)
-	if !strings.HasPrefix(worktreePath, "../../.mindfs/") {
+	if !strings.HasPrefix(worktreePath, "../../.amgo/") {
 		t.Fatalf("worktree path = %q, want path relative to worktree cwd", worktreePath)
 	}
 }
 
 func TestRelatedFileRecordPathUsesRuntimeRoot(t *testing.T) {
-	rootDir := filepath.Clean("/project/mindfs")
+	rootDir := filepath.Clean("/project/amgo")
 	worktreeRoot := filepath.Join(rootDir, ".worktree", "task-55")
 
 	got := relatedFileRecordPath(rootDir, worktreeRoot, "test.json")
@@ -1864,8 +1864,8 @@ func TestNormalizeSessionNameCandidateOnlyCleans(t *testing.T) {
 }
 
 func TestSessionNameRunnerRealAgent(t *testing.T) {
-	if os.Getenv("MINDFS_RUN_REAL_AGENT") != "1" {
-		t.Skip("set MINDFS_RUN_REAL_AGENT=1 to run real agent interaction test")
+	if os.Getenv("amgo_RUN_REAL_AGENT") != "1" {
+		t.Skip("set amgo_RUN_REAL_AGENT=1 to run real agent interaction test")
 	}
 
 	cfg, err := agent.LoadConfig("")
@@ -1875,7 +1875,7 @@ func TestSessionNameRunnerRealAgent(t *testing.T) {
 
 	agentName, ok := selectRunnableAgent(cfg)
 	if !ok {
-		t.Skip("no runnable configured agent found (set MINDFS_IT_AGENT_NAME)")
+		t.Skip("no runnable configured agent found (set amgo_IT_AGENT_NAME)")
 	}
 
 	pool := agent.NewPool(cfg)
@@ -2069,7 +2069,7 @@ func TestIsNonRecoverableAgentError(t *testing.T) {
 
 func TestGetSessionContextWindowFallsBackToPersistedValue(t *testing.T) {
 	rootDir := t.TempDir()
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 	manager := session.NewManager(root)
 	current, err := manager.Create(context.Background(), session.CreateInput{
 		Type:  session.TypeChat,
@@ -2102,7 +2102,7 @@ func TestGetSessionContextWindowFallsBackToPersistedValue(t *testing.T) {
 
 func TestRecoverAgentTurnStopsOnNonRecoverableError(t *testing.T) {
 	rootDir := t.TempDir()
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 	manager := session.NewManager(root)
 	current, err := manager.Create(context.Background(), session.CreateInput{
 		Type:  session.TypeChat,
@@ -2199,7 +2199,7 @@ func sameUsecaseTestPath(left, right string) bool {
 }
 
 func selectRunnableAgent(cfg agent.Config) (string, bool) {
-	want := strings.TrimSpace(os.Getenv("MINDFS_IT_AGENT_NAME"))
+	want := strings.TrimSpace(os.Getenv("amgo_IT_AGENT_NAME"))
 	if want != "" {
 		def, ok := cfg.GetAgent(want)
 		if !ok {
@@ -2342,7 +2342,7 @@ func (s *fakeUsecaseAgentSession) emit(event agenttypes.Event) {
 
 func TestCancelSessionTurnCancelsTransientActiveTurn(t *testing.T) {
 	rootDir := t.TempDir()
-	root := rootfs.NewRootInfo("mindfs", "mindfs", rootDir)
+	root := rootfs.NewRootInfo("amgo", "amgo", rootDir)
 	manager := session.NewManager(root)
 	service := Service{Registry: &commandTestRegistry{root: root, manager: manager}}
 	sessionKey := "transient-login-test"
@@ -2624,14 +2624,14 @@ func TestDeleteSessionCleansTaskGroupsBeforeDeletingSessions(t *testing.T) {
 	}
 }
 
-func TestBuildPromptAddsMindFSContextOnlyToInitialMessage(t *testing.T) {
+func TestBuildPromptAddsamgoContextOnlyToInitialMessage(t *testing.T) {
 	root := rootfs.NewRootInfo("root", "root", t.TempDir())
 	manager := session.NewManager(root)
 	service := &Service{}
 	for _, taskID := range []string{"", "task-test"} {
 		for _, initial := range []bool{true, false} {
 			prompt := service.BuildPrompt(BuildPromptInput{Message: "Task instructions", IsInitial: initial, Manager: manager, Session: &session.Session{Key: "session-test", TaskID: taskID}})
-			if strings.Count(prompt, "MindFS context:") != map[bool]int{true: 1, false: 0}[initial] {
+			if strings.Count(prompt, "amgo context:") != map[bool]int{true: 1, false: 0}[initial] {
 				t.Fatalf("wrong context count for task=%q initial=%v: %s", taskID, initial, prompt)
 			}
 			if initial && !strings.Contains(prompt, "root_id=root session_key=session-test") {

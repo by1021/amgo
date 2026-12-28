@@ -1,4 +1,4 @@
-package com.mindfs.app;
+package com.amgo.app;
 
 import android.Manifest;
 import android.app.DownloadManager;
@@ -34,7 +34,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
-    private static final String TAG = "MindFS";
+    private static final String TAG = "amgo";
     private static final int POST_NOTIFICATIONS_REQUEST_CODE = 19031;
     private boolean notificationPermissionRequested = false;
 
@@ -45,7 +45,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(LauncherNodeSyncPlugin.class);
         registerPlugin(ReplyPollerPlugin.class);
         super.onCreate(savedInstanceState);
-        getBridge().setWebViewClient(new MindFSWebViewClient(getBridge()));
+        getBridge().setWebViewClient(new amgoWebViewClient(getBridge()));
         WebView.setWebContentsDebuggingEnabled(true);
         CookieManager.getInstance().setAcceptCookie(true);
         getBridge().getWebView().getSettings().setMixedContentMode(
@@ -53,23 +53,23 @@ public class MainActivity extends BridgeActivity {
         );
         getBridge().getWebView().addJavascriptInterface(
             new LauncherNodeSyncBridge(),
-            "MindFSLauncherNodeSync"
+            "amgoLauncherNodeSync"
         );
         getBridge().getWebView().addJavascriptInterface(
             new NativeDownloadBridge(),
-            "MindFSNativeDownload"
+            "amgoNativeDownload"
         );
         getBridge().getWebView().addJavascriptInterface(
             new ExternalBrowserBridge(),
-            "MindFSExternalBrowser"
+            "amgoExternalBrowser"
         );
         getBridge().getWebView().addJavascriptInterface(
             new ReplyPollerBridge(),
-            "MindFSReplyPoller"
+            "amgoReplyPoller"
         );
         getBridge().getWebView().addJavascriptInterface(
             new AppInfoBridge(),
-            "MindFSAppInfo"
+            "amgoAppInfo"
         );
         clearPendingWebViewCacheIfNeeded();
         requestPostNotificationsIfNeeded();
@@ -195,7 +195,7 @@ public class MainActivity extends BridgeActivity {
         float imeBottomDp = imeBottomPx / density;
         String script = String.format(
             java.util.Locale.US,
-            "(function(){if(!document||!document.documentElement||!document.documentElement.style){return;}document.documentElement.style.setProperty('--mindfs-safe-area-top','%.2fpx');document.documentElement.style.setProperty('--mindfs-safe-area-bottom','%.2fpx');document.documentElement.style.setProperty('--mindfs-ime-bottom','%.2fpx');window.dispatchEvent(new CustomEvent('mindfs:safe-area-updated'));})();",
+            "(function(){if(!document||!document.documentElement||!document.documentElement.style){return;}document.documentElement.style.setProperty('--amgo-safe-area-top','%.2fpx');document.documentElement.style.setProperty('--amgo-safe-area-bottom','%.2fpx');document.documentElement.style.setProperty('--amgo-ime-bottom','%.2fpx');window.dispatchEvent(new CustomEvent('amgo:safe-area-updated'));})();",
             topDp,
             bottomDp,
             imeBottomDp
@@ -209,7 +209,7 @@ public class MainActivity extends BridgeActivity {
             return;
         }
         ((WebView) webView).evaluateJavascript(
-            "(function(){if(!window){return;}window.dispatchEvent(new CustomEvent('mindfs:native-theme-changed'));})();",
+            "(function(){if(!window){return;}window.dispatchEvent(new CustomEvent('amgo:native-theme-changed'));})();",
             null
         );
     }
@@ -231,7 +231,7 @@ public class MainActivity extends BridgeActivity {
         }
         String script = String.format(
             java.util.Locale.US,
-            "(function(){var detail={rootId:%s,sessionKey:%s};window.__mindfsPendingReplySession=detail;window.dispatchEvent(new CustomEvent('mindfs:open-reply-session',{detail:detail}));})();",
+            "(function(){var detail={rootId:%s,sessionKey:%s};window.__amgoPendingReplySession=detail;window.dispatchEvent(new CustomEvent('amgo:open-reply-session',{detail:detail}));})();",
             JSONObject.quote(rootId.trim()),
             JSONObject.quote(sessionKey.trim())
         );
@@ -311,7 +311,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     private String launcherNodeOrigin() {
-        String raw = getSharedPreferences("mindfs_launcher_node_sync", Context.MODE_PRIVATE)
+        String raw = getSharedPreferences("amgo_launcher_node_sync", Context.MODE_PRIVATE)
             .getString("launcher_nodes", "");
         if (raw == null || raw.trim().isEmpty()) {
             return "";
@@ -409,8 +409,8 @@ public class MainActivity extends BridgeActivity {
         return normalized.endsWith(".local");
     }
 
-    private static class MindFSWebViewClient extends BridgeWebViewClient {
-        MindFSWebViewClient(Bridge bridge) {
+    private static class amgoWebViewClient extends BridgeWebViewClient {
+        amgoWebViewClient(Bridge bridge) {
             super(bridge);
         }
 

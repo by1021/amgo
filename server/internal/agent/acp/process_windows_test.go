@@ -43,13 +43,13 @@ func TestWindowsACPHelper(t *testing.T) {
 			t.Fatal(err)
 		}
 		for {
-			if _, err := os.Stat(os.Getenv("MINDFS_ACP_TEST_EXIT")); err == nil {
+			if _, err := os.Stat(os.Getenv("amgo_ACP_TEST_EXIT")); err == nil {
 				os.Exit(0)
 			}
 			time.Sleep(10 * time.Millisecond)
 		}
 	case "leaf":
-		path, err := windows.UTF16PtrFromString(os.Getenv("MINDFS_ACP_TEST_LOCK"))
+		path, err := windows.UTF16PtrFromString(os.Getenv("amgo_ACP_TEST_LOCK"))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -58,7 +58,7 @@ func TestWindowsACPHelper(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer windows.CloseHandle(handle)
-		if err := os.WriteFile(os.Getenv("MINDFS_ACP_TEST_READY"), []byte(strconv.Itoa(os.Getpid())), 0600); err != nil {
+		if err := os.WriteFile(os.Getenv("amgo_ACP_TEST_READY"), []byte(strconv.Itoa(os.Getpid())), 0600); err != nil {
 			t.Fatal(err)
 		}
 		for {
@@ -85,17 +85,17 @@ func TestWindowsACPProcessTreeCleanup(t *testing.T) {
 				ready := filepath.Join(dir, "ready")
 				exit := filepath.Join(dir, "exit")
 				lock := filepath.Join(dir, "session.lock")
-				script := "@\"%MINDFS_ACP_TEST_EXE%\" -test.run=TestWindowsACPHelper -- wrapper\r\n"
+				script := "@\"%amgo_ACP_TEST_EXE%\" -test.run=TestWindowsACPHelper -- wrapper\r\n"
 				if err := os.WriteFile(filepath.Join(dir, "acp-helper.cmd"), []byte(script), 0600); err != nil {
 					t.Fatal(err)
 				}
 				ctx, cancel := context.WithCancel(context.Background())
 				defer cancel()
 				p, err := Start(ctx, "test", "cmd.exe", []string{"/d", "/c", "acp-helper.cmd"}, dir, map[string]string{
-					"MINDFS_ACP_TEST_EXE":   exe,
-					"MINDFS_ACP_TEST_READY": ready,
-					"MINDFS_ACP_TEST_EXIT":  exit,
-					"MINDFS_ACP_TEST_LOCK":  lock,
+					"amgo_ACP_TEST_EXE":   exe,
+					"amgo_ACP_TEST_READY": ready,
+					"amgo_ACP_TEST_EXIT":  exit,
+					"amgo_ACP_TEST_LOCK":  lock,
 				})
 				if err != nil {
 					t.Fatal(err)

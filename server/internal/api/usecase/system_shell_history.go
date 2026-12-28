@@ -156,24 +156,24 @@ func parseHistoryLine(line, shellBase string) string {
 
 func cleanSystemHistoryCommand(command string) string {
 	command = strings.TrimSpace(command)
-	if command == "" || isMindFSControlHistoryCommand(command) {
+	if command == "" || isamgoControlHistoryCommand(command) {
 		return ""
 	}
-	if unwrapped, ok := unwrapMindFSEvalHistoryCommand(command); ok {
+	if unwrapped, ok := unwrapamgoEvalHistoryCommand(command); ok {
 		return strings.TrimSpace(unwrapped)
 	}
 	return command
 }
 
-func isMindFSControlHistoryCommand(command string) bool {
+func isamgoControlHistoryCommand(command string) bool {
 	text := strings.TrimSpace(command)
 	if text == "" {
 		return true
 	}
 	controlTokens := []string{
-		"__MINDFS_CMD_START_",
-		"__MINDFS_CMD_END_",
-		"__mindfs_status",
+		"__amgo_CMD_START_",
+		"__amgo_CMD_END_",
+		"__amgo_status",
 		"$global:LASTEXITCODE",
 		"[Console]::OutputEncoding",
 		"[Console]::InputEncoding",
@@ -186,13 +186,13 @@ func isMindFSControlHistoryCommand(command string) bool {
 	lower := strings.ToLower(text)
 	return strings.HasPrefix(lower, "command printf ") ||
 		strings.HasPrefix(lower, "write-output ") ||
-		strings.HasPrefix(lower, "echo __mindfs_cmd_") ||
-		strings.HasPrefix(lower, "set -l __mindfs_status ") ||
+		strings.HasPrefix(lower, "echo __amgo_cmd_") ||
+		strings.HasPrefix(lower, "set -l __amgo_status ") ||
 		strings.HasPrefix(lower, "prompt $s") ||
 		strings.HasPrefix(lower, "chcp 65001 ")
 }
 
-func unwrapMindFSEvalHistoryCommand(command string) (string, bool) {
+func unwrapamgoEvalHistoryCommand(command string) (string, bool) {
 	rest, ok := strings.CutPrefix(strings.TrimSpace(command), "eval ")
 	if !ok {
 		return "", false

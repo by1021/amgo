@@ -32,7 +32,7 @@ export function FileTreeMenu({ children, onCategoryChange }: { children: React.R
       document.getElementById(`${id}-${expanded}-button`)?.focus();
       setExpanded(null); onCategoryChange();
     }
-  }} style={{ position: "absolute", top: "calc(100% + 6px)", right: 0, width: "var(--mindfs-file-menu-width, 220px)", maxWidth: "calc(100vw - 16px)", maxHeight: "calc(100dvh - 68px)", overflowY: "auto", overscrollBehavior: "contain", padding: 6, boxSizing: "border-box", whiteSpace: "nowrap", borderRadius: 10, border: "1px solid var(--border-color)", background: "var(--menu-bg)", boxShadow: "0 12px 30px rgba(15,23,42,.14)", zIndex: 20 }}>
+  }} style={{ position: "absolute", top: "calc(100% + 6px)", right: 0, width: "var(--amgo-file-menu-width, 220px)", maxWidth: "calc(100vw - 16px)", maxHeight: "calc(100dvh - 68px)", overflowY: "auto", overscrollBehavior: "contain", padding: 6, boxSizing: "border-box", whiteSpace: "nowrap", borderRadius: 10, border: "1px solid var(--border-color)", background: "var(--menu-bg)", boxShadow: "0 12px 30px rgba(15,23,42,.14)", zIndex: 20 }}>
     {action("add-project")}
     {divider}
     {categories.map(category => {

@@ -12,7 +12,7 @@ import (
 )
 
 func TestFileReadsInsideAndOutsideProject(t *testing.T) {
-	root := fs.NewRootInfo("mindfs", "mindfs", t.TempDir())
+	root := fs.NewRootInfo("amgo", "amgo", t.TempDir())
 	service := Service{Registry: uploadTestRegistry{root: root}}
 	externalDir := t.TempDir()
 	for _, dir := range []string{root.RootPath, externalDir} {
@@ -62,7 +62,7 @@ func TestFileReadsInsideAndOutsideProject(t *testing.T) {
 	if err == nil {
 		t.Fatal("external reads must still require a valid managed root")
 	}
-	if _, err := os.Stat(filepath.Join(externalDir, ".mindfs")); !errors.Is(err, os.ErrNotExist) {
+	if _, err := os.Stat(filepath.Join(externalDir, ".amgo")); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("external read must not create metadata: %v", err)
 	}
 }

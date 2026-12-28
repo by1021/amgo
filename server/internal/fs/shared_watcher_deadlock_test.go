@@ -11,7 +11,7 @@ import (
 
 func TestSharedFileWatcherStaysResponsiveUnderDirectoryChurn(t *testing.T) {
 	rootDir := t.TempDir()
-	watcher, err := NewSharedFileWatcher(NewRootInfo("mindfs", "mindfs", rootDir), nil)
+	watcher, err := NewSharedFileWatcher(NewRootInfo("amgo", "amgo", rootDir), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,7 +93,7 @@ func TestSharedFileWatcherRetainsWatchRequestsWhileWorkerIsBusy(t *testing.T) {
 	if err := os.Mkdir(filepath.Join(rootDir, "pending"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	watcher, err := NewSharedFileWatcher(NewRootInfo("mindfs", "mindfs", rootDir), nil)
+	watcher, err := NewSharedFileWatcher(NewRootInfo("amgo", "amgo", rootDir), nil)
 	if err != nil {
 		t.Fatal(err)
 	}

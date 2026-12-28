@@ -259,7 +259,7 @@ func (s *probeSessionStore) saveLocked() error {
 // Start 启动定期探测
 func (p *Prober) Start(ctx context.Context) {
 	// 首次全量探测放到后台，避免阻塞服务启动和请求处理。
-	// Windows 下深度探测会启动外部 Agent CLI；部分 SDK/CLI 无法由 MindFS
+	// Windows 下深度探测会启动外部 Agent CLI；部分 SDK/CLI 无法由 amgo
 	// 注入 CREATE_NO_WINDOW，后台启动时会出现空白控制台窗口。
 	if shouldRunBackgroundRuntimeProbe(runtime.GOOS) {
 		go p.safeProbeAll(ctx)

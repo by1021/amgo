@@ -29,7 +29,7 @@ import (
 	"amgo/server/internal/webpush"
 )
 
-const staticDirEnvKey = "MINDFS_STATIC_DIR"
+const staticDirEnvKey = "amgo_STATIC_DIR"
 const externalProjectDiscoveryInterval = time.Minute
 const hostedAgentsRefreshInterval = 10 * time.Minute
 
@@ -309,7 +309,7 @@ func autoAddExternalProjectRoots(registry *fs.Registry, prefs *preferences.Store
 		if _, ok := existing[normalized]; ok {
 			continue
 		}
-		if hasMindFSMetadataDir(projectPath) {
+		if hasProjectMetadataDir(projectPath) {
 			continue
 		}
 		if agent.IsTemporaryWorkDir(projectPath) {
@@ -344,13 +344,18 @@ func autoAddExternalProjectRoots(registry *fs.Registry, prefs *preferences.Store
 	}
 }
 
-func hasMindFSMetadataDir(projectPath string) bool {
+func hasProjectMetadataDir(projectPath string) bool {
 	projectPath = strings.TrimSpace(projectPath)
 	if projectPath == "" {
 		return false
 	}
-	info, err := os.Stat(filepath.Join(projectPath, ".mindfs"))
-	return err == nil && info.IsDir()
+	for _, name := range []string{".amgo", ".mindfs"} {
+		info, err := os.Stat(filepath.Join(projectPath, name))
+		if err == nil && info.IsDir() {
+			return true
+		}
+	}
+	return false
 }
 
 func startExternalProjectDiscoveryLoop(ctx context.Context, registry *fs.Registry, prefs *preferences.Store) {
@@ -405,7 +410,7 @@ func resolveStaticDirFromExecutable(exe string) string {
 	if isFrontendStaticDir(candidate) {
 		return candidate
 	}
-	// Keep resolving older MindFS installs without moving their data.
+	// Preserve compatibility with installations created before the amgo rename.
 	candidate = filepath.Join(filepath.Dir(exeDir), "share", "mindfs", "web")
 	if isFrontendStaticDir(candidate) {
 		return candidate

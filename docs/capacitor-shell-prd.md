@@ -1,8 +1,8 @@
-# MindFS Android App（Capacitor 壳化）PRD
+# amgo Android App（Capacitor 壳化）PRD
 
 ## 1. 背景
 
-MindFS 当前已经具备较成熟的 Web UI，并且在移动端浏览器/PWA 场景下已经有一定适配能力，包括移动端布局、底部操作栏、软键盘适配、PWA 安装引导等能力。为了进一步提升移动端可达性，希望在 **尽量少改前端代码** 的前提下，提供一个 Android App 形态，降低用户从浏览器访问到“像 App 一样使用”的门槛。
+amgo 当前已经具备较成熟的 Web UI，并且在移动端浏览器/PWA 场景下已经有一定适配能力，包括移动端布局、底部操作栏、软键盘适配、PWA 安装引导等能力。为了进一步提升移动端可达性，希望在 **尽量少改前端代码** 的前提下，提供一个 Android App 形态，降低用户从浏览器访问到“像 App 一样使用”的门槛。
 
 当前仓库中的 Web 前端基于 `React + Vite + Tailwind`，构建结果是静态资源，天然适合被 WebView 容器承载。同时，前端代码中大量依赖浏览器 API，如 `window`、`document`、`localStorage`、`indexedDB`、`serviceWorker`、`WebSocket`、`matchMedia`、`visualViewport` 等。这意味着若直接迁移到 React Native，同构成本会明显偏高，且会带来较大范围的 UI 和运行时改造。
 
@@ -14,7 +14,7 @@ MindFS 当前已经具备较成熟的 Web UI，并且在移动端浏览器/PWA �
 
 ### 2.1 产品目标
 
-- 提供一个 Android App 形态的 MindFS 客户端。
+- 提供一个 Android App 形态的 amgo 客户端。
 - 在不重写现有前端的前提下，复用当前 Web UI。
 - 保证 Android App 内能完成核心链路：登录、项目浏览、会话查看、文件浏览、会话流式更新。
 - 为后续接入更多原生能力预留扩展空间。
@@ -93,7 +93,7 @@ MindFS 当前已经具备较成熟的 Web UI，并且在移动端浏览器/PWA �
 
 ### 4.1 方案结论
 
-**本期推荐方案：使用 Capacitor 对现有 MindFS Web UI 进行 Android 壳化。**
+**本期推荐方案：使用 Capacitor 对现有 amgo Web UI 进行 Android 壳化。**
 
 ### 4.2 选择 Capacitor 的原因
 
@@ -152,21 +152,21 @@ MindFS 当前已经具备较成熟的 Web UI，并且在移动端浏览器/PWA �
 
 ### 5.3 连接模型 / 部署模型
 
-本期必须先明确 App 与 MindFS 服务端之间的连接模型，否则“endpoint 配置化”无法真正落地。
+本期必须先明确 App 与 amgo 服务端之间的连接模型，否则“endpoint 配置化”无法真正落地。
 
-**本期建议收敛为单一模型：App 连接用户显式配置的远端或局域网 MindFS 服务。**
+**本期建议收敛为单一模型：App 连接用户显式配置的远端或局域网 amgo 服务。**
 
 即：
 
 - App 内页面运行在 Capacitor WebView 容器中。
 - 页面 origin 视为容器本地 origin，不再等同于真实后端地址。
-- MindFS 后端仍运行在独立的 `http(s)://host:port` 上。
+- amgo 后端仍运行在独立的 `http(s)://host:port` 上。
 - App 首次启动或进入登录前，需要有明确的服务地址配置入口。
 
 本期先不支持：
 
 - 自动发现局域网服务
-- App 内置 / 捆绑本地 MindFS server
+- App 内置 / 捆绑本地 amgo server
 - 自签证书自动信任
 - 无配置前提下自动从页面 origin 推断后端地址
 
@@ -236,12 +236,12 @@ MindFS 当前已经具备较成熟的 Web UI，并且在移动端浏览器/PWA �
 
 这一模型在当前浏览器部署中成立：
 
-- 开发环境下，Vite 通过 proxy 将 `/api` 与 `/ws` 代理到本地 MindFS 服务。
-- 生产环境下，MindFS 通常直接以同一个地址同时提供页面资源与后端接口。
+- 开发环境下，Vite 通过 proxy 将 `/api` 与 `/ws` 代理到本地 amgo 服务。
+- 生产环境下，amgo 通常直接以同一个地址同时提供页面资源与后端接口。
 
 但在 App 壳中，页面 origin 会变为 `capacitor://localhost` 或容器本地地址，而真实后端仍运行在独立的 `http(s)://host:port` 上。此时：
 
-- `fetch("/api/...")` 会请求容器自身 origin，而不是 MindFS 后端。
+- `fetch("/api/...")` 会请求容器自身 origin，而不是 amgo 后端。
 - 基于 `window.location.host` 拼出的 WebSocket 地址也会指向错误位置。
 
 因此必须将 API 与 WebSocket 地址改为**显式配置**，而不是继续从当前页面地址推导。
@@ -450,7 +450,7 @@ service worker 主要面向浏览器/PWA 的缓存与离线场景，在 App 壳�
 
 **目标**
 
-在 Android 上跑通一套最小可用的 MindFS App。
+在 Android 上跑通一套最小可用的 amgo App。
 
 **产出**
 
@@ -507,7 +507,7 @@ service worker 主要面向浏览器/PWA 的缓存与离线场景，在 App 壳�
 
 ### 10.1 同源假设失效
 
-当前 Web 实现并不是抽象意义上的“可能同源”，而是代码层面真实采用了同源寻址：API 大量通过相对路径 `/api/...` 发起，WebSocket 则由 `window.location.protocol` 与 `window.location.host` 直接拼接生成。因此壳化后只要页面 origin 变成 `capacitor://localhost` 或容器本地地址，请求目标就会随之偏离真实 MindFS 后端。
+当前 Web 实现并不是抽象意义上的“可能同源”，而是代码层面真实采用了同源寻址：API 大量通过相对路径 `/api/...` 发起，WebSocket 则由 `window.location.protocol` 与 `window.location.host` 直接拼接生成。因此壳化后只要页面 origin 变成 `capacitor://localhost` 或容器本地地址，请求目标就会随之偏离真实 amgo 后端。
 
 这意味着 endpoint 配置化不是优化项，而是 App 壳化能否工作的前置条件。除前端改造外，还需要同时考虑：
 
@@ -564,7 +564,7 @@ Android 返回键即使不在首期做完整增强，也必须纳入 MVP 真机�
 
 ### 11.1 功能验收
 
-- Android App 可以正常启动并加载 MindFS Web UI
+- Android App 可以正常启动并加载 amgo Web UI
 - 用户可以在 App 中完成登录
 - 用户可以浏览项目列表和文件树
 - 用户可以查看会话列表与会话内容
@@ -604,7 +604,7 @@ Android 返回键即使不在首期做完整增强，也必须纳入 MVP 真机�
 
 ## 12. 结论
 
-对于当前 MindFS 仓库而言，**Capacitor 壳化是实现 Android App 的最优短期路径**。该方案能最大程度复用现有 Web UI，并把改造重点控制在 endpoint、WebSocket、PWA/SW、导航与存储等运行时适配层。
+对于当前 amgo 仓库而言，**Capacitor 壳化是实现 Android App 的最优短期路径**。该方案能最大程度复用现有 Web UI，并把改造重点控制在 endpoint、WebSocket、PWA/SW、导航与存储等运行时适配层。
 
 该路线既能满足”尽量少改前端代码”的要求，也能为后续原生能力增强保留空间。当前推荐先完成 MVP 壳化，再根据真实使用反馈决定是否继续向更深层的 App 化能力演进。
 
@@ -615,7 +615,7 @@ Android 返回键即使不在首期做完整增强，也必须纳入 MVP 真机�
 ### 13.1 目录结构（已完成）
 
 ```
-mindfs/
+amgo/
 ├── web/          # React + Vite 前端工程，产出浏览器版与 Android 壳版静态资源
 └── android/      # Android 原生工程，Capacitor 配置，Web 静态资源加载入口
 ```
@@ -692,8 +692,8 @@ mindfs/
 | Android 构建验证（`gradlew assembleDebug`） | ✅ 已构建成功（修复 Java 21→17 兼容，见 §13.8） |
 | 真机安装（adb connect 10.76.222.94:41917） | ✅ `adb install` 成功 |
 | App 启动 | ✅ App 在小米 Android 16 真机上正常启动，Capacitor 运行正常 |
-| 功能验收（登录、浏览、会话） | ⏳ 需要运行中的 MindFS 服务 |
-| WebSocket 连接与恢复验证 | ⏳ 需要运行中的 MindFS 服务 |
+| 功能验收（登录、浏览、会话） | ⏳ 需要运行中的 amgo 服务 |
+| WebSocket 连接与恢复验证 | ⏳ 需要运行中的 amgo 服务 |
 | 软键盘 / 返回键 / 体验验证 | ⏳ 可在真机上手动验证 |
 
 ### 13.6 已验证范围
@@ -708,7 +708,7 @@ mindfs/
 
 ### 13.7 未验证范围
 
-- 登录、项目浏览、会话、WebSocket 等功能验收（需要运行中的 MindFS 服务）
+- 登录、项目浏览、会话、WebSocket 等功能验收（需要运行中的 amgo 服务）
 - 软键盘 / viewport 交互稳定性（代码层已改造，需手动真机验证最终效果）
 - Android 返回键行为在不同页面栈下的实际表现（代码层策略已实现，需手动真机确认符合预期）
 

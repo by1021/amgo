@@ -366,7 +366,7 @@ function AnsiOutput({ text, onRendered }: { text: string; onRendered?: () => voi
 
   return (
     <div
-      className="mindfs-ansi-output"
+      className="amgo-ansi-output"
       style={{
         marginTop: "10px",
         padding: "8px",
@@ -384,7 +384,7 @@ function AnsiOutput({ text, onRendered }: { text: string; onRendered?: () => voi
         style={{
           margin: 0,
           minWidth: "max-content",
-          color: "var(--mindfs-code-text, var(--text-primary))",
+          color: "var(--amgo-code-text, var(--text-primary))",
           fontFamily: terminalFontFamily,
           fontSize: "12px",
           lineHeight: 1.6,
@@ -428,7 +428,7 @@ function ExecuteToolDetails({
           <pre
             style={{
               margin: 0,
-              color: "var(--mindfs-code-text, var(--text-primary))",
+              color: "var(--amgo-code-text, var(--text-primary))",
               fontFamily: terminalFontFamily,
               fontSize: "12px",
               lineHeight: 1.6,

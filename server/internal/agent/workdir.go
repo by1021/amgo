@@ -7,7 +7,7 @@ import (
 )
 
 func EnsureStableWorkDir(kind, agentName string) (string, error) {
-	base := filepath.Join(os.TempDir(), "mindfs-"+strings.TrimSpace(kind))
+	base := filepath.Join(os.TempDir(), "amgo-"+strings.TrimSpace(kind))
 	if err := os.MkdirAll(base, 0o755); err != nil {
 		return "", err
 	}

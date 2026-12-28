@@ -12,7 +12,7 @@ export const FONT_SIZE_MIN = 0.8;
 export const FONT_SIZE_MAX = 1.4;
 export const FONT_SIZE_STEP = 0.1;
 
-const FONT_SIZE_STORAGE_KEY = "mindfs-font-size-preferences";
+const FONT_SIZE_STORAGE_KEY = "amgo-font-size-preferences";
 
 function normalizeScale(value: unknown): number {
   if (typeof value !== "number" || !Number.isFinite(value)) {

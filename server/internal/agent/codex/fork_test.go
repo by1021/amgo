@@ -10,9 +10,9 @@ import (
 
 // Opt-in integration check; only forks existing history, without starting a turn.
 func TestForkCodexThreadLive(t *testing.T) {
-	sourceID := os.Getenv("MINDFS_TEST_CODEX_FORK_SOURCE")
+	sourceID := os.Getenv("amgo_TEST_CODEX_FORK_SOURCE")
 	if sourceID == "" {
-		t.Skip("set MINDFS_TEST_CODEX_FORK_SOURCE to test the installed app server")
+		t.Skip("set amgo_TEST_CODEX_FORK_SOURCE to test the installed app server")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()

@@ -1,9 +1,9 @@
 {
   "name": "entry",
-  "version": "0.1.0",
-  "description": "MindFS HarmonyOS entry module",
+  "version": "0.1.1",
+  "description": "amgo HarmonyOS entry module",
   "main": "",
-  "author": "MindFS",
+  "author": "amgo",
   "license": "MIT",
   "dependencies": {}
 }

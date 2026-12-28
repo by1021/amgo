@@ -439,7 +439,7 @@ func TestMessageDeliveryAutomaticallyAcknowledgesOnlySuccessfulBatch(t *testing.
 				t.Fatal(err)
 			}
 			runner := &groupTestRunner{turn: func(_ TaskGroup, prompt string) error {
-				if strings.Contains(prompt, "Read mindfs -orchestration") || strings.Contains(prompt, "\nTask #") || strings.Contains(prompt, `"message"`) {
+				if strings.Contains(prompt, "Read amgo -orchestration") || strings.Contains(prompt, "\nTask #") || strings.Contains(prompt, `"message"`) {
 					t.Error("ordinary report contains redundant workflow, task list or JSON")
 				}
 				if !strings.Contains(prompt, "task_id="+task.Task.ID) {

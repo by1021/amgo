@@ -379,7 +379,7 @@ func TestPoolUpdateConfigAppliesRuntimeEnvWithoutFreezingHostedFields(t *testing
 func TestProbeInstalledAgentWithPoolSkipsMissingCommand(t *testing.T) {
 	def := Definition{
 		Name:    "missing-agent",
-		Command: "mindfs-test-agent-command-that-does-not-exist",
+		Command: "amgo-test-agent-command-that-does-not-exist",
 	}
 	status := probeInstallStatus(def.Name, def, time.Now().UTC())
 	if status.Installed {
@@ -603,7 +603,7 @@ func TestInstalledDefaultConfigPathPrefersExecutableDirectory(t *testing.T) {
 		t.Fatalf("write config: %v", err)
 	}
 
-	got := installedDefaultConfigPathFromExecutable(filepath.Join(exeDir, "mindfs.exe"))
+	got := installedDefaultConfigPathFromExecutable(filepath.Join(exeDir, "amgo.exe"))
 	if got != configPath {
 		t.Fatalf("installedDefaultConfigPathFromExecutable() = %q, want %q", got, configPath)
 	}
@@ -614,7 +614,7 @@ func TestInstalledDefaultConfigPathFallsBackToInstalledLayout(t *testing.T) {
 	exeDir := filepath.Join(tempDir, "bin")
 	want := filepath.Join(tempDir, "share", "amgo", "agents.json")
 
-	got := installedDefaultConfigPathFromExecutable(filepath.Join(exeDir, "mindfs.exe"))
+	got := installedDefaultConfigPathFromExecutable(filepath.Join(exeDir, "amgo.exe"))
 	if got != want {
 		t.Fatalf("installedDefaultConfigPathFromExecutable() = %q, want %q", got, want)
 	}

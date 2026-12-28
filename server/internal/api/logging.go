@@ -66,7 +66,7 @@ func LoggingMiddleware(next http.Handler) http.Handler {
 
 // CORSMiddleware adds CORS and Private Network Access headers to all HTTP responses.
 // This enables the Capacitor App WebView (and browser) to make cross-origin requests
-// from origins like https://localhost or http://localhost to the MindFS API server.
+// from origins like https://localhost or http://localhost to the amgo API server.
 func CORSMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		origin := r.Header.Get("Origin")

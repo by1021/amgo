@@ -14,25 +14,33 @@ import (
 	"time"
 )
 
-func TestBaseImportContract(t *testing.T) {
+func TestProjectDocumentationAndDataContract(t *testing.T) {
 	_, file, _, ok := runtime.Caller(0)
 	if !ok {
 		t.Fatal("runtime.Caller failed")
 	}
 	root := filepath.Clean(filepath.Join(filepath.Dir(file), "..", ".."))
-	manifest := filepath.Join(t.TempDir(), "mindfs.sha256")
+	dataDir := filepath.Join(t.TempDir(), "data")
+	if err := os.MkdirAll(dataDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dataDir, "state.json"), []byte("{\"ok\":true}"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	manifest := filepath.Join(t.TempDir(), "amgo.sha256")
 	run := func(args ...string) {
 		cmd := exec.Command(args[0], args[1:]...)
 		cmd.Dir = root
+		cmd.Env = append(os.Environ(), "AMGO_DATA_DIR="+dataDir)
 		if output, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("%v failed: %v\n%s", args, err, output)
 		}
 	}
-	run("bash", "scripts/verify-base-import.sh", "snapshot", manifest)
-	run("bash", "scripts/verify-base-import.sh", "verify", manifest)
+	run("bash", "scripts/verify-project-data.sh", "snapshot", manifest)
+	run("bash", "scripts/verify-project-data.sh", "verify", manifest)
 
-	second := filepath.Join(t.TempDir(), "mindfs.sha256")
-	run("bash", "scripts/verify-base-import.sh", "snapshot", second)
+	second := filepath.Join(t.TempDir(), "amgo.sha256")
+	run("bash", "scripts/verify-project-data.sh", "snapshot", second)
 	first, err := os.ReadFile(manifest)
 	if err != nil {
 		t.Fatal(err)
@@ -42,7 +50,7 @@ func TestBaseImportContract(t *testing.T) {
 		t.Fatal(err)
 	}
 	if string(first) != string(later) {
-		t.Fatal("protected .mindfs manifest changed while verification ran")
+		t.Fatal("project .amgo manifest changed while verification ran")
 	}
 }
 

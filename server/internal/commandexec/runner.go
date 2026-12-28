@@ -195,7 +195,7 @@ func interactiveShellScript(spec ShellSpec, command string) string {
 				prefix += " "
 			}
 			return prefix + command + "\r\n" +
-				"$mindfsExit = if ($global:LASTEXITCODE -ne $null) { $global:LASTEXITCODE } elseif ($?) { 0 } else { 1 }; exit $mindfsExit\r\n"
+				"$amgoExit = if ($global:LASTEXITCODE -ne $null) { $global:LASTEXITCODE } elseif ($?) { 0 } else { 1 }; exit $amgoExit\r\n"
 		case "cmd.exe", "cmd":
 			prefix := strings.TrimSpace(spec.CommandPrefix)
 			if prefix == "" {

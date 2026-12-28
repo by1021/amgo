@@ -11,8 +11,8 @@ import (
 )
 
 func TestLaunchAgentContentEscapesArguments(t *testing.T) {
-	content := launchAgentContent("/Applications/Mind & FS/mindfs", []string{"--agent-config", "/tmp/a<b.json"}, "/tmp/mindfs.log")
-	for _, expected := range []string{"<key>RunAtLoad</key><true/>", "/Applications/Mind &amp; FS/mindfs", "/tmp/a&lt;b.json"} {
+	content := launchAgentContent("/Applications/Mind & FS/amgo", []string{"--agent-config", "/tmp/a<b.json"}, "/tmp/amgo.log")
+	for _, expected := range []string{"<key>RunAtLoad</key><true/>", "/Applications/Mind &amp; FS/amgo", "/tmp/a&lt;b.json"} {
 		if !strings.Contains(content, expected) {
 			t.Errorf("launch agent does not contain %q:\n%s", expected, content)
 		}
@@ -23,8 +23,8 @@ func TestLaunchAgentContentEscapesArguments(t *testing.T) {
 }
 
 func TestSystemdUnitQuotesExecutableAndArguments(t *testing.T) {
-	content := systemdUnitContent("/opt/Mind FS/mindfs", []string{"--notify-script", `/tmp/a"b`})
-	for _, expected := range []string{`ExecStart="/opt/Mind FS/mindfs"`, `"/tmp/a\"b"`, "Restart=on-failure"} {
+	content := systemdUnitContent("/opt/My App/amgo", []string{"--notify-script", `/tmp/a"b`})
+	for _, expected := range []string{`ExecStart="/opt/My App/amgo"`, `"/tmp/a\"b"`, "Restart=on-failure"} {
 		if !strings.Contains(content, expected) {
 			t.Errorf("systemd unit does not contain %q:\n%s", expected, content)
 		}
@@ -38,7 +38,7 @@ func TestInstallAndRemovePlatformAutoStart(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", configHome)
 	t.Setenv("PATH", "")
 
-	location, err := installPlatformAutoStart("/opt/mindfs", []string{"--internal-autostart"}, filepath.Join(home, "mindfs.log"))
+	location, err := installPlatformAutoStart("/opt/amgo", []string{"--internal-autostart"}, filepath.Join(home, "amgo.log"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -46,7 +46,7 @@ func TestInstallAndRemovePlatformAutoStart(t *testing.T) {
 		t.Fatalf("startup entry %q was not created: %v", location, err)
 	}
 	if runtime.GOOS == "linux" {
-		link := filepath.Join(configHome, "systemd", "user", "default.target.wants", "mindfs.service")
+		link := filepath.Join(configHome, "systemd", "user", "default.target.wants", "amgo.service")
 		if target, err := os.Readlink(link); err != nil || target != location {
 			t.Fatalf("systemd enable link = %q, %v; want %q", target, err, location)
 		}

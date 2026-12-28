@@ -22,7 +22,8 @@ import (
 )
 
 const (
-	metaDirName         = ".mindfs"
+	metaDirName         = ".amgo"
+	legacyMetaDirName   = ".mindfs"
 	MetaLocationProject = "project"
 	MetaLocationHome    = "home"
 	stateFileName       = "state.json"
@@ -123,6 +124,27 @@ func homeMetaDir(rootID string) (string, error) {
 	return filepath.Join(home, metaDirName, rootID), nil
 }
 
+func legacyHomeMetaDir(rootID string) (string, error) {
+	if !validRootID(rootID) {
+		return "", errors.New("invalid root id")
+	}
+	home, err := userHomeDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(home, legacyMetaDirName, rootID), nil
+}
+
+func existingMetaDir(current, legacy string) string {
+	if _, err := os.Lstat(current); err == nil {
+		return current
+	}
+	if _, err := os.Lstat(legacy); err == nil {
+		return legacy
+	}
+	return current
+}
+
 func (r RootInfo) relativeFromAbsolute(absPath string) (string, error) {
 	root, err := r.rootDir()
 	if err != nil {
@@ -192,13 +214,17 @@ func (r RootInfo) MetaDir() string {
 		if err != nil {
 			return ""
 		}
-		return metaDir
+		legacyDir, err := legacyHomeMetaDir(r.ID)
+		if err != nil {
+			return metaDir
+		}
+		return existingMetaDir(metaDir, legacyDir)
 	}
 	rootAbs, err := r.rootDir()
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(rootAbs, metaDirName)
+	return existingMetaDir(filepath.Join(rootAbs, metaDirName), filepath.Join(rootAbs, legacyMetaDirName))
 }
 
 func (r RootInfo) StatRoot() (os.FileInfo, error) {
@@ -234,7 +260,7 @@ func (r RootInfo) EnsureMetaDir() (string, error) {
 		if err != nil {
 			return "", err
 		}
-		if err := ensureProjectMetaExcluded(rootDir); err != nil {
+		if err := ensureProjectMetaExcluded(rootDir, metaDir); err != nil {
 			return "", err
 		}
 	}
@@ -244,7 +270,7 @@ func (r RootInfo) EnsureMetaDir() (string, error) {
 	return metaDir, nil
 }
 
-func ensureProjectMetaExcluded(rootDir string) error {
+func ensureProjectMetaExcluded(rootDir, metaDir string) error {
 	gitDir := filepath.Join(rootDir, ".git")
 	info, err := os.Stat(gitDir)
 	if err != nil {
@@ -270,7 +296,7 @@ func ensureProjectMetaExcluded(rootDir string) error {
 	if err != nil && !os.IsNotExist(err) {
 		return err
 	}
-	const entry = "/.mindfs/"
+	entry := "/" + filepath.Base(metaDir) + "/"
 	for _, line := range strings.Split(string(data), "\n") {
 		if strings.TrimSpace(line) == entry {
 			return nil
@@ -314,8 +340,8 @@ func isMetaLogicalPath(path string) bool {
 	return clean == metaDirName || strings.HasPrefix(clean, metaDirName+"/")
 }
 
-// ResolvePath resolves a project-logical path. In home mode, .mindfs paths are
-// virtual project paths backed by ~/.mindfs/<rootId>.
+// ResolvePath resolves a project-logical path. In home mode, .amgo paths are
+// virtual project paths backed by ~/.amgo/<rootId>.
 func (r RootInfo) ResolvePath(path string) (string, error) {
 	clean, err := r.NormalizePath(path)
 	if err != nil {

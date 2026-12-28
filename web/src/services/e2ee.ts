@@ -1,10 +1,10 @@
 import { appURL } from "./base";
 
-const SECRET_STORAGE_PREFIX = "mindfs.e2ee.secret.";
-export const E2EE_HEADER = "X-MindFS-E2EE";
-export const CLIENT_ID_HEADER = "X-MindFS-Client-ID";
-export const PROOF_HEADER = "X-MindFS-Proof";
-export const TS_HEADER = "X-MindFS-TS";
+const SECRET_STORAGE_PREFIX = "amgo.e2ee.secret.";
+export const E2EE_HEADER = "X-amgo-E2EE";
+export const CLIENT_ID_HEADER = "X-amgo-Client-ID";
+export const PROOF_HEADER = "X-amgo-Proof";
+export const TS_HEADER = "X-amgo-TS";
 
 type E2EEState = {
   configured: boolean;
@@ -486,11 +486,11 @@ class E2EEService {
 }
 
 async function buildOpenProof(secret: string, nodeId: string, clientEphPK: string, clientNonce: string): Promise<string> {
-  return buildHmacProof(secret, "mindfs-e2ee-open", [nodeId, clientEphPK, clientNonce]);
+  return buildHmacProof(secret, "amgo-e2ee-open", [nodeId, clientEphPK, clientNonce]);
 }
 
 async function buildAcceptProof(secret: string, nodeId: string, clientEphPK: string, nodeEphPK: string, clientNonce: string, serverNonce: string): Promise<string> {
-  return buildHmacProof(secret, "mindfs-e2ee-accept", [nodeId, clientEphPK, nodeEphPK, clientNonce, serverNonce]);
+  return buildHmacProof(secret, "amgo-e2ee-accept", [nodeId, clientEphPK, nodeEphPK, clientNonce, serverNonce]);
 }
 
 async function buildHmacProof(secret: string, label: string, parts: string[]): Promise<string> {
@@ -549,7 +549,7 @@ async function buildRequestProof(key: Uint8Array, method: string, path: string, 
     false,
     ["sign"],
   );
-  const digest = await sha256Bytes(["mindfs-request-proof", method, path, ts, clientId].join("\x1f"));
+  const digest = await sha256Bytes(["amgo-request-proof", method, path, ts, clientId].join("\x1f"));
   const signature = await crypto.subtle.sign("HMAC", hmacKey, toArrayBuffer(digest));
   return encodeBase64(new Uint8Array(signature));
 }

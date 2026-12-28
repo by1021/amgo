@@ -18,7 +18,7 @@ import (
 	configpkg "amgo/server/internal/config"
 )
 
-const serviceSlugHeader = "X-MindFS-Relay-Service-Slug"
+const serviceSlugHeader = "X-amgo-Relay-Service-Slug"
 
 var serviceSlugPattern = regexp.MustCompile(`^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$`)
 

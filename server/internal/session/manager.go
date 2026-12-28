@@ -1248,7 +1248,7 @@ func (m *Manager) ExchangeLogPath(key string) string {
 	if err != nil {
 		return ""
 	}
-	return filepath.ToSlash(filepath.Join(".mindfs", path))
+	return filepath.ToSlash(filepath.Join(".amgo", path))
 }
 
 func (m *Manager) ExchangeLogAbsolutePath(key string) string {

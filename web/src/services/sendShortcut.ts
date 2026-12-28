@@ -8,7 +8,7 @@ export type SendShortcut = {
   shift: boolean;
 };
 
-export const SEND_SHORTCUT_STORAGE_KEY = "mindfs-send-shortcut";
+export const SEND_SHORTCUT_STORAGE_KEY = "amgo-send-shortcut";
 
 const MODIFIER_KEYS = new Set(["Alt", "AltGraph", "Control", "Meta", "Shift"]);
 

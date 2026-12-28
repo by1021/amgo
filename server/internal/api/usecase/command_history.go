@@ -113,7 +113,7 @@ func SearchCommandCandidates(ctx context.Context, manager *session.Manager, root
 	if limit <= 0 {
 		limit = maxCandidateItems
 	}
-	mindfsItems, err := SearchCommandSuggestions(ctx, manager, rootID, query, limit)
+	amgoItems, err := SearchCommandSuggestions(ctx, manager, rootID, query, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -135,7 +135,7 @@ func SearchCommandCandidates(ctx context.Context, manager *session.Manager, root
 			items = append(items, item)
 		}
 	}
-	appendUnique(mindfsItems)
+	appendUnique(amgoItems)
 	if len(items) < limit {
 		appendUnique(SearchSystemShellHistory(ctx, shellSpec, query, limit-len(items)))
 	}

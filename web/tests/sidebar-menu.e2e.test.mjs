@@ -119,7 +119,7 @@ for (const mobile of [false, true]) test(`sidebar categories preserve settings a
     await openMenu();
     await menu().getByRole("button", { name: "使用引导", exact: true }).click();
     assert.equal(await page.getByTestId("action").textContent(), "guide");
-    await page.evaluate(() => localStorage.setItem("mindfs-locale", "en-US"));
+    await page.evaluate(() => localStorage.setItem("amgo-locale", "en-US"));
     await page.reload();
     await openMenu();
     for (const name of ["Projects & files", "Agent management", "Sessions & input", "Appearance & layout", "Connections & notifications"]) {

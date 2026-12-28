@@ -33,7 +33,7 @@ type Process struct {
 	agentName string
 	cmd       *exec.Cmd
 	conn      *acp.ClientSideConnection
-	client    *mindfsClient
+	client    *amgoClient
 	waitCh    chan error
 	tree      processTree
 	closeMu   sync.Mutex
@@ -279,8 +279,8 @@ const (
 	UpdateTypeMessageDone  UpdateType = "message_done"
 )
 
-// mindfsClient implements acp.Client interface
-type mindfsClient struct {
+// amgoClient implements acp.Client interface
+type amgoClient struct {
 	proc *Process
 }
 
@@ -299,7 +299,7 @@ func (p *Process) getSessionUpdateHandler(sessionID string) sessionUpdateHandler
 	return session.getOnUpdate()
 }
 
-func (c *mindfsClient) SessionUpdate(ctx context.Context, params acp.SessionNotification) error {
+func (c *amgoClient) SessionUpdate(ctx context.Context, params acp.SessionNotification) error {
 	session := c.proc.getSessionByID(string(params.SessionId))
 	if session == nil {
 		return nil
@@ -348,7 +348,7 @@ func (c *mindfsClient) SessionUpdate(ctx context.Context, params acp.SessionNoti
 	return nil
 }
 
-func (c *mindfsClient) RequestPermission(ctx context.Context, params acp.RequestPermissionRequest) (acp.RequestPermissionResponse, error) {
+func (c *amgoClient) RequestPermission(ctx context.Context, params acp.RequestPermissionRequest) (acp.RequestPermissionResponse, error) {
 	// Emit a synthetic tool_call update for permission-gated operations so upper
 	// layers can track tool execution and associate file paths immediately.
 	if session := c.proc.getSessionByID(string(params.SessionId)); session != nil {
@@ -412,36 +412,36 @@ func (c *mindfsClient) RequestPermission(ctx context.Context, params acp.Request
 	}, nil
 }
 
-func (c *mindfsClient) ReadTextFile(ctx context.Context, params acp.ReadTextFileRequest) (acp.ReadTextFileResponse, error) {
+func (c *amgoClient) ReadTextFile(ctx context.Context, params acp.ReadTextFileRequest) (acp.ReadTextFileResponse, error) {
 	// Agent handles file operations itself
 	return acp.ReadTextFileResponse{Content: ""}, nil
 }
 
-func (c *mindfsClient) WriteTextFile(ctx context.Context, params acp.WriteTextFileRequest) (acp.WriteTextFileResponse, error) {
+func (c *amgoClient) WriteTextFile(ctx context.Context, params acp.WriteTextFileRequest) (acp.WriteTextFileResponse, error) {
 	return acp.WriteTextFileResponse{}, nil
 }
 
-func (c *mindfsClient) CreateTerminal(ctx context.Context, params acp.CreateTerminalRequest) (acp.CreateTerminalResponse, error) {
+func (c *amgoClient) CreateTerminal(ctx context.Context, params acp.CreateTerminalRequest) (acp.CreateTerminalResponse, error) {
 	return acp.CreateTerminalResponse{}, nil
 }
 
-func (c *mindfsClient) TerminalOutput(ctx context.Context, params acp.TerminalOutputRequest) (acp.TerminalOutputResponse, error) {
+func (c *amgoClient) TerminalOutput(ctx context.Context, params acp.TerminalOutputRequest) (acp.TerminalOutputResponse, error) {
 	return acp.TerminalOutputResponse{}, nil
 }
 
-func (c *mindfsClient) ReleaseTerminal(ctx context.Context, params acp.ReleaseTerminalRequest) (acp.ReleaseTerminalResponse, error) {
+func (c *amgoClient) ReleaseTerminal(ctx context.Context, params acp.ReleaseTerminalRequest) (acp.ReleaseTerminalResponse, error) {
 	return acp.ReleaseTerminalResponse{}, nil
 }
 
-func (c *mindfsClient) WaitForTerminalExit(ctx context.Context, params acp.WaitForTerminalExitRequest) (acp.WaitForTerminalExitResponse, error) {
+func (c *amgoClient) WaitForTerminalExit(ctx context.Context, params acp.WaitForTerminalExitRequest) (acp.WaitForTerminalExitResponse, error) {
 	return acp.WaitForTerminalExitResponse{}, nil
 }
 
-func (c *mindfsClient) KillTerminal(ctx context.Context, params acp.KillTerminalRequest) (acp.KillTerminalResponse, error) {
+func (c *amgoClient) KillTerminal(ctx context.Context, params acp.KillTerminalRequest) (acp.KillTerminalResponse, error) {
 	return acp.KillTerminalResponse{}, nil
 }
 
-func (c *mindfsClient) HandleExtensionMethod(_ context.Context, method string, params json.RawMessage) (any, error) {
+func (c *amgoClient) HandleExtensionMethod(_ context.Context, method string, params json.RawMessage) (any, error) {
 	switch method {
 	case "_qwencode/slash_command":
 		return nil, c.handleQwenSlashCommandNotification(params)
@@ -450,7 +450,7 @@ func (c *mindfsClient) HandleExtensionMethod(_ context.Context, method string, p
 	}
 }
 
-func (c *mindfsClient) handleQwenSlashCommandNotification(params json.RawMessage) error {
+func (c *amgoClient) handleQwenSlashCommandNotification(params json.RawMessage) error {
 	var notif qwenSlashCommandNotification
 	if err := json.Unmarshal(params, &notif); err != nil {
 		return acp.NewInvalidParams(map[string]any{"error": err.Error()})
@@ -533,7 +533,7 @@ func Start(ctx context.Context, agentName, command string, args []string, cwd st
 		waitCh:       make(chan error, 1),
 		tree:         tree,
 	}
-	proc.client = &mindfsClient{proc: proc}
+	proc.client = &amgoClient{proc: proc}
 	go streamProcessStderr(proc, stderr)
 	waitCh := proc.waitCh
 	go func() {
@@ -561,7 +561,7 @@ func (p *Process) Initialize(ctx context.Context) error {
 			Terminal: false,
 		},
 		ClientInfo: &acp.Implementation{
-			Name:    "mindfs",
+			Name:    "amgo",
 			Version: "1.0.0",
 		},
 	})
@@ -582,7 +582,7 @@ func (p *Process) Initialize(ctx context.Context) error {
 	return nil
 }
 
-// NewSession creates a new ACP session for the given MindFS session key.
+// NewSession creates a new ACP session for the given amgo session key.
 func (p *Process) NewSession(ctx context.Context, sessionKey, cwd string) error {
 	p.mu.Lock()
 	if _, ok := p.sessions[sessionKey]; ok {
@@ -738,7 +738,7 @@ func (p *Process) CancelCurrentTurn(sessionKey string) error {
 	})
 }
 
-// ForgetSession removes only MindFS' local bookkeeping for a session.
+// ForgetSession removes only amgo' local bookkeeping for a session.
 func (p *Process) ForgetSession(sessionKey string) {
 	p.mu.Lock()
 	if sess, ok := p.sessions[sessionKey]; ok {
@@ -833,7 +833,7 @@ func processDiagnostic(pid int) string {
 	return strings.Join(parts, " ")
 }
 
-// SessionID returns the ACP session ID for a MindFS session key.
+// SessionID returns the ACP session ID for a amgo session key.
 func (p *Process) SessionID(sessionKey string) string {
 	if sess := p.getSessionByKey(sessionKey); sess != nil {
 		return string(sess.ID)

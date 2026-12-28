@@ -16,7 +16,7 @@ func installPlatformAutoStart(exe string, args []string, logPath string) (string
 		return "", err
 	}
 	if runtime.GOOS == "darwin" {
-		path := filepath.Join(home, "Library", "LaunchAgents", "com.a9gent.mindfs.plist")
+		path := filepath.Join(home, "Library", "LaunchAgents", "com.amgo.app.plist")
 		content := launchAgentContent(exe, args, logPath)
 		if err := writeAutoStartFile(path, content, 0o644); err != nil {
 			return "", err
@@ -28,7 +28,7 @@ func installPlatformAutoStart(exe string, args []string, logPath string) (string
 	if configHome == "" {
 		configHome = filepath.Join(home, ".config")
 	}
-	unitPath := filepath.Join(configHome, "systemd", "user", "mindfs.service")
+	unitPath := filepath.Join(configHome, "systemd", "user", "amgo.service")
 	content := systemdUnitContent(exe, args)
 	if err := writeAutoStartFile(unitPath, content, 0o644); err != nil {
 		return "", err
@@ -37,7 +37,7 @@ func installPlatformAutoStart(exe string, args []string, logPath string) (string
 	if err := os.MkdirAll(wantsDir, 0o755); err != nil {
 		return "", err
 	}
-	wantsPath := filepath.Join(wantsDir, "mindfs.service")
+	wantsPath := filepath.Join(wantsDir, "amgo.service")
 	if target, linkErr := os.Readlink(wantsPath); linkErr != nil || target != unitPath {
 		if removeErr := os.Remove(wantsPath); removeErr != nil && !os.IsNotExist(removeErr) {
 			return "", removeErr
@@ -74,7 +74,7 @@ func removePlatformAutoStart() error {
 		return err
 	}
 	if runtime.GOOS == "darwin" {
-		path := filepath.Join(home, "Library", "LaunchAgents", "com.a9gent.mindfs.plist")
+		path := filepath.Join(home, "Library", "LaunchAgents", "com.amgo.app.plist")
 		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
 			return err
 		}
@@ -85,9 +85,9 @@ func removePlatformAutoStart() error {
 		configHome = filepath.Join(home, ".config")
 	}
 	paths := []string{
-		filepath.Join(configHome, "systemd", "user", "default.target.wants", "mindfs.service"),
-		filepath.Join(configHome, "systemd", "user", "mindfs.service"),
-		filepath.Join(configHome, "autostart", "mindfs.desktop"),
+		filepath.Join(configHome, "systemd", "user", "default.target.wants", "amgo.service"),
+		filepath.Join(configHome, "systemd", "user", "amgo.service"),
+		filepath.Join(configHome, "autostart", "amgo.desktop"),
 	}
 	for _, path := range paths {
 		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
@@ -110,7 +110,7 @@ func launchAgentContent(exe string, args []string, logPath string) string {
 	return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
 		"<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n" +
 		"<plist version=\"1.0\">\n<dict>\n" +
-		"  <key>Label</key><string>com.a9gent.mindfs</string>\n" +
+		"  <key>Label</key><string>com.amgo.app</string>\n" +
 		"  <key>ProgramArguments</key>\n  <array>\n" + arguments.String() + "  </array>\n" +
 		"  <key>RunAtLoad</key><true/>\n" +
 		"  <key>StandardOutPath</key><string>" + xmlEscape(logPath) + "</string>\n" +
@@ -123,7 +123,7 @@ func systemdUnitContent(exe string, args []string) string {
 	for _, arg := range append([]string{exe}, args...) {
 		parts = append(parts, systemdQuote(arg))
 	}
-	return "[Unit]\nDescription=MindFS background service\nAfter=network.target\n\n" +
+	return "[Unit]\nDescription=amgo background service\nAfter=network.target\n\n" +
 		"[Service]\nType=simple\nExecStart=" + strings.Join(parts, " ") + "\nRestart=on-failure\nRestartSec=3\n\n" +
 		"[Install]\nWantedBy=default.target\n"
 }

@@ -30,7 +30,7 @@ func TestParseClientContext(t *testing.T) {
 		},
 	}
 
-	got := parseClientContext(payload, "mindfs")
+	got := parseClientContext(payload, "amgo")
 	if got.CurrentRoot != "ignored-by-payload" {
 		t.Fatalf("unexpected current root: %q", got.CurrentRoot)
 	}

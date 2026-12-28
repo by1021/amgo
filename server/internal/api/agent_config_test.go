@@ -14,7 +14,7 @@ func TestSwitchAgentConfigClearsExistingEnvWhenBackupHasNoEnv(t *testing.T) {
 	home := t.TempDir()
 	testutil.IsolateUserDirs(t, home)
 	configPath := filepath.Join(home, "agents.json")
-	t.Setenv("MINDFS_AGENTS_CONFIG", configPath)
+	t.Setenv("amgo_AGENTS_CONFIG", configPath)
 
 	initial := agent.Config{
 		Agents: []agent.Definition{
@@ -82,7 +82,7 @@ func TestSwitchAgentConfigRestoresProviderFromBackupForCustomNamedCodexAgent(t *
 	home := t.TempDir()
 	testutil.IsolateUserDirs(t, home)
 	configPath := filepath.Join(home, "agents.json")
-	t.Setenv("MINDFS_AGENTS_CONFIG", configPath)
+	t.Setenv("amgo_AGENTS_CONFIG", configPath)
 	writeJSON(t, configPath, agent.Config{Agents: []agent.Definition{{Name: "codex-custom", Command: "codex", Protocol: agent.ProtocolCodexSDK}}})
 
 	targetPath := filepath.Join(home, ".codex", "config.toml")
@@ -142,7 +142,7 @@ func TestSwitchAgentConfigDoesNotRewriteOtherConfigTomlFiles(t *testing.T) {
 	home := t.TempDir()
 	testutil.IsolateUserDirs(t, home)
 	configPath := filepath.Join(home, "agents.json")
-	t.Setenv("MINDFS_AGENTS_CONFIG", configPath)
+	t.Setenv("amgo_AGENTS_CONFIG", configPath)
 	writeJSON(t, configPath, agent.Config{Agents: []agent.Definition{{Name: "codex", Command: "codex", Protocol: agent.ProtocolCodexSDK}}})
 
 	codexPath := filepath.Join(home, ".codex", "config.toml")

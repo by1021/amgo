@@ -3,15 +3,15 @@ import { getStoredApiBaseURL, getStoredWsBaseURL } from "./storage";
 export type NativePlatform = "web" | "android" | "harmony" | "native";
 
 type NativeRuntimeWindow = Window & {
-  __MIND_FS_NATIVE_PLATFORM__?: string;
+  __AMGO_NATIVE_PLATFORM__?: string;
   Capacitor?: {
     getPlatform?: () => string;
     isNativePlatform?: () => boolean;
   };
-  MindFSNative?: {
+  amgoNative?: {
     platform?: string;
   };
-  MindFSHarmony?: unknown;
+  amgoHarmony?: unknown;
 };
 
 export function isBrowserRuntime(): boolean {
@@ -42,15 +42,15 @@ export function getNativePlatform(): NativePlatform {
   }
 
   const win = window as NativeRuntimeWindow;
-  const injectedPlatform = String(win.__MIND_FS_NATIVE_PLATFORM__ || "").toLowerCase();
+  const injectedPlatform = String(win.__AMGO_NATIVE_PLATFORM__ || "").toLowerCase();
   if (injectedPlatform === "harmony" || injectedPlatform === "android") {
     return injectedPlatform;
   }
-  const bridgePlatform = String(win.MindFSNative?.platform || "").toLowerCase();
+  const bridgePlatform = String(win.amgoNative?.platform || "").toLowerCase();
   if (bridgePlatform === "harmony" || bridgePlatform === "android") {
     return bridgePlatform;
   }
-  if (win.MindFSHarmony) {
+  if (win.amgoHarmony) {
     return "harmony";
   }
   if (isCapacitorRuntime()) {
@@ -88,10 +88,10 @@ function readMeta(name: string): string {
 }
 
 function readStorage(key: string): string {
-  if (key === "mindfs_api_base_url") {
+  if (key === "amgo_api_base_url") {
     return sanitizeBaseURL(getStoredApiBaseURL());
   }
-  if (key === "mindfs_ws_base_url") {
+  if (key === "amgo_ws_base_url") {
     return sanitizeBaseURL(getStoredWsBaseURL());
   }
   if (!isBrowserRuntime()) {
@@ -112,7 +112,7 @@ function deriveOriginBaseURL(): string {
 }
 
 export function getApiBaseURL(): string {
-  const configured = readStorage("mindfs_api_base_url") || readMeta("mindfs-api-base-url");
+  const configured = readStorage("amgo_api_base_url") || readMeta("amgo-api-base-url");
   if (configured) {
     return configured;
   }
@@ -123,7 +123,7 @@ export function getApiBaseURL(): string {
 }
 
 export function getWsBaseURL(): string {
-  const configured = readStorage("mindfs_ws_base_url") || readMeta("mindfs-ws-base-url");
+  const configured = readStorage("amgo_ws_base_url") || readMeta("amgo-ws-base-url");
   if (configured) {
     return configured;
   }

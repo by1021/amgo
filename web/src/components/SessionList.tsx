@@ -70,7 +70,7 @@ const COLLAPSED_CHILD_SESSION_LIMIT = 3;
 const MULTI_PROJECT_VISIBLE_LIMIT = 6;
 const MAIN_SESSION_ICON_OFFSET = "2px";
 const SUB_SESSION_ICON_OFFSET = "0px";
-const PINNED_PROJECTS_STORAGE_KEY = "mindfs-pinned-session-projects";
+const PINNED_PROJECTS_STORAGE_KEY = "amgo-pinned-session-projects";
 
 type VisibleSessionRow =
   | { type: "session"; session: SessionItem }
@@ -469,7 +469,7 @@ export function SessionList({
           justifyContent: "space-between",
           padding: searchResultsMode ? "0 10px 0 4px" : "0 10px 0 2px",
           borderBottom: "1px solid var(--border-color)",
-          background: "var(--mindfs-topbar-bg, transparent)",
+          background: "var(--amgo-topbar-bg, transparent)",
           flexShrink: 0,
           boxSizing: "border-box",
         }}
@@ -527,7 +527,7 @@ export function SessionList({
             padding: "10px 12px",
             borderBottom: "1px solid var(--border-color)",
             flexShrink: 0,
-            background: "var(--mindfs-topbar-bg, transparent)",
+            background: "var(--amgo-topbar-bg, transparent)",
           }}
         >
           <div
@@ -722,7 +722,7 @@ export function SessionList({
         )}
       </div>
       <style>{`
-        @keyframes mindfs-bound-pulse {
+        @keyframes amgo-bound-pulse {
           0%, 100% { opacity: 1; box-shadow: 0 0 0 1.5px rgba(37,99,235,0.14); }
           50% { opacity: 0.18; box-shadow: 0 0 0 4px rgba(37,99,235,0.08); }
         }
@@ -1007,7 +1007,7 @@ export function MultiProjectSessionList({
           justifyContent: "space-between",
           padding: "0 10px 0 2px",
           borderBottom: "1px solid var(--border-color)",
-          background: "var(--mindfs-topbar-bg, transparent)",
+          background: "var(--amgo-topbar-bg, transparent)",
           flexShrink: 0,
           boxSizing: "border-box",
         }}
@@ -1267,7 +1267,7 @@ export function MultiProjectSessionList({
         )}
       </div>
       <style>{`
-        @keyframes mindfs-bound-pulse {
+        @keyframes amgo-bound-pulse {
           0%, 100% { opacity: 1; box-shadow: 0 0 0 1.5px rgba(37,99,235,0.14); }
           50% { opacity: 0.18; box-shadow: 0 0 0 4px rgba(37,99,235,0.08); }
         }
@@ -1790,7 +1790,7 @@ function SessionCard({
                 boxSizing: "border-box",
                 border: "1.5px solid #2563eb",
                 background: "#2563eb",
-                animation: "mindfs-bound-pulse 2.2s ease-in-out infinite",
+                animation: "amgo-bound-pulse 2.2s ease-in-out infinite",
                 boxShadow: "0 0 0 1.5px rgba(37,99,235,0.14)",
               }}
             />

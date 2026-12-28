@@ -1,6 +1,6 @@
 import type { MessageKey } from "../i18n";
 
-export const CONFIG_ARCHIVE_FORMAT = "mindfs-user-config";
+export const CONFIG_ARCHIVE_FORMAT = "amgo-user-config";
 export const CONFIG_ARCHIVE_MAX_BYTES = (32 << 20) - (64 << 10);
 
 export const CONFIG_CATEGORIES = [
@@ -37,14 +37,14 @@ export function categoryDescription(id: ConfigCategory): MessageKey { return `co
 // Only explicit preference keys may cross devices. Never copy arbitrary storage
 // prefixes: they also contain pairing secrets, access tokens and plugin grants.
 export const CONFIG_BROWSER_KEYS: Partial<Record<ConfigCategory, readonly string[]>> = {
-  appearance: ["mindfs-locale", "mindfs-appearance-mode", "mindfs-font-size-preferences", "mindfs-sidebars-swapped", "mindfs-default-main-content-view", "mindfs-tree-sort-mode", "mindfs-git-diff-side-by-side", "mindfs-markdown-outline-enabled", "mindfs-project-tree-tab"],
-  interaction: ["mindfs-send-shortcut", "mindfs-mobile-enter-key-sends", "mindfs-float-ball-gestures", "mindfs-multi-project-session-list", "mindfs-mobile-reply-info"],
-  prompts: ["mindfs-handoff-template"],
-  nodes: ["mindfs_launcher_nodes"],
-  projects: ["mindfs-pinned-session-projects", "mindfs-directory-sort-overrides", "mindfs-main-content-view", "mindfs-task-template-selection", "mindfs-task-create-worktree-pref"],
+  appearance: ["amgo-locale", "amgo-appearance-mode", "amgo-font-size-preferences", "amgo-sidebars-swapped", "amgo-default-main-content-view", "amgo-tree-sort-mode", "amgo-git-diff-side-by-side", "amgo-markdown-outline-enabled", "amgo-project-tree-tab"],
+  interaction: ["amgo-send-shortcut", "amgo-mobile-enter-key-sends", "amgo-float-ball-gestures", "amgo-multi-project-session-list", "amgo-mobile-reply-info"],
+  prompts: ["amgo-handoff-template"],
+  nodes: ["amgo_launcher_nodes"],
+  projects: ["amgo-pinned-session-projects", "amgo-directory-sort-overrides", "amgo-main-content-view", "amgo-task-template-selection", "amgo-task-create-worktree-pref"],
   // The recent-directory key is portable inside the archive, then scoped to the
   // destination node on import; unrelated nodes' history is never enumerated.
-  recent: ["mindfs-recent-dirs", "mindfs-last-root-id", "mindfs-file-scroll-positions", "mindfs-git-status-expanded", "mindfs-git-history-expanded"],
+  recent: ["amgo-recent-dirs", "amgo-last-root-id", "amgo-file-scroll-positions", "amgo-git-status-expanded", "amgo-git-history-expanded"],
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -52,13 +52,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 const enumKeys: Record<string, readonly string[]> = {
-  "mindfs-locale": ["zh-CN", "en-US"],
-  "mindfs-appearance-mode": ["dark", "light", "meadow", "moss", "system"],
-  "mindfs-default-main-content-view": ["task-kanban", "file-browser"],
-  "mindfs-tree-sort-mode": ["name-asc", "name-desc", "mtime-desc", "mtime-asc", "size-desc", "size-asc"],
-  "mindfs-project-tree-tab": ["files", "git", "worktrees", "related"],
+  "amgo-locale": ["zh-CN", "en-US"],
+  "amgo-appearance-mode": ["dark", "light", "meadow", "moss", "system"],
+  "amgo-default-main-content-view": ["task-kanban", "file-browser"],
+  "amgo-tree-sort-mode": ["name-asc", "name-desc", "mtime-desc", "mtime-asc", "size-desc", "size-asc"],
+  "amgo-project-tree-tab": ["files", "git", "worktrees", "related"],
 };
-const booleanKeys = new Set(["mindfs-sidebars-swapped", "mindfs-git-diff-side-by-side", "mindfs-markdown-outline-enabled", "mindfs-mobile-enter-key-sends", "mindfs-multi-project-session-list"]);
+const booleanKeys = new Set(["amgo-sidebars-swapped", "amgo-git-diff-side-by-side", "amgo-markdown-outline-enabled", "amgo-mobile-enter-key-sends", "amgo-multi-project-session-list"]);
 
 export function validateBrowserValue(key: string, raw: unknown): asserts raw is string | null {
   if (raw === null) return;
@@ -71,13 +71,13 @@ export function validateBrowserValue(key: string, raw: unknown): asserts raw is 
     if (raw !== "0" && raw !== "1") throw new Error(`Invalid preference: ${key}`);
     return;
   }
-  if (key === "mindfs-handoff-template" || key === "mindfs-last-root-id") return;
+  if (key === "amgo-handoff-template" || key === "amgo-last-root-id") return;
   const value: unknown = JSON.parse(raw);
-  if (key === "mindfs_launcher_nodes" || key === "mindfs-recent-dirs") {
+  if (key === "amgo_launcher_nodes" || key === "amgo-recent-dirs") {
     if (!Array.isArray(value) || value.length > 1000) throw new Error(`Invalid preference: ${key}`);
     for (const item of value) {
       if (!isRecord(item)) throw new Error(`Invalid preference: ${key}`);
-      if (key === "mindfs_launcher_nodes") {
+      if (key === "amgo_launcher_nodes") {
         if (![item.id, item.name, item.createdAt].every(v => typeof v === "string" && v.length > 0) || typeof item.url !== "string") throw new Error("Invalid launcher node");
         const url = new URL(item.url);
         if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) throw new Error("Invalid launcher node URL");
@@ -86,13 +86,13 @@ export function validateBrowserValue(key: string, raw: unknown): asserts raw is 
     return;
   }
   if (!isRecord(value)) throw new Error(`Invalid preference: ${key}`);
-  if (key === "mindfs-font-size-preferences") {
+  if (key === "amgo-font-size-preferences") {
     for (const region of ["fileSidebar", "main", "sessionSidebar"]) {
       const scale = value[region];
       if (typeof scale !== "number" || scale < 0.8 || scale > 1.4) throw new Error("Invalid font size");
     }
   }
-  if (key === "mindfs-send-shortcut" && (typeof value.key !== "string" || !["alt", "ctrl", "meta", "shift"].every(k => typeof value[k] === "boolean") || !(value.alt || value.ctrl || value.meta))) throw new Error("Invalid send shortcut");
+  if (key === "amgo-send-shortcut" && (typeof value.key !== "string" || !["alt", "ctrl", "meta", "shift"].every(k => typeof value[k] === "boolean") || !(value.alt || value.ctrl || value.meta))) throw new Error("Invalid send shortcut");
 }
 
 export function parseConfigArchive(text: string): ConfigArchive {

@@ -127,7 +127,7 @@ func TestRelayConnectionPreferenceResponseSurvivesReconnect(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		req.Header.Set("X-MindFS-Relayed", "1")
+		req.Header.Set("X-amgo-Relayed", "1")
 		if err := req.Write(stream); err != nil {
 			t.Fatal(err)
 		}

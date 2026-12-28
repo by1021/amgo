@@ -13,8 +13,8 @@ const check = (name, ok, detail) => {
   console.log(`${ok ? "✅" : "❌"} ${name} — ${detail}`);
 };
 
-const GESTURE_KEY = "mindfs-float-ball-gestures";
-const ONBOARDING_KEY = "mindfs-onboarding-state";
+const GESTURE_KEY = "amgo-float-ball-gestures";
+const ONBOARDING_KEY = "amgo-onboarding-state";
 // 新 context 首次访问会自动弹 13 步导览，遮罩会拦截全部点击/手势，必须预先标记已完成
 const dismissOnboarding = (page) =>
   page.addInitScript(([key]) => {
@@ -153,12 +153,12 @@ try {
     const themeAfter = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
     check("C ↗→触发主题循环", themeBefore !== themeAfter, `data-theme: ${JSON.stringify(themeBefore)} → ${JSON.stringify(themeAfter)}`);
     // restore
-    await page.evaluate(() => { try { localStorage.removeItem("mindfs-appearance-mode"); } catch {} });
+    await page.evaluate(() => { try { localStorage.removeItem("amgo-appearance-mode"); } catch {} });
     await page.evaluate(() => document.documentElement.removeAttribute("data-theme"));
 
     // D: ↑↓ 两段式 → fontCycle
     await dragPath(page, point, [[0, -30], [0, -62], [0, -30], [0, -2]]);
-    const fontPref = await page.evaluate(() => JSON.parse(localStorage.getItem("mindfs-font-size-preferences") || "{}").main);
+    const fontPref = await page.evaluate(() => JSON.parse(localStorage.getItem("amgo-font-size-preferences") || "{}").main);
     check("D ↑↓触发字号循环", fontPref === 1.1, `main font scale = ${fontPref} (expect 1.1)`);
 
     // E: 双击 → outlineToggle（字号循环改变了布局，必须重新取 ring 坐标）
@@ -168,12 +168,12 @@ try {
     } else {
       const freshPoint = await ringPoint(page);
       const outlineBefore = await page.evaluate(() => ({
-        pref: localStorage.getItem("mindfs-markdown-outline-enabled"),
+        pref: localStorage.getItem("amgo-markdown-outline-enabled"),
         items: document.querySelectorAll("aside.markdown-outline .markdown-outline-item").length,
       }));
       await doubleTapRing(page, freshPoint);
       const outlineAfter = await page.evaluate(() => ({
-        pref: localStorage.getItem("mindfs-markdown-outline-enabled"),
+        pref: localStorage.getItem("amgo-markdown-outline-enabled"),
         items: document.querySelectorAll("aside.markdown-outline .markdown-outline-item").length,
       }));
       const flipped = outlineBefore.pref !== outlineAfter.pref;

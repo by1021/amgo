@@ -561,7 +561,7 @@ export function DefaultListView({
           borderBottom: "1px solid var(--border-color)",
           display: "flex",
           alignItems: "center",
-          background: "var(--mindfs-topbar-bg, transparent)",
+          background: "var(--amgo-topbar-bg, transparent)",
           boxSizing: "border-box",
           zIndex: 10,
           flexShrink: 0,

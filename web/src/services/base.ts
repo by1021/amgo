@@ -25,7 +25,7 @@ function joinURL(baseURL: string, path: string): string {
 
 export function appPath(path: string): string {
   const pathname = `${relayPrefix()}${ensureLeadingSlash(path)}`;
-  // In Capacitor runtime, relative paths won't resolve to the MindFS backend.
+  // In Capacitor runtime, relative paths won't resolve to the amgo backend.
   // Return a full URL so fetch(appPath(...)) works the same as fetch(appURL(...)).
   const apiBaseURL = getApiBaseURL();
   if (apiBaseURL) {

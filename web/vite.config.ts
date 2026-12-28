@@ -47,8 +47,8 @@ function listShellBundleAssets(bundle: Record<string, BundleItem>): string[] {
 }
 
 function buildServiceWorker(precacheUrls: string[], version: string): string {
-  return `const SHELL_CACHE = "mindfs-shell-${version}";
-const RUNTIME_CACHE = "mindfs-runtime-${version}";
+  return `const SHELL_CACHE = "amgo-shell-${version}";
+const RUNTIME_CACHE = "amgo-runtime-${version}";
 const OFFLINE_URL = new URL("./offline.html", self.location.href).toString();
 const INDEX_URL = new URL("./index.html", self.location.href).toString();
 const PRECACHE_URLS = ${JSON.stringify(precacheUrls, null, 2)};
@@ -83,7 +83,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("push", (event) => {
   event.waitUntil((async () => {
     const payload = readPushPayload(event);
-    const title = payload.title || "MindFS";
+    const title = payload.title || "amgo";
     const options = {
       body: payload.body || "",
       tag: payload.tag || undefined,
@@ -125,7 +125,7 @@ function readPushPayload(event) {
   try {
     return event.data.json() || {};
   } catch {
-    return { title: "MindFS", body: event.data.text() };
+    return { title: "amgo", body: event.data.text() };
   }
 }
 
@@ -140,7 +140,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   const pathname = normalizedPathname(url.pathname);
-  if (pathname.startsWith("/mindfs-assets/")) {
+  if (pathname.startsWith("/amgo-assets/")) {
     return;
   }
   if (pathname.startsWith("/api/") || pathname === "/api" || pathname === "/ws" || pathname === "/health") {
@@ -211,7 +211,7 @@ async function handleStaticRequest(request) {
 
 function appShellHTMLPlugin() {
   return {
-    name: "mindfs-app-shell-html",
+    name: "amgo-app-shell-html",
     transformIndexHtml(html: string) {
       const pwaLinks = [
         '    <link rel="manifest" href="/manifest.webmanifest" />',
@@ -220,7 +220,7 @@ function appShellHTMLPlugin() {
       const pwaMeta = [
         '    <meta name="apple-mobile-web-app-capable" content="yes" />',
         '    <meta name="apple-mobile-web-app-status-bar-style" content="default" />',
-        '    <meta name="apple-mobile-web-app-title" content="MindFS" />',
+        '    <meta name="apple-mobile-web-app-title" content="amgo" />',
         '    <meta name="mobile-web-app-capable" content="yes" />',
       ].join("\n");
       const appShell = process.env.VITE_APP_SHELL === "1";
@@ -246,7 +246,7 @@ const PWA_ONLY_ASSETS = new Set([
 function appShellExcludeAssetsPlugin() {
   let resolvedOutDir = "";
   return {
-    name: "mindfs-app-shell-exclude-assets",
+    name: "amgo-app-shell-exclude-assets",
     apply: "build" as const,
     configResolved(config: { build: { outDir: string } }) {
       resolvedOutDir = config.build.outDir;
@@ -268,7 +268,7 @@ function appShellExcludeAssetsPlugin() {
 
 function autoPrecachePlugin() {
   return {
-    name: "mindfs-auto-precache",
+    name: "amgo-auto-precache",
     apply: "build" as const,
     generateBundle(this: { emitFile: (file: { type: "asset"; fileName: string; source: string }) => void }, _options: unknown, bundle: Record<string, BundleItem>) {
       if (process.env.VITE_APP_SHELL === "1") {

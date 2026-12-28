@@ -1,0 +1,9 @@
+sprint: "release-0-1-1"
+shipped: "2026-12-28T09:32:44.340Z"
+tree_sha: "9786ac925708726be3c5241e8e49deb2865597a6"
+review: {run: "", verdict: ""}
+final: {id: "93aa49a1a581", command: "go test ./...", kind: "test", exit: 0}
+acceptance:
+  - {id: AC1, text: "版本标记和 release notes 均指向 v0.1.1。验证: athena run --covers AC1 -- git diff --check", evidence: []}
+  - {id: AC2, text: "Go 与 Web 检查通过。验证: athena run --covers AC2 -- go test ./...", evidence: []}
+  - {id: AC3, text: "GitHub main 与 v0.1.1 release/tag 同步完成，或准确记录阻断发布的环境前置条件。验证: athena run --covers AC3 -- git ls-remote --tags origin refs/tags/v0.1.1", evidence: []}

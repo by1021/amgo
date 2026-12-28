@@ -42,7 +42,7 @@
 .file-code-editor .cm-editor { height: 100%; color: var(--text-primary); background: var(--panel-bg, transparent); }
 .file-code-editor .cm-editor.cm-focused { outline: none; }
 .file-code-editor .cm-scroller { overflow: auto; font-family: Menlo, Monaco, "Courier New", monospace; font-size: 13px; line-height: 20px; }
-.mindfs-font-scale-region .file-code-editor .cm-scroller { font-size: calc(13px * var(--mindfs-font-scale, 1)); }
+.amgo-font-scale-region .file-code-editor .cm-scroller { font-size: calc(13px * var(--amgo-font-scale, 1)); }
 .file-code-editor .cm-content { padding: 16px 0; caret-color: var(--text-primary); }
 .file-code-editor .cm-line { padding: 0 16px 0 12px; }
 .file-code-editor .cm-gutters { background: var(--panel-bg); color: var(--text-secondary); border-right: 1px solid var(--border-color); }

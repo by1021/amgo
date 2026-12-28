@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#f3f4f6" />
     <script>
       (function () {
-        var key = "mindfs-appearance-mode";
+        var key = "amgo-appearance-mode";
         var mode = "system";
         try {
           var stored = window.localStorage && window.localStorage.getItem(key);
@@ -64,7 +64,7 @@
           if (parsed.origin !== window.location.origin) {
             return false;
           }
-          return /^\/(?:n\/[^/]+\/)?(?:mindfs-assets|assets)\/index-[^/]+\.(?:js|css)$/i.test(parsed.pathname);
+          return /^\/(?:n\/[^/]+\/)?(?:amgo-assets|assets)\/index-[^/]+\.(?:js|css)$/i.test(parsed.pathname);
         }
         function showNotice() {
           if (shown || !isRelayNodePage()) {

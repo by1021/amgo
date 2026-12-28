@@ -53,8 +53,8 @@ test("IME overlay keeps the drawer and last user inline editor inside the resize
     // shrinking innerHeight/vh. Replay that contract, including dismissal.
     for (const height of [400, 500, 844]) {
       await page.evaluate((height) => {
-        document.documentElement.style.setProperty("--mindfs-viewport-height", `${height}px`);
-        window.dispatchEvent(new Event("mindfs:safe-area-updated"));
+        document.documentElement.style.setProperty("--amgo-viewport-height", `${height}px`);
+        window.dispatchEvent(new Event("amgo:safe-area-updated"));
       }, height);
       await page.waitForTimeout(400); // BottomSheet's 300ms layout transition.
       const state = await geometry(page);
@@ -67,8 +67,8 @@ test("IME overlay keeps the drawer and last user inline editor inside the resize
     // Also cover a WebView that resizes the layout viewport for its IME.
     await page.setViewportSize({ width: 390, height: 400 });
     await page.evaluate(() => {
-      document.documentElement.style.removeProperty("--mindfs-viewport-height");
-      window.dispatchEvent(new Event("mindfs:safe-area-updated"));
+      document.documentElement.style.removeProperty("--amgo-viewport-height");
+      window.dispatchEvent(new Event("amgo:safe-area-updated"));
     });
     await page.waitForTimeout(400);
     const state = await geometry(page);

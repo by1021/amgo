@@ -1,17 +1,86 @@
 # amgo
 
-amgo 是自托管的远程 Agent 工作台：在服务器上运行 Agent，从浏览器/PWA 等设备连接并管理会话。本仓库以 Go 版 MindFS 为代码基础，正在逐步改造为 amgo。
+**自托管的编程 Agent 工作台。** 在本机或服务器运行 amgo，通过浏览器或已安装的 PWA 管理项目、Agent 会话、文件和任务。
 
-## 当前开发基线
+> 项目仍在积极开发中。将服务部署到本机以外前，请先了解下方功能与网络安全说明。
 
-- Go 后端与 CLI；Web/PWA 使用现有 React + TypeScript。
-- 复用 MindFS 的 Agent 会话与协议基础。
-- amgo 专属的远程 Host、供应商适配器和部署流程按路线图逐步交付。
-- 现有 MindFS 项目元数据暂时兼容；开发阶段不自动迁移或删除用户数据。
+## 功能
 
-## 开发
+- Go 服务端和命令行程序，内置 Web 界面。
+- 项目与会话视图、Agent 流式交互、文件浏览/编辑和任务管理。
+- 默认本机运行；可按需启用网络访问与 TLS。
+- 提供 Windows、Linux、macOS 安装/服务流程；源码中包含 Android 与 Harmony 客户端壳。
 
-依赖：Go 1.25 或更新版本、Node.js 和 npm。
+Agent 是否可用取决于本机安装的 Agent 工具及其配置。amgo 不捆绑第三方 Agent 可执行文件或凭据。
+
+## 快速开始
+
+### Windows
+
+为当前用户安装最新已发布版本（支持 Windows x64 与 ARM64）：
+
+```powershell
+irm https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.ps1 | iex
+```
+
+然后启动或查看服务：
+
+```powershell
+amgo
+amgo --status
+```
+
+如需固定版本、自定义安装目录或卸载，请先下载脚本，再按需执行：
+
+```powershell
+$installer = Join-Path $env:TEMP 'amgo-install.ps1'
+irm https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.ps1 -OutFile $installer
+& $installer -Version 'vX.Y.Z'
+# 或：& $installer -Prefix 'D:\Tools\amgo'
+# 卸载：& $installer -Uninstall
+# 同时删除用户级配置/日志：& $installer -Uninstall -Purge
+```
+
+`-Purge` 会删除用户级配置和日志，项目 `.amgo` 数据会保留。
+
+### Linux 和 macOS
+
+安装最新已发布版本：
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.sh | bash
+```
+
+可通过 `--version VERSION` 固定版本，并用 `--prefix DIR` 指定安装目录：
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.sh | bash -s -- --version vX.Y.Z --prefix "$HOME/.local"
+```
+
+运行 `amgo` 启动服务，运行 `amgo --status` 查看状态。安装器支持的系统和架构以 Release 实际提供的构建产物为准。
+
+### 从源码构建运行
+
+依赖：Go 1.25+、Node.js 和 npm。
+
+```sh
+make build
+./amgo --foreground
+```
+
+默认仅监听 `127.0.0.1:7331`。后台服务可用 `./amgo --status`、`./amgo --restart` 和 `./amgo --stop` 管理；运行 `./amgo --autostart` 可为当前用户注册开机/登录启动。
+
+## 网络与安全
+
+本机使用时建议保留默认回环监听。要从其他设备访问，可通过 SSH 本地转发：
+
+```sh
+ssh -L 7331:127.0.0.1:7331 USER@SERVER
+```
+
+然后在客户端打开 `http://127.0.0.1:7331`。若要直接开放网络访问，请谨慎配置监听地址和防火墙。`./amgo --addr 0.0.0.0:7331 --tls` 可启用 TLS；未提供证书时 amgo 会生成自签名证书，客户端默认不会信任该证书。不要把未加密的监听端口暴露给不可信网络。
+
+## 构建、测试与开发
 
 ```sh
 npm --prefix web ci
@@ -21,80 +90,7 @@ go test ./...
 go build -o amgo ./cli/cmd
 ```
 
-本地可用 `go run ./cli/cmd -foreground` 或 `make dev` 启动。
-
-## 部署
-
-### Windows Release 安装（PowerShell）
-
-PowerShell 一行安装（默认安装到 `%LOCALAPPDATA%\Programs\amgo`，并加入当前用户 PATH；不需要 Go、Node.js 或管理员权限）：
-
-```powershell
-irm https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.ps1 | iex
-```
-
-固定版本、安装其他 fork 或卸载时，先下载脚本；下面的操作按需**单独执行**：
-
-```powershell
-$installer = Join-Path $env:TEMP 'amgo-install.ps1'
-irm https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.ps1 -OutFile $installer
-```
-
-```powershell
-# 固定安装版本
-& $installer -Version '0.1.0'
-```
-
-```powershell
-# 安装其他 fork 的指定版本
-& $installer -Repo 'OWNER/REPO' -Version 'vX.Y.Z'
-```
-
-```powershell
-# 普通卸载（保留用户级配置/日志）
-& $installer -Uninstall
-```
-
-```powershell
-# 完全卸载（也删除用户级配置/日志）
-& $installer -Uninstall -Purge
-```
-
-卸载后可清理下载的脚本：`Remove-Item $installer -ErrorAction SilentlyContinue`。
-
-安装器支持 Windows x64 与 ARM64。安装完成后**新开的** PowerShell/终端会自动读取 PATH；当前终端也会更新。启动并查看服务状态：
-
-```powershell
-amgo
-amgo --status
-```
-
-卸载默认保留用户配置和项目数据；`-Purge` 只删除用户级配置/日志，不删除项目中的 `.amgo` 目录。自定义安装目录可用 `-Prefix 'D:\Tools\amgo'`；卸载时传入相同 `-Prefix`。
-
-### Linux/macOS
-
-### 从源码构建并运行
-
-需要 Go 1.25+、Node.js 和 npm。构建 Web 静态资源与 CLI：
-
-```sh
-make build
-./amgo --foreground
-```
-
-默认监听 `127.0.0.1:7331`，适合本机访问。也可省略 `--foreground` 以后台服务方式启动；首次启动后用以下命令查看或管理服务：
-
-```sh
-./amgo --status
-./amgo --restart
-./amgo --stop
-```
-
-若希望当前用户登录时自动启动，可运行 `./amgo --autostart`。要通过其他设备访问，优先使用 SSH 本地转发（在客户端执行 `ssh -L 7331:127.0.0.1:7331 USER@SERVER`，然后打开 `http://127.0.0.1:7331`）。直接监听网卡时需自行配置防火墙；可用 `./amgo --addr 0.0.0.0:7331 --tls` 启用 HTTPS（未提供证书时使用自动生成的自签名证书，浏览器会提示证书不受信任）。不要将未加 TLS 的端口暴露到不可信网络。
-
-### 安装当前源码
-
-在当前源码目录下执行以下命令，将 CLI 和 Web 静态资源安装到 `~/.local`：
+`make build` 会构建 Web 静态资源和 Go 可执行文件；`make dev` 启动本地开发应用。将当前源码安装到 `~/.local`：
 
 ```sh
 make install PREFIX="$HOME/.local"
@@ -102,29 +98,12 @@ export PATH="$HOME/.local/bin:$PATH"
 amgo --foreground
 ```
 
-可用 `amgo --status` 查看后台服务状态。安装目标需要 Go 1.25+、Node.js 和 npm，并会先构建 Web 静态资源。
+Android 发布签名信息不会写入仓库。构建签名 APK 前设置 `AMGO_RELEASE_STORE_FILE`、`AMGO_RELEASE_STORE_PASSWORD`、`AMGO_RELEASE_KEY_ALIAS`、`AMGO_RELEASE_KEY_PASSWORD`，也可使用对应 Gradle 属性；未配置时 release 变体为未签名 APK。
 
-### 从已有 GitHub Release 安装
+## 数据与配置
 
-安装最新已发布版本只需一条命令：
+应用设置和运行状态保存在当前用户的应用数据目录，项目级状态位于 `.amgo`。默认卸载会保留用户数据；使用安装脚本的清理选项前，请先确认其删除范围。
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.sh | bash
-# 固定安装 0.1.0，或自定义安装目录
-curl -fsSL https://raw.githubusercontent.com/by1021/amgo/main/scripts/install.sh | bash -s -- --version 0.1.0 --prefix "$HOME/.local"
-```
+## 许可
 
-若安装其他 fork，可将 `AMGO_REPO` 设置为 `OWNER/REPO` 覆盖默认仓库 `by1021/amgo`：
-
-```sh
-AMGO_REPO=OWNER/REPO bash scripts/install.sh
-AMGO_REPO=OWNER/REPO bash scripts/install.sh --version vX.Y.Z --prefix "$HOME/.local"
-```
-
-安装后运行 `amgo` 启动，或运行 `amgo --status` 检查状态。卸载二进制与程序文件可执行 `bash scripts/install.sh --prefix "$HOME/.local" --uninstall`；默认保留用户配置和状态。确认要一并删除用户级配置/日志时再追加 `--purge`。项目目录中的 `.amgo` 数据不会被该选项删除。
-
-英文说明见 [`README.md`](README.md)；本文件是安装步骤的完整主说明。
-
-## 上游与许可
-
-初始代码基线及外部设计参考见 [`docs/upstreams.md`](docs/upstreams.md)。源自 MindFS 的代码遵循 AGPL-3.0；详见 [`LICENSE`](LICENSE) 与 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
+amgo 使用 GNU Affero 通用公共许可证第 3 版（AGPL-3.0）发布。许可证及归属信息见 [`LICENSE`](LICENSE) 和 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。

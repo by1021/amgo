@@ -10,7 +10,8 @@ import (
 	"strings"
 )
 
-const homeMetaIdentityFile = ".mindfs-project.json"
+const homeMetaIdentityFile = ".amgo-project.json"
+const legacyHomeMetaIdentityFile = ".mindfs-project.json"
 
 type homeMetaIdentity struct {
 	RootPath string `json:"root_path"`
@@ -57,6 +58,13 @@ func (r RootInfo) ensureHomeMetaIdentity() error {
 	}
 	identityPath := filepath.Join(metaDir, homeMetaIdentityFile)
 	payload, err := os.ReadFile(identityPath)
+	if os.IsNotExist(err) {
+		legacyIdentityPath := filepath.Join(metaDir, legacyHomeMetaIdentityFile)
+		legacyPayload, legacyErr := os.ReadFile(legacyIdentityPath)
+		if legacyErr == nil {
+			payload, err = legacyPayload, nil
+		}
+	}
 	if err == nil {
 		var identity homeMetaIdentity
 		if json.Unmarshal(payload, &identity) != nil || !sameProjectIdentityPath(identity.RootPath, r.RootPath) {
@@ -107,7 +115,7 @@ func (r RootInfo) ensureHomeMetaIdentity() error {
 }
 
 // MetaLocationForNewRoot applies the add-time precedence rule: an existing
-// project-local .mindfs directory always wins over the user's default.
+// project-local .amgo directory always wins over the user's default.
 func MetaLocationForNewRoot(rootPath, preferred string) (string, error) {
 	preferred, err := NormalizeMetaLocation(preferred)
 	if err != nil {
@@ -121,12 +129,18 @@ func MetaLocationForNewRoot(rootPath, preferred string) (string, error) {
 			return "", statErr
 		}
 		if !info.IsDir() {
-			return "", errors.New("project .mindfs path is not a directory")
+			return "", errors.New("project .amgo path is not a directory")
 		}
 		return MetaLocationProject, nil
 	}
 	if !os.IsNotExist(lstatErr) {
 		return "", lstatErr
+	}
+	legacyLocal := filepath.Join(filepath.Clean(rootPath), legacyMetaDirName)
+	if _, legacyErr := os.Lstat(legacyLocal); legacyErr == nil {
+		return MetaLocationProject, nil
+	} else if !os.IsNotExist(legacyErr) {
+		return "", legacyErr
 	}
 	rootID := filepath.Base(filepath.Clean(rootPath))
 	homeDir, homeErr := homeMetaDir(rootID)
@@ -137,6 +151,12 @@ func MetaLocationForNewRoot(rootPath, preferred string) (string, error) {
 		return preferred, nil
 	}
 	identityPayload, identityErr := os.ReadFile(filepath.Join(homeDir, homeMetaIdentityFile))
+	if os.IsNotExist(identityErr) {
+		legacyDir, legacyDirErr := legacyHomeMetaDir(rootID)
+		if legacyDirErr == nil {
+			identityPayload, identityErr = os.ReadFile(filepath.Join(legacyDir, legacyHomeMetaIdentityFile))
+		}
+	}
 	if identityErr == nil {
 		var identity homeMetaIdentity
 		if json.Unmarshal(identityPayload, &identity) == nil && sameProjectIdentityPath(identity.RootPath, rootPath) {
@@ -173,6 +193,9 @@ func renameHomeMeta(old RootInfo, nextID, nextRootPath string) (func(), error) {
 		}
 	}
 	identityPath := filepath.Join(nextDir, homeMetaIdentityFile)
+	if _, err := os.Stat(identityPath); os.IsNotExist(err) {
+		identityPath = filepath.Join(nextDir, legacyHomeMetaIdentityFile)
+	}
 	previous, err := os.ReadFile(identityPath)
 	if err != nil {
 		if oldDir != nextDir {

@@ -241,7 +241,7 @@ export async function scanPluginSources(rootId: string, rootPath = ""): Promise<
   let treePayload: any;
   try {
     treePayload = await protectedJSON<any>(
-      appURL("/api/tree", new URLSearchParams({ root: rootId, dir: ".mindfs/plugins" })),
+      appURL("/api/tree", new URLSearchParams({ root: rootId, dir: ".amgo/plugins" })),
     );
   } catch {
     return { rootPath, plugins: [] };

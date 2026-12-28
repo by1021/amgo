@@ -22,7 +22,7 @@ import (
 func newConfigTransferTestHandler(t *testing.T) (*HTTPHandler, string) {
 	t.Helper()
 	testutil.IsolateUserDirs(t, t.TempDir())
-	t.Setenv("MINDFS_AGENTS_CONFIG", "")
+	t.Setenv("amgo_AGENTS_CONFIG", "")
 	dir, err := configpkg.AmgoConfigDir()
 	if err != nil {
 		t.Fatal(err)

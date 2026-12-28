@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.mindfs.app',
-  appName: 'MindFS',
+  appId: 'com.amgo.app',
+  appName: 'amgo',
   webDir: 'app/src/main/assets/public',
   bundledWebRuntime: false,
   server: {

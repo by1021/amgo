@@ -23,7 +23,7 @@ const (
 const relayDirectTimeout = 5 * time.Second
 
 // Auto starts directly and remembers a successful proxy fallback until the mode
-// changes or MindFS restarts. HTTP requests and WebSockets share this decision.
+// changes or amgo restarts. HTTP requests and WebSockets share this decision.
 type relayNetwork struct{ state atomic.Uint32 }
 
 func networkMode(mode string) uint32 {
