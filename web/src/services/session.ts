@@ -294,18 +294,14 @@ export type FetchExternalSessionsOptions = {
   limit?: number;
 };
 
-type PendingMessage = {
-  id: string;
-  message: Record<string, unknown>;
-};
-
 class SessionService {
   private ws: WebSocket | null = null;
   private handlers = new Map<string, Set<SessionEventHandler>>();
   private pendingStreams = new Map<string, StreamEvent[]>();
   private activeStreams = new Set<string>();
   private eventCursors = new Map<string, string>();
-  private pendingMessages = new Map<string, PendingMessage>();
+  // A lost ACK is not evidence of a failed send. Keep IDs, never replay payloads.
+  private pendingRequests = new Set<string>();
   private listeners = new Set<(event: SessionServiceEvent) => void>();
   private reconnectTimer: number | null = null;
   private connectTimeoutTimer: number | null = null;
@@ -359,7 +355,7 @@ class SessionService {
   }
 
   private async buildWSUrl(): Promise<string> {
-    const params = new URLSearchParams({ client_id: this.clientId });
+    const params = new URLSearchParams({ client_id: e2eeService.currentClientId() });
     const proofTarget = wsURL("/ws", params);
     if (e2eeService.isRequired()) {
       const proofParams = await e2eeService.wsProofParams("GET", proofTarget);
@@ -406,6 +402,10 @@ class SessionService {
       target = await this.buildWSUrl();
     } catch (err) {
       this.openingSocket = false;
+      if (err instanceof Error && (err.message === "e2ee_device_revoked" || err.message === "e2ee_secret_missing")) {
+        this.disconnect();
+        return;
+      }
       console.error("[Session] Failed to prepare WebSocket proof:", err);
       this.emit({ type: "ws.closed", payload: { code: 0, reason: "e2ee_proof_failed", was_clean: false } });
       this.scheduleReconnect();
@@ -442,7 +442,6 @@ class SessionService {
           console.error("[Session] Failed to open E2EE session:", err);
         });
       }
-      this.resendPendingMessages();
     };
 
     ws.onmessage = (event) => {
@@ -452,7 +451,7 @@ class SessionService {
       void (async () => {
         try {
           const msg = await this.parseWSMessage(event.data);
-          if (!msg) {
+          if (this.ws !== ws || !msg) {
             return;
           }
           this.handleMessage(msg);
@@ -474,6 +473,16 @@ class SessionService {
           was_clean: event.wasClean,
         },
       });
+      if (event.code === 4003 && event.reason === "e2ee_device_revoked") {
+        this.disconnect();
+        e2eeService.handleServerError(event.reason);
+        return;
+      }
+      if (event.code === 1006 && e2eeService.isRequired()) {
+        // A rejected handshake has no readable HTTP status in the browser.
+        // Bootstrap a fresh transport before retrying the socket.
+        e2eeService.clearSession({ silent: true });
+      }
       this.fastReconnectUntil = Date.now() + this.fastReconnectWindowMs;
       this.scheduleReconnect();
     };
@@ -493,6 +502,7 @@ class SessionService {
     this.consecutiveProbeFailures = 0;
     this.closeSocket();
     this.contextCache.clear();
+    this.pendingRequests.clear();
   }
 
   private clearReconnectTimer() {
@@ -692,19 +702,19 @@ class SessionService {
       return;
     }
     const sessionKey = payload.session_key as string;
-    if (type === "session.accepted") {
-      const requestId =
-        typeof payload.request_id === "string"
-          ? payload.request_id
-          : typeof msg.id === "string"
-            ? msg.id
-            : "";
-      if (requestId) {
-        this.pendingMessages.delete(requestId);
+    if (type === "session.accepted" || type === "session.error" ||
+        type === "session.done" || type === "session.slash_command.done") {
+      const requestId = payload.request_id || msg.id;
+      if (typeof requestId === "string" && requestId) {
+        this.pendingRequests.delete(requestId);
+        payload.request_id = requestId;
       }
-    } else if (type === "session.error" && typeof msg.id === "string") {
-      this.pendingMessages.delete(msg.id);
-      payload.request_id = msg.id;
+    }
+    // A retried request may belong to a previous turn. Only session.ready
+    // replay and live completion can end the stream or reset its cursor.
+    if (type === "session.done" && payload.receipt_only === true) {
+      this.emit({ type: "session.request.done", sessionKey, payload });
+      return;
     }
     this.emitDecrypted(type, sessionKey, payload, msg);
   }
@@ -832,12 +842,14 @@ class SessionService {
     if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
       return false;
     }
+    const socket = this.ws;
     let serialized = JSON.stringify(message);
     if (e2eeService.isRequired()) {
       await e2eeService.ensureSession();
       serialized = await e2eeService.encodeWSMessage(message);
     }
-    this.ws.send(serialized);
+    if (socket !== this.ws || socket.readyState !== WebSocket.OPEN) return false;
+    socket.send(serialized);
     return true;
   }
 
@@ -974,8 +986,7 @@ class SessionService {
       },
     };
 
-    this.pendingMessages.set(requestId, { id: requestId, message: msg });
-    return this.sendWSMessage(msg);
+    return this.sendSubmission(msg);
   }
 
   async setPlanMode(
@@ -1032,18 +1043,23 @@ class SessionService {
         fast_service: fastService,
       },
     };
-    this.pendingMessages.set(requestId, { id: requestId, message: msg });
-    return this.sendWSMessage(msg);
+    return this.sendSubmission(msg);
   }
 
-  private resendPendingMessages() {
-    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
-      return;
-    }
-    for (const pending of this.pendingMessages.values()) {
-      void this.sendWSMessage(pending.message).catch((err) => {
-        console.error("[Session] Failed to resend message:", err);
-      });
+  isRequestPending(requestId: string): boolean {
+    return this.pendingRequests.has(requestId);
+  }
+
+  private async sendSubmission(message: { id: string; type: string; payload: object }) {
+    // Register before sending: an ACK can arrive before the promise resolves.
+    const alreadyPending = this.pendingRequests.has(message.id);
+    this.pendingRequests.add(message.id);
+    let sent = false;
+    try {
+      sent = await this.sendWSMessage(message);
+      return sent;
+    } finally {
+      if (!sent && !alreadyPending) this.pendingRequests.delete(message.id);
     }
   }
 

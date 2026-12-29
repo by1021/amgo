@@ -15,8 +15,8 @@ items:
     done: {"after":"","review":"9778dc50-312b-4186-bf46-159d4e97b772"}
   - slug: host-agent-connectors
     title: "常驻 Host、远程会话生命周期与 Codex/Claude/Pi/DSH 连接器"
-    status: pending
-    sprint: ""
+    status: "done"
+    sprint: "host-agent-connectors"
     path: System
     depends_on: [platform-host-contract]
     write_set: ["Agent Host", "连接器", "会话事件与恢复"]
@@ -26,10 +26,12 @@ items:
       - "AC3：客户端断线后 Host 保持会话；重连能回放稳定事件并继续接收后续事件。"
       - "AC4：任务取消和用户插话行为按连接器能力正确实现；未知提交结果不自动重发。"
       - "AC5：DSH ACP 适配可由 amgo 自动初始化/诊断，无需用户手写 ACP 命令或配置文件。"
+    deferred: {"reason":"paused","resume_when":"完成 Host supervisor、四 Agent fixture 会话、WS request-ID 幂等与 capability-aware cancel/interrupt/permission 后恢复"}
+    done: {"after":"f198c8f","review":"21a6047f-6a12-471c-8c28-91f54fc77606"}
   - slug: web-remote-workbench
     title: "浏览器/PWA 配对、项目和远程 Agent 工作台"
-    status: pending
-    sprint: ""
+    status: "done"
+    sprint: "web-remote-workbench"
     path: System
     depends_on: [host-agent-connectors]
     write_set: ["Web/PWA", "远程 API/WS", "设备配对"]
@@ -38,6 +40,7 @@ items:
       - "AC2：用户能选择项目/工作目录、创建会话、查看流式内容、输入消息、取消和处理权限请求。"
       - "AC3：断网、刷新和浏览器重启后可找回 Host 会话，不重复发送未确认消息。"
       - "AC4：可撤销单设备凭据；未经配对设备无法读取项目、会话和文件。"
+    done: {"after":"f198c8f","review":"ef862a27-ebdf-4a41-9c9d-bf12d0981b98"}
   - slug: provider-profiles
     title: "Provider 档案、Agent 原生配置适配与安全回滚"
     status: pending

@@ -4,11 +4,31 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"errors"
+	"sort"
+	"strings"
 	"sync"
 	"time"
 )
 
+var ErrDeviceRevoked = errors.New("e2ee_device_revoked")
+
+// DeviceID groups independent browser page transports without changing legacy IDs.
+func DeviceID(clientID string) string {
+	if strings.HasPrefix(clientID, "web-device-") {
+		device, _, _ := strings.Cut(clientID, ".")
+		return device
+	}
+	return clientID
+}
+
 const idleTTL = 24 * time.Hour
+
+type ClientInfo struct {
+	ClientID   string    `json:"client_id"`
+	CreatedAt  time.Time `json:"created_at"`
+	LastSeenAt time.Time `json:"last_seen_at"`
+	Active     bool      `json:"active"`
+}
 
 type Session struct {
 	ID         string
@@ -23,6 +43,7 @@ type Manager struct {
 	cfg       Config
 	sessions  map[string]*Session
 	clientIDs map[string]string
+	revoked   map[string]struct{}
 }
 
 func NewManager(cfg Config) *Manager {
@@ -30,6 +51,7 @@ func NewManager(cfg Config) *Manager {
 		cfg:       cfg,
 		sessions:  map[string]*Session{},
 		clientIDs: map[string]string{},
+		revoked:   map[string]struct{}{},
 	}
 }
 
@@ -71,13 +93,81 @@ func (m *Manager) OpenSessionForClient(clientID string, key DerivedKey) (*Sessio
 		LastSeenAt: now,
 	}
 	m.mu.Lock()
+	defer m.mu.Unlock()
+	if _, revoked := m.revoked[DeviceID(clientID)]; revoked {
+		zeroBytes(sess.Key)
+		return nil, ErrDeviceRevoked
+	}
 	if previousID := m.clientIDs[clientID]; previousID != "" {
 		m.removeSessionLocked(previousID)
 	}
 	m.sessions[sess.ID] = sess
 	m.clientIDs[clientID] = sess.ID
-	m.mu.Unlock()
 	return cloneSession(sess), nil
+}
+
+// ListClients returns only non-secret pairing metadata. Expired sessions are
+// removed before the snapshot so the workbench never exposes stale devices.
+func (m *Manager) ListClients() []ClientInfo {
+	if m == nil || !m.Enabled() {
+		return nil
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	devices := make(map[string]ClientInfo)
+	for clientID, sessionID := range m.clientIDs {
+		sess := m.sessions[sessionID]
+		if sess == nil || expiredLocked(sess) {
+			if sess != nil {
+				m.removeSessionLocked(sessionID)
+			}
+			delete(m.clientIDs, clientID)
+			continue
+		}
+		id := DeviceID(clientID)
+		info := devices[id]
+		if info.CreatedAt.IsZero() || sess.CreatedAt.Before(info.CreatedAt) {
+			info.CreatedAt = sess.CreatedAt
+		}
+		if sess.LastSeenAt.After(info.LastSeenAt) {
+			info.LastSeenAt = sess.LastSeenAt
+		}
+		info.ClientID, info.Active = id, true
+		devices[id] = info
+	}
+	out := make([]ClientInfo, 0, len(devices))
+	for _, info := range devices {
+		out = append(out, info)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].ClientID < out[j].ClientID })
+	return out
+}
+
+// RevokeClient invalidates the transport key and client binding atomically.
+func (m *Manager) RevokeClient(clientID string) bool {
+	if m == nil {
+		return false
+	}
+	clientID = strings.TrimSpace(clientID)
+	if clientID == "" {
+		return false
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	device := DeviceID(clientID)
+	found := false
+	for id, sessionID := range m.clientIDs {
+		if DeviceID(id) == device {
+			delete(m.clientIDs, id)
+			m.removeSessionLocked(sessionID)
+			found = true
+		}
+	}
+	if found {
+		// Like session bindings, revocations live for the lifetime of this manager.
+		m.revoked[device] = struct{}{}
+	}
+	return found
 }
 
 func (m *Manager) SessionForClient(clientID string) (*Session, error) {

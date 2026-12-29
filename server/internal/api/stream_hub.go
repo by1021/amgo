@@ -20,6 +20,7 @@ import (
 )
 
 type StreamHub struct {
+	requests        requestBook
 	mu              sync.RWMutex
 	e2eeManager     *e2ee.Manager
 	clients         map[string]*websocket.Conn
@@ -97,8 +98,9 @@ type PendingSessionSnapshot struct {
 }
 
 type replayStep struct {
-	events []StreamEvent
-	live   bool
+	completed *CompletedSessionState
+	events    []StreamEvent
+	live      bool
 }
 
 func blank(value string) bool {
@@ -269,6 +271,10 @@ func (h *StreamHub) RegisterClient(clientID string, conn *websocket.Conn) *webso
 	}
 	h.mu.Lock()
 	previous := h.clients[clientID]
+	if previous != nil && previous != conn {
+		// A replacement must supply its own cursor before receiving live data.
+		h.unbindClientLocked(clientID)
+	}
 	h.clients[clientID] = conn
 	if _, ok := h.connLocks[conn]; !ok {
 		h.connLocks[conn] = &sync.Mutex{}
@@ -278,6 +284,31 @@ func (h *StreamHub) RegisterClient(clientID string, conn *websocket.Conn) *webso
 		return nil
 	}
 	return previous
+}
+
+// DisconnectClient closes and unregisters every live socket for a revoked device.
+func (h *StreamHub) DisconnectClient(clientID string) {
+	if blank(clientID) {
+		return
+	}
+	device := e2ee.DeviceID(clientID)
+	var sockets []*websocket.Conn
+	h.mu.Lock()
+	for id, conn := range h.clients {
+		if e2ee.DeviceID(id) != device {
+			continue
+		}
+		delete(h.clients, id)
+		h.unbindClientLocked(id)
+		delete(h.connLocks, conn)
+		sockets = append(sockets, conn)
+	}
+	h.mu.Unlock()
+	deadline := time.Now().Add(time.Second)
+	for _, conn := range sockets {
+		_ = conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(4003, e2ee.ErrDeviceRevoked.Error()), deadline)
+		_ = conn.Close()
+	}
 }
 
 func (h *StreamHub) UnregisterClient(clientID string, conn *websocket.Conn) {
@@ -292,6 +323,10 @@ func (h *StreamHub) UnregisterClient(clientID string, conn *websocket.Conn) {
 		return
 	}
 	delete(h.clients, clientID)
+	h.unbindClientLocked(clientID)
+}
+
+func (h *StreamHub) unbindClientLocked(clientID string) {
 	for sessionKey, clientSet := range h.sessionClients {
 		delete(clientSet, clientID)
 		if len(clientSet) == 0 {
@@ -304,11 +339,22 @@ func (h *StreamHub) UnregisterClient(clientID string, conn *websocket.Conn) {
 }
 
 func (h *StreamHub) BindSessionClient(sessionKey, clientID string) {
+	h.bindSocket(sessionKey, clientID, nil)
+}
+
+func (h *StreamHub) bindSocket(sessionKey, clientID string, conn *websocket.Conn) {
 	if blank(sessionKey) || blank(clientID) {
 		return
 	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	if conn != nil && h.clients[clientID] != conn {
+		return
+	}
+	h.bindSessionClientLocked(sessionKey, clientID)
+}
+
+func (h *StreamHub) bindSessionClientLocked(sessionKey, clientID string) {
 	if _, ok := h.clients[clientID]; !ok {
 		return
 	}
@@ -326,21 +372,31 @@ func (h *StreamHub) GetSessionClientIDs(sessionKey string, liveOnly bool) []stri
 	}
 	h.mu.RLock()
 	defer h.mu.RUnlock()
-	clientSet := h.sessionClients[sessionKey]
-	if len(clientSet) == 0 {
-		return nil
+	clients := h.sessionSocketsLocked(sessionKey, liveOnly)
+	ids := make([]string, 0, len(clients))
+	for id := range clients {
+		ids = append(ids, id)
 	}
-	out := make([]string, 0, len(clientSet))
-	for clientID := range clientSet {
-		if h.clients[clientID] == nil {
-			continue
+	return ids
+}
+
+// Snapshot the socket as well as the ID. Looking it up again after unlock
+// could send the old socket's live event to its replacement before ready.
+func (h *StreamHub) sessionSocketsLocked(sessionKey string, liveOnly bool) map[string]*websocket.Conn {
+	members := h.sessionClients[sessionKey]
+	out := make(map[string]*websocket.Conn, len(members))
+	for id := range members {
+		if conn := h.clients[id]; conn != nil && (!liveOnly || !h.isReplayClientLocked(id, sessionKey)) {
+			out[id] = conn
 		}
-		if liveOnly && h.isReplayClientLocked(clientID, sessionKey) {
-			continue
-		}
-		out = append(out, clientID)
 	}
 	return out
+}
+
+func (h *StreamHub) sessionSockets(sessionKey string) map[string]*websocket.Conn {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	return h.sessionSocketsLocked(sessionKey, false)
 }
 
 func (h *StreamHub) getAllClientIDs() []string {
@@ -474,7 +530,6 @@ func (h *StreamHub) enqueueSessionMessageLocked(rootID, sessionKey, sessionTitle
 	}
 	state.Queue = append(state.Queue, item)
 	state.UpdatedAt = item.Timestamp
-	h.clearReplayStatesForSessionLocked(sessionKey)
 	return cloneQueue(state.Queue)
 }
 
@@ -488,13 +543,16 @@ func (h *StreamHub) RemoveQueuedSessionMessage(sessionKey, queueID string) []Que
 	next := state.Queue[:0]
 	for _, item := range state.Queue {
 		if item.ID == queueID {
+			// A withdrawn submission will never enter runSessionMessage.
+			done := buildDoneReceipt(state.RootID, sessionKey, item.ID)
+			done.Payload["removed"] = true
+			h.requests.finish(requestScope{state.RootID, sessionKey, "session.message", item.ID}, done)
 			continue
 		}
 		next = append(next, item)
 	}
 	state.Queue = next
 	state.UpdatedAt = time.Now().UTC()
-	h.clearReplayStatesForSessionLocked(sessionKey)
 	return cloneQueue(state.Queue)
 }
 
@@ -512,7 +570,6 @@ func (h *StreamHub) UpdateQueuedSessionMessage(sessionKey, queueID, content stri
 		}
 	}
 	state.UpdatedAt = time.Now().UTC()
-	h.clearReplayStatesForSessionLocked(sessionKey)
 	return cloneQueue(state.Queue)
 }
 
@@ -618,7 +675,6 @@ func (h *StreamHub) PromoteQueuedSessionMessage(sessionKey, queueID string) ([]Q
 	}
 	state.QueueFrozen = false
 	state.UpdatedAt = time.Now().UTC()
-	h.clearReplayStatesForSessionLocked(sessionKey)
 	return cloneQueue(state.Queue), true
 }
 
@@ -666,6 +722,10 @@ func (h *StreamHub) PendingSessionSnapshot(sessionKey string) PendingSessionSnap
 func (h *StreamHub) AppendReplyEvent(sessionKey string, event StreamEvent) StreamEvent {
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	return h.appendReplyEventLocked(sessionKey, event)
+}
+
+func (h *StreamHub) appendReplyEventLocked(sessionKey string, event StreamEvent) StreamEvent {
 	state := h.ensurePendingSessionLocked(sessionKey)
 	state.NextEventSeq++
 	event.EventCursor = formatEventCursor(state.BaseExchangeSeq, state.NextEventSeq)
@@ -793,7 +853,23 @@ func (h *StreamHub) ListReplyingSessions() []ReplyingSessionState {
 }
 
 func (h *StreamHub) ReplayPending(rootID, clientID, sessionKey, eventCursor string) {
+	h.replayPending(rootID, clientID, sessionKey, eventCursor, nil)
+}
+
+func (h *StreamHub) replayPending(rootID, clientID, sessionKey, eventCursor string, conn *websocket.Conn) {
 	h.mu.Lock()
+	// Binding and taking the replay cursor are one transition. A live send
+	// must not slip between these two steps.
+	current := h.clients[clientID]
+	if current == nil || (conn != nil && current != conn) {
+		h.mu.Unlock()
+		return
+	}
+	if state := h.pendingSessions[sessionKey]; state != nil && state.RootID != "" && state.RootID != rootID {
+		h.mu.Unlock()
+		return
+	}
+	h.bindSessionClientLocked(sessionKey, clientID)
 	lastEventSeq := uint64(0)
 	if state := h.pendingSessions[sessionKey]; state != nil {
 		if baseExchangeSeq, parsedEventSeq, ok := parseEventCursor(eventCursor); ok &&
@@ -801,26 +877,47 @@ func (h *StreamHub) ReplayPending(rootID, clientID, sessionKey, eventCursor stri
 			lastEventSeq = parsedEventSeq
 		}
 	}
-	h.replayStates[pendingClientKey(clientID, sessionKey)] = &ClientReplayState{
+	key := pendingClientKey(clientID, sessionKey)
+	replay := &ClientReplayState{
 		Status:       ClientStreamStatusReplay,
 		LastEventSeq: lastEventSeq,
 	}
+	h.replayStates[key] = replay
 	h.mu.Unlock()
 
-	h.replayQueueToClient(rootID, clientID, sessionKey)
+	// A replacement socket with the same client ID owns a new cursor. An
+	// older replay must neither advance that cursor nor write to that socket.
+	_, queue, frozen := h.queueSnapshot(sessionKey)
+	if len(queue) > 0 {
+		_ = h.WriteJSON(clientID, current, buildSessionQueueUpdatedResponse(rootID, sessionKey, queue, frozen))
+	}
 	for {
-		step := h.collectReplayStep(clientID, sessionKey)
-		h.replayStepToClient(rootID, clientID, sessionKey, step.events)
+		h.mu.Lock()
+		if h.clients[clientID] != current || h.replayStates[key] != replay {
+			h.mu.Unlock()
+			return
+		}
+		step := h.nextReplayStepLocked(clientID, sessionKey)
+		h.mu.Unlock()
+		for i := range step.events {
+			_ = h.WriteJSON(clientID, current, buildSessionStreamResponse(rootID, sessionKey, &step.events[i]))
+		}
 		if step.live {
-			h.replayCompletionToClient(rootID, clientID, sessionKey)
+			if step.completed != nil {
+				_ = h.WriteJSON(clientID, current, buildSessionDoneResponse(rootID, sessionKey, step.completed.RequestID, true))
+			}
 			return
 		}
 	}
 }
 
 func (h *StreamHub) HasReplayClients(rootID, sessionKey string) bool {
-	h.mu.Lock()
-	defer h.mu.Unlock()
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	return h.hasReplayClientsLocked(sessionKey)
+}
+
+func (h *StreamHub) hasReplayClientsLocked(sessionKey string) bool {
 	for _, replayKey := range h.getReplayKeyListLocked(sessionKey, "") {
 		replay := h.replayStates[replayKey]
 		if replay != nil && replay.Status == ClientStreamStatusReplay {
@@ -834,10 +931,12 @@ func (h *StreamHub) ClearSessionPending(sessionKey string) {
 	if blank(sessionKey) {
 		return
 	}
-	for h.HasReplayClients("", sessionKey) {
-		time.Sleep(10 * time.Millisecond)
-	}
 	h.mu.Lock()
+	for h.hasReplayClientsLocked(sessionKey) {
+		h.mu.Unlock()
+		time.Sleep(10 * time.Millisecond)
+		h.mu.Lock()
+	}
 	defer h.mu.Unlock()
 	state := h.pendingSessions[sessionKey]
 	if state != nil && len(state.Queue) > 0 {
@@ -875,10 +974,15 @@ func (h *StreamHub) BroadcastSessionStream(rootID, sessionKey string, event *Str
 	if event == nil {
 		return
 	}
-	stored := h.AppendReplyEvent(sessionKey, *event)
-	for _, clientID := range h.GetSessionClientIDs(sessionKey, true) {
+	// Snapshot live recipients with the append, or the same event could
+	// also be picked up by a concurrent replay.
+	h.mu.Lock()
+	stored := h.appendReplyEventLocked(sessionKey, *event)
+	clients := h.sessionSocketsLocked(sessionKey, true)
+	h.mu.Unlock()
+	for clientID, conn := range clients {
 		resp := buildSessionStreamResponse(rootID, sessionKey, &stored)
-		h.SendToClient(clientID, resp)
+		_ = h.WriteJSON(clientID, conn, resp)
 	}
 }
 
@@ -888,10 +992,11 @@ func (h *StreamHub) BroadcastSessionDone(rootID, sessionKey, requestID string) {
 		RequestID: requestID,
 		Completed: time.Now().UTC(),
 	}
+	clients := h.sessionSocketsLocked(sessionKey, true)
 	h.mu.Unlock()
 	resp := buildSessionDoneResponse(rootID, sessionKey, requestID, false)
-	for _, clientID := range h.GetSessionClientIDs(sessionKey, false) {
-		h.SendToClient(clientID, resp)
+	for clientID, conn := range clients {
+		_ = h.WriteJSON(clientID, conn, resp)
 	}
 }
 
@@ -932,19 +1037,19 @@ func (h *StreamHub) BroadcastSessionUserMessageAt(
 ) {
 	pendingUser := h.SetPendingUserAt(rootID, sessionKey, sessionName, agentName, model, mode, effort, fastService, planMode, content, timestamp, baseExchangeSeq...)
 	resp := buildSessionUserMessageResponse(rootID, sessionKey, sessionType, sessionName, agentName, model, mode, effort, fastService, planMode, content, pendingUser.Timestamp, queued)
-	for _, clientID := range h.GetSessionClientIDs(sessionKey, false) {
+	for clientID, conn := range h.sessionSockets(sessionKey) {
 		if clientID == excludeClientID {
 			continue
 		}
-		h.SendToClient(clientID, resp)
+		_ = h.WriteJSON(clientID, conn, resp)
 	}
 }
 
 func (h *StreamHub) BroadcastSessionQueueUpdated(rootID, sessionKey string, queue []QueuedUserMessage) {
 	_, _, frozen := h.queueSnapshot(sessionKey)
 	resp := buildSessionQueueUpdatedResponse(rootID, sessionKey, queue, frozen)
-	for _, clientID := range h.GetSessionClientIDs(sessionKey, false) {
-		h.SendToClient(clientID, resp)
+	for clientID, conn := range h.sessionSockets(sessionKey) {
+		_ = h.WriteJSON(clientID, conn, resp)
 	}
 }
 
@@ -963,7 +1068,18 @@ func (h *StreamHub) WriteJSON(clientID string, conn *websocket.Conn, value any) 
 	if conn == nil {
 		return nil
 	}
-	lock := h.getConnLock(conn)
+	// Late callbacks to a closed or superseded socket must not recreate
+	// a writer lock after UnregisterClient has removed it.
+	h.mu.RLock()
+	lock := h.connLocks[conn]
+	current := h.clients[clientID]
+	h.mu.RUnlock()
+	if clientID != "" && (current != conn || lock == nil) {
+		return nil
+	}
+	if lock == nil {
+		lock = h.getConnLock(conn)
+	}
 	lock.Lock()
 	defer lock.Unlock()
 	if h.e2eeManager != nil && h.e2eeManager.Enabled() {
@@ -1019,7 +1135,7 @@ func (h *StreamHub) nextReplayStepLocked(clientID, sessionKey string) replayStep
 	state := h.pendingSessions[sessionKey]
 	if state == nil {
 		replay.Status = ClientStreamStatusLive
-		return replayStep{live: true}
+		return replayStep{live: true, completed: h.completed[sessionKey]}
 	}
 	events := make([]StreamEvent, 0, len(state.ReplyingList))
 	maxEventSeq := replay.LastEventSeq
@@ -1035,7 +1151,7 @@ func (h *StreamHub) nextReplayStepLocked(clientID, sessionKey string) replayStep
 	}
 	if len(events) == 0 {
 		replay.Status = ClientStreamStatusLive
-		return replayStep{live: true}
+		return replayStep{live: true, completed: h.completed[sessionKey]}
 	}
 	sort.SliceStable(events, func(i, j int) bool {
 		_, left, _ := parseEventCursor(events[i].EventCursor)
@@ -1044,38 +1160,6 @@ func (h *StreamHub) nextReplayStepLocked(clientID, sessionKey string) replayStep
 	})
 	replay.LastEventSeq = maxEventSeq
 	return replayStep{events: events}
-}
-
-func (h *StreamHub) replayStepToClient(rootID, clientID, sessionKey string, events []StreamEvent) {
-	for i := range events {
-		h.SendToClient(clientID, buildSessionStreamResponse(rootID, sessionKey, &events[i]))
-	}
-}
-
-func (h *StreamHub) replayQueueToClient(rootID, clientID, sessionKey string) {
-	stateRoot, queue, frozen := h.queueSnapshot(sessionKey)
-	if rootID == "" {
-		rootID = stateRoot
-	}
-	if rootID == "" || len(queue) == 0 {
-		return
-	}
-	h.SendToClient(clientID, buildSessionQueueUpdatedResponse(rootID, sessionKey, queue, frozen))
-}
-
-func (h *StreamHub) replayCompletionToClient(rootID, clientID, sessionKey string) {
-	if blank(rootID) || blank(clientID) || blank(sessionKey) {
-		return
-	}
-	h.mu.Lock()
-	completed := h.completed[sessionKey]
-	if completed == nil {
-		h.mu.Unlock()
-		return
-	}
-	requestID := completed.RequestID
-	h.mu.Unlock()
-	h.SendToClient(clientID, buildSessionDoneResponse(rootID, sessionKey, requestID, true))
 }
 
 func (h *StreamHub) isReplayClientLocked(clientID, sessionKey string) bool {

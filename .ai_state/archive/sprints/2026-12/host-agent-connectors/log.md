@@ -1,0 +1,22 @@
+# Log — host-agent-connectors
+
+- 2026-12-28 start: path=System item=host-agent-connectors
+- 2026-12-28 review c7e3aaa3: REWORK (6 findings)
+- 2026-12-28 review cc7c84ff: REWORK (5 findings)
+- 2026-12-28 review f2666d33: REWORK (4 findings)
+- 2026-12-28 paused at review (head f198c8ffd137d18f6e649dffe2517e5a863e7cc4): resume when 完成 Host supervisor、四 Agent fixture 会话、WS request-ID 幂等与 capability-aware cancel/interrupt/permission 后恢复
+- 2026-12-28 resumed at review (head f198c8ffd137d18f6e649dffe2517e5a863e7cc4)
+- 2026-12-28 impl: 隔离目录 /tmp/amgo-agent.RyvZVh 和 /tmp/amgo-stream.CqnFb6 整合；复现 Web 两次重发、WS 缺 done、能力分支未响应；先红后绿。G-001 测试等待响应处理结束，未改 Relay 生产逻辑。
+- 2026-12-28 runtime-verify: PASS Linux local，AC1–6，四协议 fixture、真实 WS/ACP 断线恢复及 request ID、诊断和 Relay。证据 .ai_state/.runtime/host-agent-connectors/impl-result.json SHA256 2a72aec335ad3895dd347135b9e36d4b36af315a5ffcfb8294c441b0ab17989d，cleanup passed。首次快照排除无关配置测试导致依赖缺失，第二次场景命令引号错误；修正为编译 API 全部生产文件和本场景测试；完整仓库 go test ./... 另验。Web 非 E2E 47 项、类型检查通过；未实测外部 CLI、账号与真机。
+- 2026-12-28 polish: 无临时调试代码；补齐协议语义注释和架构索引；复用 Pool、StreamHub，移除重发路径及旧回放辅助函数；请求记录按分钟惰性回收且锁外写 socket；不引入第二个 Host 或持久化层。补充旧连接迟到回调与加密发送换连接测试。
+- 2026-12-28 runtime-verify: PASS，polish 后 Linux local 再验，.ai_state/.runtime/host-agent-connectors/result.json SHA256 4a00503806fb397ebd5c1d63a9fa5adef7e8af2e3c449c535424408bd71c4d6e。Go 全量 96d3a81477eb，定向 race 两轮 04b45118c6d6，Relay race 50 次 0b2b381070e7，Web 48 项 019e4adf73ab。
+- 2026-12-28 review 07f08fc0: REWORK (3 findings)
+- 2026-12-28 impl: review 07f08fc0 三项已复现（隔离工作区 a2347dd6a385）并修复：重连前解绑+连接快照，控制请求单次执行与回执复用，移除 DSH 安装和更新中的直接写配置，统一由 Host 负责。
+- 2026-12-28 runtime-verify: Linux local PASS 1700b16d5bec4f1a8a0c22ae0b957fa8，cleanup passed，.ai_state/.runtime/host-agent-connectors/result.json SHA256 8f835293b380be966ab161cd51530d5805e9721ea088cdba938796610e145116。Go 全量 468096866b17、定向 race 两轮 6e64a0e16aae、Relay race 50 轮 e203c91c2e2b、Web 48 项 7a202a3b407e、typecheck dab19477f338。
+- 2026-12-28 polish: 无新增临时调试；注释注明连接快照和控制请求错误缓存原因；复用请求表与原子配置写入；持锁仅取快照不做 IO；未新增持久层或外部依赖。修复项回归 10 轮通过。
+- 2026-12-28 review 30484e1a: REWORK (2 findings)
+- 2026-12-28 impl: review 30484e1a 两项已复现（a52299dfa0d8、0434c9f3468a）。区分请求完成回执和当前流结束；异步回答绑定 Pool，成功、失败均收尾并恢复队列。Codex SDK 子进程 fixture 断开后重试相同 ID，验证离线回复入库。
+- 2026-12-28 runtime-verify: Linux local PASS 6cbd96c75ec840bf8f20b598f418067d，cleanup passed，.ai_state/.runtime/host-agent-connectors/result.json SHA256 5b273fc38697970477f5f4c4caa1f6f5100b0f45b50ab0c80caed9bbc18b734f。Go 全量首次 Relay 偏好重连出现 session shutdown，专项 20 次 1c90f58397b0 和全量复跑 7da2d3d3f1f4 通过。定向 race 两轮 ac9ae9985c44，Relay 绑定 race 50 轮 db165155e61a，Web 49 项 17ea10fbbda3、类型检查 fc8ccbd93992。
+- 2026-12-28 polish: 无临时日志；注明回执语义；共用 buildDoneReceipt、sessionMessageContext；未增加轮询或锁内 IO 到生产路径；复用已有队列与生命周期。异步回答和断线重放重复 5 轮通过。
+- 2026-12-28 review 21a6047f: PASS (0 findings)
+- 2026-12-28 shipped (evidence 6051eda00436, review 21a6047f-6a12-471c-8c28-91f54fc77606)

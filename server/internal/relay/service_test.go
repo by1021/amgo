@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -362,11 +363,11 @@ func TestManagerPollTerminalBindStatusStopsPolling(t *testing.T) {
 		t.Fatalf("NewManager() error = %v", err)
 	}
 
-	requests := make(chan string, 4)
+	var requests atomic.Int32
 	manager.service.client = &http.Client{
 		Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
 			if strings.HasPrefix(req.URL.String(), "https://relay.example.com/api/bind/poll?code=pc_") {
-				requests <- req.URL.String()
+				requests.Add(1)
 				return &http.Response{
 					StatusCode: http.StatusOK,
 					Status:     "200 OK",
@@ -383,29 +384,37 @@ func TestManagerPollTerminalBindStatusStopsPolling(t *testing.T) {
 	if err := manager.Start(ctx); err != nil {
 		t.Fatalf("Start() error = %v", err)
 	}
-	if _, err := manager.StartBinding(); err != nil {
+	initial, err := manager.StartBinding()
+	if err != nil {
 		t.Fatalf("StartBinding() error = %v", err)
 	}
-	firstPendingCode := manager.Status().PendingCode
-	if firstPendingCode == "" {
+	if initial.PendingCode == "" {
 		t.Fatal("expected initial pending code")
 	}
 
+	// RoundTrip runs before the response is decoded. Wait for finishPolling,
+	// not another HTTP request: a terminal status must never trigger one.
 	timeout := time.After(5 * time.Second)
+	tick := time.NewTicker(time.Millisecond)
+	defer tick.Stop()
 	for {
-		select {
-		case <-requests:
-			status := manager.Status()
-			if status.LastError != "expired" {
-				continue
-			}
-			if status.PendingCode == "" {
-				return
-			}
-			t.Fatalf("expected pending code to clear after expired status, got first=%q current=%q", firstPendingCode, status.PendingCode)
-		case <-timeout:
-			t.Fatal("pending code did not clear after expired bind status")
+		manager.mu.Lock()
+		polling := manager.polling
+		manager.mu.Unlock()
+		if !polling {
+			break
 		}
+		select {
+		case <-tick.C:
+		case <-timeout:
+			t.Fatalf("polling did not finish: requests=%d status=%+v", requests.Load(), manager.Status())
+		}
+	}
+	if got := manager.Status(); got.LastError != "expired" || got.PendingCode != "" {
+		t.Fatalf("expected expired status with no pending code, got %+v", got)
+	}
+	if got := requests.Load(); got != 1 {
+		t.Fatalf("poll requests = %d, want 1", got)
 	}
 }
 

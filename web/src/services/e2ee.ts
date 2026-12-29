@@ -49,6 +49,7 @@ class E2EEService {
   private configured = false;
   private required = false;
   private nodeId = "";
+  private pageId = "";
   private clientId = "";
   private session: SessionContext | null = null;
   private listeners = new Set<E2EEListener>();
@@ -71,6 +72,7 @@ class E2EEService {
     if (this.nodeId !== nextNodeId) {
       this.zeroSession();
       this.nodeId = nextNodeId;
+      this.updateClientId();
       this.openingPromise = null;
     }
     if (changed) {
@@ -80,13 +82,31 @@ class E2EEService {
 
   setClientId(clientId: string) {
     const nextClientId = String(clientId || "").trim();
-    if (this.clientId === nextClientId) {
+    if (this.pageId === nextClientId) {
       return;
     }
     this.zeroSession();
-    this.clientId = nextClientId;
+    this.pageId = nextClientId;
+    this.updateClientId();
     this.openingPromise = null;
     this.emit();
+  }
+
+  private deviceStorageKey() {
+    return `amgo.e2ee.device.${this.nodeId}`;
+  }
+
+  // Share a non-secret device ID across tabs, but never share transport keys.
+  private updateClientId() {
+    this.clientId = this.pageId;
+    if (!this.nodeId || !this.pageId || typeof window === "undefined") return;
+    const storage = window.localStorage;
+    let device = storage.getItem(this.deviceStorageKey());
+    if (!device && typeof globalThis.crypto?.randomUUID === "function") {
+      device = `web-device-${crypto.randomUUID()}`;
+      storage.setItem(this.deviceStorageKey(), device);
+    }
+    if (device) this.clientId = `${device}.${this.pageId}`;
   }
 
   snapshot(): E2EEState {
@@ -121,9 +141,10 @@ class E2EEService {
     if (!trimmed) {
       window.localStorage.removeItem(this.secretStorageKey());
     } else {
+      this.updateClientId();
       window.localStorage.setItem(this.secretStorageKey(), trimmed);
     }
-    this.session = null;
+    this.zeroSession();
     this.openingPromise = null;
     this.emit();
   }
@@ -158,13 +179,19 @@ class E2EEService {
       this.emit();
       throw new Error("e2ee_secret_missing");
     }
-    this.openingPromise = this.open(secret);
+    const opening = this.open(secret);
+    this.openingPromise = opening;
     try {
-      this.session = await this.openingPromise;
+      const session = await opening;
+      if (this.openingPromise !== opening) {
+        session.transportKeyBytes.fill(0);
+        throw new Error("e2ee_session_missing");
+      }
+      this.session = session;
       this.emit();
       return this.session;
     } finally {
-      this.openingPromise = null;
+      if (this.openingPromise === opening) this.openingPromise = null;
     }
   }
 
@@ -355,6 +382,17 @@ class E2EEService {
   }
 
   handleServerError(code: string): boolean {
+    if (code === "e2ee_device_revoked") {
+      const storage = window.localStorage;
+      const device = storage.getItem(this.deviceStorageKey());
+      // A delayed close from an old tab must not revoke a newer pairing.
+      if (device && this.clientId.startsWith(device + ".")) {
+        storage.removeItem(this.secretStorageKey());
+        storage.removeItem(this.deviceStorageKey());
+      }
+      this.clearSession();
+      return true;
+    }
     const normalized = String(code || "").trim();
     if (!normalized) {
       return false;

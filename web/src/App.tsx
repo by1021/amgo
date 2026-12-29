@@ -4063,6 +4063,13 @@ export function App({ onGoHome }: AppProps) {
         selectedSessionByRootRef.current[rootID] = sessionKey;
       }
       if (drawer?.key === pendingKey) {
+        // Only persist a server-assigned key for the foreground draft. A late
+        // ACK must not replace a file or a different project's deep link.
+        const route = readURLState();
+        if (currentRootIdRef.current === rootID && drawerOpenByRootRef.current[rootID] &&
+            route.root === rootID && !route.file && !route.session) {
+          replaceURLState({ root: rootID, session: sessionKey, file: "", cursor: 0, pluginQuery: {} });
+        }
         setDrawerSessionForRoot(rootID, {
           ...(drawer as any),
           ...(latestReal as any),
@@ -4121,7 +4128,7 @@ export function App({ onGoHome }: AppProps) {
         bumpCacheVersion();
       }
     },
-    [rootSessionKey, setBoundSessionForRoot, setDrawerSessionForRoot, bumpCacheVersion],
+    [rootSessionKey, setBoundSessionForRoot, setDrawerSessionForRoot, bumpCacheVersion, replaceURLState],
   );
 
   const resolveRuntimeMetaForSession = useCallback(
@@ -10210,7 +10217,13 @@ export function App({ onGoHome }: AppProps) {
           }
           break;
         }
+        case "session.request.done":
         case "session.done": {
+          // Replay can deliver completion even when the original ACK was lost.
+          if (typeof payload?.request_id === "string") {
+            delete pendingRequestRef.current[payload.request_id];
+          }
+          if (event.type === "session.request.done") break;
           const sessionKey =
             typeof payload?.session_key === "string" ? payload.session_key : "";
           const rootID =
@@ -14624,6 +14637,34 @@ export function App({ onGoHome }: AppProps) {
       </section>
   );
 
+  function startBlankSession(root: string | null) {
+    if (!root) return;
+    setPendingPlanMode(false);
+    selectedSessionRef.current = null;
+    currentSessionRef.current = null;
+    selectedSessionByRootRef.current[root] = null;
+    setSelectedSession(null);
+    setSelectedSessionLoading(false);
+    // 新建会话 = 回到空白首页：文件预览/diff 也一并退出，否则预览态无法快速返回
+    setFile(null);
+    setGitDiff(null);
+    setRelatedSelectedFileKey("");
+    // 目录视图保留 ?dir=：界面还停在原目录，URL 抹掉 dir 会让 F5 跳回根目录。
+    // key 对不上说明 selectedDirRef 还挂着旧 root 的目录（open_dir 拉树未返回），
+    // 此时宁可不带 dir，也不能把旧 root 的绝对路径塞进新 root 的 URL。
+    const dirCandidate = selectedDirRef.current && selectedDirRef.current !== root && selectedDirRef.current !== "."
+      ? selectedDirRef.current
+      : "";
+    const dir = dirCandidate && selectedDirKeyRef.current === buildDirectorySelectionKey(root, dirCandidate, false)
+      ? dirCandidate
+      : "";
+    replaceURLState({ root, file: "", session: "", cursor: 0, pluginQuery: {}, dir });
+    setDrawerSessionForRoot(root, null);
+    interactionModeRef.current = "main";
+    setInteractionMode("main");
+    setDrawerOpenForRoot(root, false);
+  }
+
   return (
     <>
       <AppShell
@@ -14810,33 +14851,12 @@ export function App({ onGoHome }: AppProps) {
               </div>
             ) : null}
             <ActionBar
-              onNewSession={() => {
-                const root = currentRootIdRef.current;
-                if (!root) return;
-                setPendingPlanMode(false);
-                selectedSessionRef.current = null;
-                currentSessionRef.current = null;
-                selectedSessionByRootRef.current[root] = null;
-                setSelectedSession(null);
-                setSelectedSessionLoading(false);
-                // 新建会话 = 回到空白首页：文件预览/diff 也一并退出，否则预览态无法快速返回
-                setFile(null);
-                setGitDiff(null);
-                setRelatedSelectedFileKey("");
-                // 目录视图保留 ?dir=：界面还停在原目录，URL 抹掉 dir 会让 F5 跳回根目录。
-                // key 对不上说明 selectedDirRef 还挂着旧 root 的目录（open_dir 拉树未返回），
-                // 此时宁可不带 dir，也不能把旧 root 的绝对路径塞进新 root 的 URL。
-                const dirCandidate = selectedDirRef.current && selectedDirRef.current !== root && selectedDirRef.current !== "."
-                  ? selectedDirRef.current
-                  : "";
-                const dir = dirCandidate && selectedDirKeyRef.current === buildDirectorySelectionKey(root, dirCandidate, false)
-                  ? dirCandidate
-                  : "";
-                replaceURLState({ root, file: "", session: "", cursor: 0, pluginQuery: {}, dir });
-                setDrawerSessionForRoot(root, null);
-                interactionModeRef.current = "main";
-                setInteractionMode("main");
-                setDrawerOpenForRoot(root, false);
+              onNewSession={() => startBlankSession(currentRootIdRef.current)}
+              onWorkbenchProject={async (root, newSession) => {
+                await actionHandlers.open_dir({
+                  path: root, root, isRoot: true, forceDirectory: newSession, suppressTreeExpand: true,
+                });
+                if (newSession) startBlankSession(root);
               }}
               onSelectProject={(root) => {
                 void actionHandlers.open_dir({ path: root, root, isRoot: true, suppressTreeExpand: true });

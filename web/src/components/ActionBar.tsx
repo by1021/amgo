@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { type SessionMode } from "./ModeSelector";
+import { WorkbenchPanel } from "./WorkbenchPanel";
 import { ModeSelector } from "./ModeSelector";
 import { AgentSelector } from "./AgentSelector";
 import { fetchAgents, fetchShells, restartAgent, type AgentStatus, type ShellStatus } from "../services/agents";
@@ -76,6 +77,7 @@ function getSelectionPreview(text?: string): string {
 
 type ActionBarProps = {
   onNewSession: SessionQuickActionsProps["onNewSession"];
+  onWorkbenchProject?: (root: string, newSession: boolean) => Promise<void>;
   onSelectProject: SessionQuickActionsProps["onSelectProject"];
   onSelectSession: SessionQuickActionsProps["onSelectSession"];
   currentDirPath?: SessionQuickActionsProps["currentDirPath"];
@@ -404,6 +406,7 @@ function stripPlanCommandPrefix(input: string): string {
 
 export function ActionBar({
   onNewSession,
+  onWorkbenchProject,
   onSelectProject,
   onSelectSession,
   taskGroupBadge,
@@ -1375,6 +1378,14 @@ export function ActionBar({
                 pointerEvents: "auto",
               }}
             >
+              {onWorkbenchProject && <WorkbenchPanel onProject={async (root, newSession) => {
+                await onWorkbenchProject(root, newSession);
+                if (newSession) {
+                  resetForNewSession();
+                  setMode("chat");
+                  requestAnimationFrame(() => editorRef.current?.focus());
+                }
+              }} />}
               {taskGroupBadge}
               {planModeActive ? (
                 <div style={{ display: "inline-flex", alignItems: "center", gap: "5px", height: "20px", padding: "0 5px 0 8px", borderRadius: "999px", border: "1px solid rgba(37, 99, 235, 0.22)", background: "linear-gradient(rgba(37, 99, 235, 0.10), rgba(37, 99, 235, 0.10)), var(--mobile-overlay-bg)", color: "#2563eb", fontSize: "11px", fontWeight: 700, lineHeight: 1, flexShrink: 0 }}>

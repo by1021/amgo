@@ -46,8 +46,6 @@ type WSHandler struct {
 	proberOnce      sync.Once
 	updateOnce      sync.Once
 	githubOnce      sync.Once
-	requestMu       sync.Mutex
-	requests        map[string]time.Time
 }
 
 type StreamEvent struct {
@@ -188,6 +186,14 @@ func (h *WSHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				time.Now().Add(5*time.Second),
 			)
 			_ = previous.Close()
+		}
+		// Revoke may have raced the upgrade, before the hub could see this socket.
+		if manager := h.AppContext.GetE2EEManager(); manager != nil && manager.Enabled() {
+			if _, err := manager.SessionForClient(clientID); err != nil {
+				h.AppContext.GetSessionStreamHub().UnregisterClient(clientID, conn)
+				_ = conn.Close()
+				return
+			}
 		}
 		h.pushInitialAppUpdate(clientID)
 		h.pushInitialGitHubImports(clientID)
@@ -491,53 +497,53 @@ func (h *WSHandler) handleWSRequest(ctx context.Context, conn *websocket.Conn, c
 	case "session.plan_mode.set":
 		h.handleSessionPlanModeSet(ctx, conn, clientID, req)
 	case "session.answer_question":
-		go h.handleSessionAnswerQuestion(ctx, conn, clientID, req)
+		go h.handleControl(ctx, conn, clientID, req, h.handleSessionAnswerQuestion)
 	case "session.ready":
-		go h.handleSessionReady(clientID, req)
-	case "session.cancel":
-		h.handleSessionCancel(ctx, conn, clientID, req)
+		go h.handleSessionReady(clientID, conn, req)
+	case "session.cancel", "session.interrupt":
+		h.handleControl(ctx, conn, clientID, req, h.handleSessionCancel)
 	case "session.queue.remove":
 		h.handleSessionQueueRemove(ctx, conn, clientID, req)
 	case "session.queue.update":
 		h.handleSessionQueueUpdate(ctx, conn, clientID, req)
 	case "session.queue.send_now":
-		h.handleSessionQueueSendNow(ctx, conn, clientID, req)
+		h.handleControl(ctx, conn, clientID, req, h.handleSessionQueueSendNow)
 	default:
 		h.sendWSError(conn, clientID, req.ID, "method_not_found", "method not found")
 	}
 }
 
-func (h *WSHandler) handleSessionAnswerQuestion(ctx context.Context, conn *websocket.Conn, clientID string, req WSRequest) {
+func (h *WSHandler) handleSessionAnswerQuestion(_ context.Context, _ *websocket.Conn, _ string, req WSRequest) controlResult {
 	rootID := getString(req.Payload, "root_id")
 	key := getString(req.Payload, "session_key")
-	agentName := getString(req.Payload, "agent")
 	toolUseID := getString(req.Payload, "tool_use_id")
 	if key == "" || toolUseID == "" {
-		h.sendWSError(conn, clientID, req.ID, "invalid_request", "session_key and tool_use_id required")
-		return
+		return controlError(req.ID, "invalid_request", "session_key and tool_use_id required")
 	}
 	answers := parseStringMap(req.Payload["answers"])
 	if len(answers) == 0 {
-		h.sendWSError(conn, clientID, req.ID, "invalid_request", "answers required")
-		return
+		return controlError(req.ID, "invalid_request", "answers required")
 	}
+	// An async AskUser answer starts a full turn. Its lifetime, including
+	// recording the answer, belongs to the host rather than the socket.
+	ctx, cancel := h.sessionMessageContext()
+	defer cancel()
 	manager, err := h.AppContext.GetSessionManager(rootID)
 	if err != nil {
-		h.sendWSError(conn, clientID, req.ID, "session.answer_question_failed", err.Error())
-		return
+		return controlError(req.ID, "session.answer_question_failed", err.Error())
 	}
 	current, err := manager.Get(ctx, key, 0)
 	if err != nil {
-		h.sendWSError(conn, clientID, req.ID, "session.answer_question_failed", err.Error())
-		return
+		return controlError(req.ID, "session.answer_question_failed", err.Error())
 	}
-	if agentName == "" {
-		agentName = strings.TrimSpace(session.InferAgentFromSession(current))
+	agentName := h.sessionAgent(key, current)
+	if pool := h.AppContext.GetAgentPool(); pool == nil || !pool.SupportsOperation(agentName, "permission") {
+		return controlError(req.ID, "session.permission_unsupported", "connector does not support permission responses")
 	}
 	userTimestamp := time.Now().UTC()
 	asyncAnswer := false
 	uc := &usecase.Service{Registry: h.AppContext}
-	if err := uc.AnswerQuestion(ctx, usecase.AnswerQuestionInput{
+	err = uc.AnswerQuestion(ctx, usecase.AnswerQuestionInput{
 		RootID:     rootID,
 		SessionKey: key,
 		Agent:      agentName,
@@ -564,20 +570,33 @@ func (h *WSHandler) handleSessionAnswerQuestion(ctx context.Context, conn *webso
 		OnUpdate: func(update agenttypes.Event) {
 			h.AppContext.BroadcastSessionUpdate(rootID, key, update)
 		},
-	}); err != nil {
+	})
+	if err != nil {
 		h.AppContext.BroadcastSessionError(rootID, key, err.Error())
-		h.sendWSError(conn, clientID, req.ID, "session.answer_question_failed", err.Error())
-		return
 	}
+	var done *WSResponse
 	if asyncAnswer {
-		if toolCall, getErr := manager.GetFullToolCall(ctx, key, toolUseID); getErr == nil {
-			h.AppContext.BroadcastSessionUpdate(rootID, key, agenttypes.Event{
-				Type: agenttypes.EventTypeToolUpdate,
-				Data: *toolCall,
-			})
+		if err == nil {
+			if toolCall, getErr := manager.GetFullToolCall(ctx, key, toolUseID); getErr == nil {
+				h.AppContext.BroadcastSessionUpdate(rootID, key, agenttypes.Event{
+					Type: agenttypes.EventTypeToolUpdate,
+					Data: *toolCall,
+				})
+			}
 		}
+		// Once OnStart published a pending user message, always close it,
+		// including failures to open the runtime or persist the answer.
 		h.AppContext.BroadcastSessionDone(rootID, key, req.ID)
-	} else if current != nil && strings.TrimSpace(current.TaskID) != "" {
+		h.startNextQueuedSessionMessage(rootID, key)
+		replay := buildDoneReceipt(rootID, key, req.ID)
+		done = &replay
+	}
+	if err != nil {
+		failure := controlError(req.ID, "session.answer_question_failed", err.Error())
+		failure.done = done
+		return failure
+	}
+	if !asyncAnswer && current != nil && strings.TrimSpace(current.TaskID) != "" {
 		if svc, svcErr := h.AppContext.GetKanbanService(); svcErr == nil {
 			value := false
 			if _, clearErr := svc.UpdateTaskAuxFlags(ctx, rootID, current.TaskID, kanban.TaskAuxFlagsPatch{AskUserWaiting: &value}, "aux_ask_user_answered"); clearErr != nil {
@@ -585,11 +604,11 @@ func (h *WSHandler) handleSessionAnswerQuestion(ctx context.Context, conn *webso
 			}
 		}
 	}
-	_ = h.writeWSJSON(clientID, conn, WSResponse{
+	return controlResult{done: done, response: WSResponse{
 		ID:      req.ID,
 		Type:    "session.answer_question.accepted",
 		Payload: map[string]any{"root_id": rootID, "session_key": key, "tool_use_id": toolUseID},
-	})
+	}}
 }
 
 func (h *WSHandler) handleWSPing(conn *websocket.Conn, clientID string, req WSRequest) {
@@ -629,14 +648,16 @@ func (h *WSHandler) handleSessionMessage(ctx context.Context, conn *websocket.Co
 
 	uc := &usecase.Service{Registry: h.AppContext}
 	streamHub := h.AppContext.GetSessionStreamHub()
-	userTimestamp := time.Now().UTC()
-	if requestID != "" {
-		reservedAt, reserved := h.reserveClientRequest(requestID)
-		userTimestamp = reservedAt
-		if !reserved {
-			h.sendWSAcceptedAt(conn, clientID, requestID, rootID, key, userTimestamp)
-			return
+	scope := requestScope{rootID, key, "session.message", requestID}
+	userTimestamp, owner := h.beginSubmission(ctx, conn, clientID, scope)
+	if !owner {
+		return
+	}
+	fail := func(code, message string) {
+		if requestID != "" {
+			streamHub.requests.resolve(scope, key, &WSResponseError{Code: code, Message: message})
 		}
+		h.sendWSError(conn, clientID, req.ID, code, message)
 	}
 	sessionName := ""
 	runtimeRootPath := ""
@@ -659,7 +680,7 @@ func (h *WSHandler) handleSessionMessage(ctx context.Context, conn *websocket.Co
 			},
 		})
 		if err != nil {
-			h.sendWSError(conn, clientID, req.ID, "session.create_failed", err.Error())
+			fail("session.create_failed", err.Error())
 			return
 		}
 		key = created.Key
@@ -669,7 +690,7 @@ func (h *WSHandler) handleSessionMessage(ctx context.Context, conn *websocket.Co
 				if manager, managerErr := h.AppContext.GetSessionManager(rootID); managerErr == nil {
 					_ = manager.Delete(ctx, created.Key)
 				}
-				h.sendWSError(conn, clientID, req.ID, "session.create_failed", worktreeErr.Error())
+				fail("session.create_failed", worktreeErr.Error())
 				return
 			}
 			runtimeRootPath = wt.Path
@@ -683,13 +704,17 @@ func (h *WSHandler) handleSessionMessage(ctx context.Context, conn *websocket.Co
 					}
 				}
 				if _, recordErr := manager.RecordRelatedWorktree(ctx, created.Key, rootID, wt.Path, branch, head); recordErr != nil {
-					h.sendWSError(conn, clientID, req.ID, "session.create_failed", recordErr.Error())
+					fail("session.create_failed", recordErr.Error())
 					return
 				}
 				if updated, getErr := manager.Get(ctx, created.Key, 0); getErr == nil && updated != nil {
 					created = updated
 				}
 			}
+		}
+		// Publish the new key only after a retry using it can find this receipt.
+		if requestID != "" {
+			streamHub.requests.resolve(scope, key, nil)
 		}
 		h.broadcastSessionMetaUpdated(rootID, created)
 		if sessionType != session.TypeCommand {
@@ -714,14 +739,17 @@ func (h *WSHandler) handleSessionMessage(ctx context.Context, conn *websocket.Co
 				h.broadcastSessionMetaUpdated(rootID, updated)
 			}(rootID, key, agentName, content)
 		}
-	} else if current, err := uc.GetSession(ctx, usecase.GetSessionInput{RootID: rootID, Key: key}); err == nil && current != nil {
+	} else if current, err := uc.GetSession(ctx, usecase.GetSessionInput{RootID: rootID, Key: key}); err != nil || current == nil {
+		fail("session.not_found", "session not found")
+		return
+	} else {
 		sessionName = current.Name
 		planMode = current.PlanMode
 		runtimeRootPath = sessionRuntimeRootPath(current)
 		if planRequested && !current.PlanMode {
 			if manager, managerErr := h.AppContext.GetSessionManager(rootID); managerErr == nil {
 				if updateErr := manager.UpdatePlanMode(ctx, current, true); updateErr != nil {
-					h.sendWSError(conn, clientID, req.ID, "session.plan_mode_failed", updateErr.Error())
+					fail("session.plan_mode_failed", updateErr.Error())
 					return
 				}
 				h.switchSessionRuntimePlanMode(ctx, key, current, true)
@@ -732,16 +760,19 @@ func (h *WSHandler) handleSessionMessage(ctx context.Context, conn *websocket.Co
 					h.broadcastSessionMetaUpdated(rootID, updated)
 				}
 			} else {
-				h.sendWSError(conn, clientID, req.ID, "session.plan_mode_failed", managerErr.Error())
+				fail("session.plan_mode_failed", managerErr.Error())
 				return
 			}
 		}
 	}
 	if requestID != "" {
+		if scope.session != "" {
+			streamHub.requests.resolve(scope, key, nil)
+		}
 		h.sendWSAcceptedAt(conn, clientID, requestID, rootID, key, userTimestamp)
 	}
 	if h.AppContext != nil {
-		streamHub.BindSessionClient(key, clientID)
+		streamHub.bindSocket(key, clientID, conn)
 	}
 	clientCtx := parseClientContext(req.Payload, rootID)
 	userMessage := PendingUserMessage{
@@ -816,16 +847,17 @@ func (h *WSHandler) handleSessionSlashCommandRun(ctx context.Context, conn *webs
 		h.sendWSError(conn, clientID, req.ID, "unsupported_slash_command", "only codex /status and /login are supported")
 		return
 	}
+	scope := requestScope{rootID, key, "session.slash_command.run", requestID}
+	timestamp, owner := h.beginSubmission(ctx, conn, clientID, scope)
+	if !owner {
+		return
+	}
 	if requestID != "" {
-		_, reserved := h.reserveClientRequest(requestID)
-		if !reserved {
-			h.sendWSAccepted(conn, clientID, requestID, rootID, key)
-			return
-		}
-		h.sendWSAccepted(conn, clientID, requestID, rootID, key)
+		h.AppContext.GetSessionStreamHub().requests.resolve(scope, key, nil)
+		h.sendWSAcceptedAt(conn, clientID, requestID, rootID, key, timestamp)
 	}
 	if h.AppContext != nil {
-		h.AppContext.GetSessionStreamHub().BindSessionClient(key, clientID)
+		h.AppContext.GetSessionStreamHub().bindSocket(key, clientID, conn)
 	}
 
 	uc := &usecase.Service{Registry: h.AppContext}
@@ -862,7 +894,9 @@ func (h *WSHandler) handleSessionSlashCommandRun(ctx context.Context, conn *webs
 	if ok := updateTracker.WaitIdle(msgCtx, sessionDoneSettleWindow, sessionDoneMaxWait); !ok {
 		log.Printf("[ws] session.slash_command.done.wait_timeout root=%s session=%s command=%s request=%s", rootID, key, normalizedCommand, requestID)
 	}
-	_ = h.writeWSJSON(clientID, conn, buildSlashCommandDoneResponse(rootID, key, normalizedCommand, requestID))
+	done := buildSlashCommandDoneResponse(rootID, key, normalizedCommand, requestID)
+	h.AppContext.GetSessionStreamHub().requests.finish(scope, done)
+	_ = h.writeWSJSON(clientID, conn, done)
 }
 
 func (h *WSHandler) handleSessionPlanModeSet(ctx context.Context, conn *websocket.Conn, clientID string, req WSRequest) {
@@ -1026,6 +1060,7 @@ func (h *WSHandler) runSessionMessage(job sessionMessageJob) {
 		log.Printf("[ws] session.done.wait_timeout root=%s session=%s request=%s", rootID, key, requestID)
 	}
 	log.Printf("[ws] session.done root=%s session=%s request=%s", rootID, key, requestID)
+	streamHub.requests.finish(requestScope{rootID, key, "session.message", requestID}, buildDoneReceipt(rootID, key, requestID))
 	h.AppContext.BroadcastSessionDone(rootID, key, requestID)
 	h.startNextQueuedSessionMessage(rootID, key)
 }
@@ -1075,7 +1110,7 @@ func sessionRuntimeRootPath(current *session.Session) string {
 	return strings.TrimSpace(current.RelatedWorktree.Path)
 }
 
-func (h *WSHandler) handleSessionReady(clientID string, req WSRequest) {
+func (h *WSHandler) handleSessionReady(clientID string, conn *websocket.Conn, req WSRequest) {
 	if h.AppContext == nil {
 		return
 	}
@@ -1086,8 +1121,7 @@ func (h *WSHandler) handleSessionReady(clientID string, req WSRequest) {
 		return
 	}
 	streamHub := h.AppContext.GetSessionStreamHub()
-	streamHub.BindSessionClient(key, clientID)
-	streamHub.ReplayPending(rootID, clientID, key, eventCursor)
+	streamHub.replayPending(rootID, clientID, key, eventCursor, conn)
 }
 
 func (h *WSHandler) sessionMessageContext() (context.Context, context.CancelFunc) {
@@ -1100,12 +1134,46 @@ func (h *WSHandler) sessionMessageContext() (context.Context, context.CancelFunc
 	return context.WithCancel(parentCtx)
 }
 
-func (h *WSHandler) handleSessionCancel(ctx context.Context, conn *websocket.Conn, clientID string, req WSRequest) {
+// A turn can switch agents before its exchange is persisted. Never use an
+// agent supplied by the cancel/answer request as the capability authority.
+func (h *WSHandler) sessionAgent(key string, current *session.Session) string {
+	if user := h.AppContext.GetSessionStreamHub().GetPendingUserExchange(key); user != nil && user.Agent != "" {
+		return user.Agent
+	}
+	return strings.TrimSpace(session.InferAgentFromSession(current))
+}
+
+func (h *WSHandler) checkTurnOperation(ctx context.Context, rootID, key, op string) *WSResponseError {
+	name := "codex" // only the Codex slash-command path creates transient sessions
+	if !strings.HasPrefix(key, "transient-") {
+		uc := &usecase.Service{Registry: h.AppContext}
+		current, err := uc.GetSession(ctx, usecase.GetSessionInput{RootID: rootID, Key: key})
+		if err != nil || current == nil {
+			return &WSResponseError{Code: "session.not_found", Message: "session not found"}
+		}
+		if current.Type == session.TypeCommand {
+			return nil
+		}
+		name = h.sessionAgent(key, current)
+	}
+	if pool := h.AppContext.GetAgentPool(); pool == nil || !pool.SupportsOperation(name, op) {
+		return &WSResponseError{Code: "session." + op + "_unsupported", Message: "connector does not support " + op}
+	}
+	return nil
+}
+
+func (h *WSHandler) handleSessionCancel(ctx context.Context, conn *websocket.Conn, clientID string, req WSRequest) controlResult {
 	rootID := getString(req.Payload, "root_id")
 	key := getString(req.Payload, "session_key")
 	if rootID == "" || key == "" {
-		h.sendWSError(conn, clientID, req.ID, "invalid_request", "root_id and session_key required")
-		return
+		return controlError(req.ID, "invalid_request", "root_id and session_key required")
+	}
+	op := "cancel"
+	if req.Type == "session.interrupt" {
+		op = "interrupt"
+	}
+	if failure := h.checkTurnOperation(ctx, rootID, key, op); failure != nil {
+		return controlError(req.ID, failure.Code, failure.Message)
 	}
 	log.Printf("[ws] session.cancel root=%s session=%s request=%s", rootID, key, req.ID)
 
@@ -1124,9 +1192,9 @@ func (h *WSHandler) handleSessionCancel(ctx context.Context, conn *websocket.Con
 			streamHub.BroadcastSessionQueueUpdated(rootID, key, queue)
 		}
 		log.Printf("[ws] session.cancel.error root=%s session=%s request=%s err=%v", rootID, key, req.ID, err)
-		h.sendWSError(conn, clientID, req.ID, "session.cancel_failed", err.Error())
-		return
+		return controlError(req.ID, "session."+op+"_failed", err.Error())
 	}
+	return controlResult{response: WSResponse{ID: req.ID, Type: "session." + op + ".accepted", Payload: map[string]any{"root_id": rootID, "session_key": key}}}
 }
 
 func (h *WSHandler) handleSessionQueueRemove(_ context.Context, conn *websocket.Conn, clientID string, req WSRequest) {
@@ -1162,33 +1230,37 @@ func (h *WSHandler) handleSessionQueueUpdate(_ context.Context, conn *websocket.
 	}
 }
 
-func (h *WSHandler) handleSessionQueueSendNow(ctx context.Context, conn *websocket.Conn, clientID string, req WSRequest) {
+func (h *WSHandler) handleSessionQueueSendNow(ctx context.Context, conn *websocket.Conn, clientID string, req WSRequest) controlResult {
 	rootID := getString(req.Payload, "root_id")
 	key := getString(req.Payload, "session_key")
 	queueID := strings.TrimSpace(getString(req.Payload, "queue_id"))
 	if rootID == "" || key == "" || queueID == "" {
-		h.sendWSError(conn, clientID, req.ID, "invalid_request", "root_id, session_key and queue_id required")
-		return
+		return controlError(req.ID, "invalid_request", "root_id, session_key and queue_id required")
 	}
 	streamHub := h.AppContext.GetSessionStreamHub()
-	streamHub.BindSessionClient(key, clientID)
+	if streamHub.IsSessionReplying(key) {
+		if failure := h.checkTurnOperation(ctx, rootID, key, "interrupt"); failure != nil {
+			return controlError(req.ID, failure.Code, failure.Message)
+		}
+	}
+	streamHub.bindSocket(key, clientID, conn)
 	queue, ok := streamHub.PromoteQueuedSessionMessage(key, queueID)
 	if !ok {
-		h.sendWSError(conn, clientID, req.ID, "not_found", "queued message not found")
-		return
+		return controlError(req.ID, "not_found", "queued message not found")
 	}
 	streamHub.BroadcastSessionQueueUpdated(rootID, key, queue)
-	if req.ID != "" {
-		h.sendWSAccepted(conn, clientID, req.ID, rootID, key)
-	}
 	if !streamHub.IsSessionReplying(key) {
 		h.startNextQueuedSessionMessage(rootID, key)
-		return
+	} else {
+		uc := &usecase.Service{Registry: h.AppContext}
+		if err := uc.CancelSessionTurn(ctx, usecase.CancelSessionTurnInput{RootID: rootID, Key: key}); err != nil {
+			return controlError(req.ID, "session.interrupt_failed", err.Error())
+		}
 	}
-	uc := &usecase.Service{Registry: h.AppContext}
-	if err := uc.CancelSessionTurn(ctx, usecase.CancelSessionTurnInput{RootID: rootID, Key: key}); err != nil {
-		log.Printf("[ws] session.queue.send_now.cancel.error root=%s session=%s request=%s err=%v", rootID, key, req.ID, err)
+	if req.ID == "" {
+		return controlResult{}
 	}
+	return controlResult{response: buildWSAccepted(req.ID, rootID, key, time.Time{})}
 }
 
 func (h *WSHandler) sendWSError(conn *websocket.Conn, clientID, id, code, message string) {
@@ -1220,6 +1292,10 @@ func (h *WSHandler) sendWSAccepted(conn *websocket.Conn, clientID, requestID, ro
 }
 
 func (h *WSHandler) sendWSAcceptedAt(conn *websocket.Conn, clientID, requestID, rootID, sessionKey string, timestamp time.Time) {
+	_ = h.writeWSJSON(clientID, conn, buildWSAccepted(requestID, rootID, sessionKey, timestamp))
+}
+
+func buildWSAccepted(requestID, rootID, sessionKey string, timestamp time.Time) WSResponse {
 	payload := map[string]any{
 		"request_id":  requestID,
 		"root_id":     rootID,
@@ -1228,36 +1304,11 @@ func (h *WSHandler) sendWSAcceptedAt(conn *websocket.Conn, clientID, requestID, 
 	if !timestamp.IsZero() {
 		payload["timestamp"] = timestamp.UTC()
 	}
-	resp := WSResponse{
+	return WSResponse{
 		ID:      requestID,
 		Type:    "session.accepted",
 		Payload: payload,
 	}
-	_ = h.writeWSJSON(clientID, conn, resp)
-}
-
-func (h *WSHandler) reserveClientRequest(requestID string) (time.Time, bool) {
-	requestID = strings.TrimSpace(requestID)
-	now := time.Now().UTC()
-	if requestID == "" {
-		return now, true
-	}
-	h.requestMu.Lock()
-	defer h.requestMu.Unlock()
-	if h.requests == nil {
-		h.requests = make(map[string]time.Time)
-	}
-	cutoff := time.Now().Add(-24 * time.Hour)
-	for id, seenAt := range h.requests {
-		if seenAt.Before(cutoff) {
-			delete(h.requests, id)
-		}
-	}
-	if seenAt, exists := h.requests[requestID]; exists {
-		return seenAt, false
-	}
-	h.requests[requestID] = now
-	return now, true
 }
 
 func (h *WSHandler) writeWSJSON(clientID string, conn *websocket.Conn, resp WSResponse) error {

@@ -1418,7 +1418,13 @@ func unregisterActiveTurn(rootID, sessionKey string) {
 func getActiveTurn(rootID, sessionKey string) *activeTurnState {
 	activeTurnsMu.Lock()
 	defer activeTurnsMu.Unlock()
-	return activeTurns[activeTurnKey(rootID, sessionKey)]
+	state := activeTurns[activeTurnKey(rootID, sessionKey)]
+	if state == nil {
+		return nil
+	}
+	// setActiveTurnSession may attach the runtime while cancellation is in flight.
+	snapshot := *state
+	return &snapshot
 }
 
 func agentPoolSessionKey(sessionKey, agentName string) string {

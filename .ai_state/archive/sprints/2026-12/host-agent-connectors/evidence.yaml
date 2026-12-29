@@ -1,0 +1,12 @@
+sprint: "host-agent-connectors"
+shipped: "2026-12-28T23:30:21.290Z"
+tree_sha: "ca613d6c5c65649177f8d96a63840cda58e61bc8"
+review: {run: "21a6047f-6a12-471c-8c28-91f54fc77606", verdict: "PASS"}
+final: {id: "6051eda00436", command: "go test -count=5 ./server/internal/api -run 'TestReconnectAsyncAnswer|TestHostAliveReconnectCursor'", kind: "test", exit: 0}
+acceptance:
+  - {id: AC1, text: "对 codex、claude、pi、dsh 逐一执行 diagnostics，返回稳定 JSON，至少包含 installed、version、login、launchable、capabilities；未安装、超时和非零退出均返回可操作的 error code/message。验证: `athena run -- g", evidence: ["ac9ae9985c44","7da2d3d3f1f4"]}
+  - {id: AC2, text: "四个 Agent fixture 均可通过统一 registry 创建 Session，并产生 message、tool、permission（若能力支持）和 done 标准事件；连接器能力差异在结果中显式表达。验证: `athena run -- go test ./server/internal/agent/...", evidence: ["ac9ae9985c44","7da2d3d3f1f4"]}
+  - {id: AC3, text: "客户端断开后 Host/session 继续运行；重连携带 cursor 只回放缺失事件并继续接收新事件，不产生重复事件。验证: `athena run -- go test ./server/internal/api/... -run 'Replay|Reconnect|HostAlive'`。", evidence: ["ac9ae9985c44","7da2d3d3f1f4","6051eda00436"]}
+  - {id: AC4, text: "cancel、interrupt 和权限响应按 connector capability 返回明确结果；相同 request ID 重试复用原 accepted/done，不重复调用 Agent；未知提交结果保持 pending，不自动重发。验证: `athena run -- go test ./server/int", evidence: ["17ea10fbbda3","ac9ae9985c44","fc8ccbd93992","7da2d3d3f1f4","6051eda00436"]}
+  - {id: AC5, text: "DSH ACP profile 可由 amgo 自动生成、校验并给出路径/命令/修复建议；写入原子化，失败不留下半成品。验证: `athena run -- go test ./server/internal/agent/... -run 'DSH|ACP.*Init|Profile'`。", evidence: ["ac9ae9985c44","7da2d3d3f1f4"]}
+  - {id: AC6, text: "Relay 过期响应处理后清空 pending code、保留 expired 并结束轮询；可重复运行、race 通过。允许写 server/internal/relay/manager.go、service_test.go。", evidence: ["db165155e61a","7da2d3d3f1f4"]}

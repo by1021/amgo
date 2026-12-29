@@ -1,0 +1,10 @@
+sprint: "web-remote-workbench"
+shipped: "2026-12-29T00:28:47.603Z"
+tree_sha: "95c37f7b55056fa075eb8e01fa7910fa5f601d90"
+review: {run: "ef862a27-ebdf-4a41-9c9d-bf12d0981b98", verdict: "PASS"}
+final: {id: "46e58eb2b0ec", command: "node --test tests/workbench.e2e.test.mjs", kind: "test", exit: 0}
+acceptance:
+  - {id: AC1, text: "已配对浏览器可通过受保护的 workbench snapshot API 一次获得 `host`、`projects`、`agents` 和 `connection` 字段；未配对请求返回 `401 e2ee_session_missing`，响应不含 pairing secret、传输密钥或文件内容。验证: `ath", evidence: ["1898a350892b","028f48a3ef19"]}
+  - {id: AC2, text: "已配对浏览器可列出当前设备（client_id、created_at、last_seen_at、active），撤销指定设备后该设备的 HTTP 和 WebSocket 访问均立即失效；撤销其他设备不影响当前设备。验证: `athena run --covers AC2 -- go test ./server/inte", evidence: ["1898a350892b","028f48a3ef19","e5b406e64f23"]}
+  - {id: AC3, text: "Web Workbench 页面能展示 Host/Agent/项目状态，并从同一入口选择项目、创建会话、发送消息、取消回合和处理权限请求；现有 SessionService 的 request-ID 幂等和 `session.ready` cursor 恢复保持不变。验证: `athena run --covers A", evidence: ["1898a350892b","e5b406e64f23","aa76d1c4ac1c","46e58eb2b0ec"]}
+  - {id: AC4, text: "刷新、断网重连和浏览器重启后，客户端重新执行受保护 bootstrap 与 `session.ready`，不自动重发未确认消息；已存在回合继续接收增量事件，重复完成回执不清除新回合游标。验证: `athena run --covers AC4 -- node --test web/tests/session-conn", evidence: ["1898a350892b","028f48a3ef19","e5b406e64f23","aa76d1c4ac1c","46e58eb2b0ec"]}

@@ -57,6 +57,10 @@ func TestRegisterClientSupersedesPreviousConnection(t *testing.T) {
 		t.Fatalf("replacement returned %p, want %p", previous, first)
 	}
 
+	if got := hub.GetSessionClientIDs("session-1", true); len(got) != 0 {
+		t.Fatalf("replacement inherited live subscription before ready: %v", got)
+	}
+	hub.BindSessionClient("session-1", "client-1")
 	hub.UnregisterClient("client-1", first)
 	if got := hub.clients["client-1"]; got != second {
 		t.Fatalf("old connection unregistered replacement: got %p, want %p", got, second)
@@ -373,11 +377,13 @@ func TestStreamHubSetPendingUserAtUsesProvidedTimestamp(t *testing.T) {
 }
 
 func TestReserveClientRequestKeepsOriginalTimestamp(t *testing.T) {
-	handler := &WSHandler{}
-
-	firstTimestamp, firstReserved := handler.reserveClientRequest("request-1")
+	var book requestBook
+	scope := requestScope{"root", "session", "session.message", "request-1"}
+	first, firstReserved := book.reserve(scope)
+	firstTimestamp := first.timestamp
 	time.Sleep(time.Millisecond)
-	secondTimestamp, secondReserved := handler.reserveClientRequest("request-1")
+	second, secondReserved := book.reserve(scope)
+	secondTimestamp := second.timestamp
 
 	if !firstReserved {
 		t.Fatal("first request was not reserved")

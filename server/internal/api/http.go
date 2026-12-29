@@ -452,7 +452,11 @@ func (h *HTTPHandler) Routes() http.Handler {
 	r.Post("/api/web-push/test", h.protectedEndpoint(h.handleWebPushTest))
 
 	// Agent status API
+	r.Get("/api/workbench/snapshot", h.protectedEndpoint(h.handleWorkbenchSnapshot))
+	r.Get("/api/devices", h.protectedEndpoint(h.handleDevicesList))
+	r.Delete("/api/devices/{clientID}", h.protectedEndpoint(h.handleDeviceRevoke))
 	r.Get("/api/agents", h.protectedEndpoint(h.handleAgentsList))
+	r.Get("/api/agents/diagnostics", h.protectedEndpoint(h.handleAgentDiagnostics))
 	r.Post("/api/agents/restart", h.protectedEndpoint(h.handleAgentRestart))
 	r.Get("/api/agents/codex/rate-limits", h.protectedEndpoint(h.handleCodexRateLimitsGet))
 	r.Post("/api/agents/codex/rate-limit-reset", h.protectedEndpoint(h.handleCodexRateLimitReset))
@@ -2783,6 +2787,10 @@ func (h *HTTPHandler) handleE2EEOpen(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if _, err := manager.OpenSessionForClient(req.ClientID, derived); err != nil {
+		if errors.Is(err, e2ee.ErrDeviceRevoked) {
+			respondError(w, http.StatusForbidden, err)
+			return
+		}
 		respondError(w, http.StatusServiceUnavailable, err)
 		return
 	}

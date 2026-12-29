@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log"
 	"sort"
 	"strings"
@@ -351,63 +352,75 @@ func (p *Pool) StartIdleReleaseLoop(ctx context.Context, idleFor func() time.Dur
 }
 
 func (p *Pool) openSession(ctx context.Context, protocol Protocol, def Definition, in agenttypes.OpenSessionInput) (agenttypes.Session, error) {
-	switch protocol {
-	case ProtocolClaudeSDK:
-		return p.claude.OpenSession(ctx, claude.OpenOptions{
-			AgentName:             in.AgentName,
-			SessionKey:            in.SessionKey,
-			Model:                 in.Model,
-			Effort:                in.Effort,
-			PlanMode:              in.PlanMode,
-			RootPath:              in.RootPath,
-			Command:               def.Command,
-			Args:                  append([]string{}, def.Args...),
-			Env:                   cloneEnv(def.Env),
-			DeveloperInstructions: in.DeveloperInstructions,
-			ResumeSessionID:       in.AgentSessionID,
-			ForkSessionID:         in.ForkPoint.AgentSessionID,
-			ResumeMessageID:       in.ForkPoint.ClaudeMessageUUID,
-		})
-	case ProtocolCodexSDK:
-		var codexUserOrdinal *int
-		if in.ForkPoint.Kind == agenttypes.ForkPointCodexUserOrdinal {
-			value := in.ForkPoint.CodexUserOrdinal
-			codexUserOrdinal = &value
-		}
-		return p.codex.OpenSession(ctx, codex.OpenOptions{
-			AgentName:             in.AgentName,
-			SessionKey:            in.SessionKey,
-			Model:                 in.Model,
-			Effort:                in.Effort,
-			FastService:           in.FastService,
-			PlanMode:              in.PlanMode,
-			Probe:                 in.Probe,
-			RootPath:              in.RootPath,
-			Command:               def.Command,
-			Args:                  append([]string{}, def.Args...),
-			Env:                   cloneEnv(def.Env),
-			DeveloperInstructions: in.DeveloperInstructions,
-			ResumeSessionID:       in.AgentSessionID,
-			ForkSessionID:         in.ForkPoint.AgentSessionID,
-			CodexUserOrdinal:      codexUserOrdinal,
-		})
-	case ProtocolACP:
-		fallthrough
-	default:
-		return p.acp.OpenSession(ctx, acp.OpenOptions{
-			AgentName:       in.AgentName,
-			SessionKey:      in.SessionKey,
-			Model:           in.Model,
-			Mode:            in.Mode,
-			Effort:          in.Effort,
-			RootPath:        in.RootPath,
-			Command:         def.Command,
-			Args:            def.BuildArgs(in.RootPath),
-			Env:             cloneEnv(def.Env),
-			Cwd:             def.ResolveCwd(in.RootPath),
-			ResumeSessionID: in.AgentSessionID,
-		})
+	c, ok := connectorRegistry[protocol]
+	if !ok {
+		return nil, fmt.Errorf("unsupported connector protocol: %s", protocol)
 	}
+	return c.open(p, ctx, def, in)
+}
+
+func (p *Pool) openClaudeSession(ctx context.Context, def Definition, in agenttypes.OpenSessionInput) (agenttypes.Session, error) {
+	return p.claude.OpenSession(ctx, claude.OpenOptions{
+		AgentName:             in.AgentName,
+		SessionKey:            in.SessionKey,
+		Model:                 in.Model,
+		Effort:                in.Effort,
+		PlanMode:              in.PlanMode,
+		RootPath:              in.RootPath,
+		Command:               def.Command,
+		Args:                  append([]string{}, def.Args...),
+		Env:                   cloneEnv(def.Env),
+		DeveloperInstructions: in.DeveloperInstructions,
+		ResumeSessionID:       in.AgentSessionID,
+		ForkSessionID:         in.ForkPoint.AgentSessionID,
+		ResumeMessageID:       in.ForkPoint.ClaudeMessageUUID,
+	})
+}
+
+func (p *Pool) openCodexSession(ctx context.Context, def Definition, in agenttypes.OpenSessionInput) (agenttypes.Session, error) {
+	var codexUserOrdinal *int
+	if in.ForkPoint.Kind == agenttypes.ForkPointCodexUserOrdinal {
+		value := in.ForkPoint.CodexUserOrdinal
+		codexUserOrdinal = &value
+	}
+	return p.codex.OpenSession(ctx, codex.OpenOptions{
+		AgentName:             in.AgentName,
+		SessionKey:            in.SessionKey,
+		Model:                 in.Model,
+		Effort:                in.Effort,
+		FastService:           in.FastService,
+		PlanMode:              in.PlanMode,
+		Probe:                 in.Probe,
+		RootPath:              in.RootPath,
+		Command:               def.Command,
+		Args:                  append([]string{}, def.Args...),
+		Env:                   cloneEnv(def.Env),
+		DeveloperInstructions: in.DeveloperInstructions,
+		ResumeSessionID:       in.AgentSessionID,
+		ForkSessionID:         in.ForkPoint.AgentSessionID,
+		CodexUserOrdinal:      codexUserOrdinal,
+	})
+}
+
+func (p *Pool) openACPSession(ctx context.Context, def Definition, in agenttypes.OpenSessionInput) (agenttypes.Session, error) {
+	if strings.EqualFold(strings.TrimSpace(in.AgentName), "dsh") {
+		if _, err := ensureDSHACPProfile(def.Env); err != nil {
+			return nil, fmt.Errorf("dsh ACP profile initialization failed: %w", err)
+		}
+	}
+	return p.acp.OpenSession(ctx, acp.OpenOptions{
+		AgentName:       in.AgentName,
+		SessionKey:      in.SessionKey,
+		Model:           in.Model,
+		Mode:            in.Mode,
+		Effort:          in.Effort,
+		RootPath:        in.RootPath,
+		Command:         def.Command,
+		Args:            def.BuildArgs(in.RootPath),
+		Env:             cloneEnv(def.Env),
+		Cwd:             def.ResolveCwd(in.RootPath),
+		ResumeSessionID: in.AgentSessionID,
+	})
 }
 
 func (p *Pool) KillAgentProcess(agentName string, wait time.Duration) (string, bool) {
@@ -513,7 +526,9 @@ func (p *Pool) closeSessions(entries []*sessionEntry) {
 func (p *Pool) Config() Config {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	return p.cfg
+	cfg := p.cfg
+	cfg.Agents = append([]Definition(nil), p.cfg.Agents...)
+	return cfg
 }
 
 func (p *Pool) CodexRateLimits(ctx context.Context, agentName string) (codex.RateLimitStatus, error) {

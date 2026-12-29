@@ -16,3 +16,5 @@
 | sprints/republish-0-1-0/ | archive/sprints/2026-12/republish-0-1-0/ |
 | sprints/port-9881/ | archive/sprints/2026-12/port-9881/ |
 | sprints/amgo-meta-only/ | archive/sprints/2026-12/amgo-meta-only/ |
+| sprints/host-agent-connectors/ | archive/sprints/2026-12/host-agent-connectors/ |
+| sprints/web-remote-workbench/ | archive/sprints/2026-12/web-remote-workbench/ |

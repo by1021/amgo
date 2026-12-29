@@ -1,0 +1,44 @@
+.workbench-launch, .workbench button {
+  background: var(--content-bg);
+  color: var(--accent-color);
+  border: 1px solid var(--border-color, #8886);
+  border-radius: 8px;
+  cursor: pointer;
+  padding: 5px 10px;
+  font-size: 13px;
+}
+.workbench-launch {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  font-size: 11px;
+  line-height: 16px;
+  border-radius: 12px;
+}
+.workbench {
+  margin: auto;
+  width: min(430px, 92vw);
+  max-height: 82dvh;
+  overflow: auto;
+  padding: 18px;
+  color: var(--text-primary, inherit);
+  background: var(--content-bg);
+  border: none;
+  border-radius: 16px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.workbench::backdrop { background: #0f172a66; }
+.workbench header, .workbench section > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  margin: 6px 0;
+}
+.workbench header strong { margin-right: auto; }
+.workbench section { border-top: 1px solid #8884; margin-top: 14px; padding-top: 10px; }
+.workbench h3 { font-weight: 600; margin-bottom: 6px; }
+.workbench p, .workbench small { display: block; font-size: 12px; opacity: .8; }
+.workbench [role=alert] { color: #dc2626; }
+.workbench section > div > :last-child:is(button, strong) { flex-shrink: 0; }
+.workbench button:disabled { opacity: .5; cursor: wait; }

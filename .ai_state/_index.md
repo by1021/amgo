@@ -6,7 +6,7 @@ stage: ""
 sprint: ""
 roadmap: "amgo-platform"
 next_action: ""
-route: ["2026-12-28 shipped amgo-meta-only","2026-12-28 Bugfix amgo-meta-only","2026-12-28 shipped port-9881"]
+route: ["2026-12-29 shipped web-remote-workbench","2026-12-28 System amgo-platform/web-remote-workbench","2026-12-28 shipped host-agent-connectors"]
 parallel_writers: 1
 exemptions: []
 flags: {}

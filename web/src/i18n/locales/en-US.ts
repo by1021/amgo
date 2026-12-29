@@ -1,6 +1,18 @@
 import type { Messages } from "../types";
 
 export const enUS = {
+  "workbench.title": "Workbench",
+  "workbench.online": "Online",
+  "workbench.offline": "Offline",
+  "workbench.sessions": "Sessions: {count}",
+  "workbench.ready": "Ready",
+  "workbench.unavailable": "Unavailable",
+  "workbench.projects": "Projects",
+  "workbench.hint": "Open a project to resume or start a new session. Send or stop in the composer and answer permission requests in the conversation.",
+  "workbench.devices": "Paired devices",
+  "workbench.current": "This device",
+  "workbench.revoke": "Revoke",
+  "workbench.confirm": "Revoke {id}? All tabs on this device will disconnect.",
   "fileTree.menu.settings": "Sidebar menu",
   "fileTree.menu.files": "Projects & files",
   "fileTree.menu.agents": "Agent management",
