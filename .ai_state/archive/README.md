@@ -20,3 +20,5 @@
 | sprints/web-remote-workbench/ | archive/sprints/2026-12/web-remote-workbench/ |
 | sprints/2026-12-29-provider-profiles/ | archive/sprints/2026-12/2026-12-29-provider-profiles/ |
 | sprints/2026-12-29-android-client/ | archive/sprints/2026-12/2026-12-29-android-client/ |
+| sprints/dsh-workbench-style/ | archive/sprints/2026-12/dsh-workbench-style/ |
+| sprints/uninstall-local-amgo/ | archive/sprints/2026-12/uninstall-local-amgo/ |

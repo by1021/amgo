@@ -6,7 +6,7 @@ stage: ""
 sprint: ""
 roadmap: "amgo-platform"
 next_action: ""
-route: ["2026-12-29 shipped 2026-12-29-android-client","2026-12-29 shipped 2026-12-29-provider-profiles","2026-12-29 System amgo-platform/provider-profiles"]
+route: ["2026-12-29 shipped uninstall-local-amgo","2026-12-29 Quick uninstall-local-amgo","2026-12-29 shipped dsh-workbench-style"]
 parallel_writers: 1
 exemptions: []
 flags: {}

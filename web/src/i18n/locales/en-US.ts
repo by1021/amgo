@@ -498,6 +498,7 @@ export const enUS = {
   "sessionList.flat": "Flat",
   "sessionList.off": "Off",
   "sessionList.back": "Back to session list",
+  "sessionList.heading": "Sessions",
   "sessionList.search": "Search sessions",
   "sessionList.closeSearch": "Close session search",
   "sessionList.searching": "Searching",

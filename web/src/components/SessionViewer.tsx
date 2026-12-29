@@ -1987,7 +1987,7 @@ function SessionViewerInner({
                   minWidth: 0,
                   padding: "8px",
                   borderRadius: "18px 18px 4px 18px",
-                  background: "rgba(148,163,184,0.14)",
+                  background: "var(--desk-bubble, rgba(148,163,184,0.14))",
                   display: "flex",
                   flexDirection: "column",
                   gap: "8px",
@@ -2059,7 +2059,7 @@ function SessionViewerInner({
                 style={{
                   padding: "10px 16px",
                   borderRadius: "18px 18px 4px 18px",
-                  background: "rgba(148,163,184,0.14)",
+                  background: "var(--desk-bubble, rgba(148,163,184,0.14))",
                   color: "var(--text-primary)",
                   fontSize: "14px",
                   lineHeight: "1.5",

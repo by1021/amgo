@@ -2955,7 +2955,7 @@ export function FileTree({
                 border: "none",
                 background: isSelected ? "var(--selection-bg)" : "transparent",
                 cursor: "pointer",
-                padding: "6px 8px",
+                padding: "8px",
                 paddingLeft: PROJECT_TREE_ROOT_PADDING_LEFT + depth * PROJECT_TREE_INDENT,
                 display: "flex",
                 alignItems: "center",
@@ -2964,7 +2964,7 @@ export function FileTree({
                 textAlign: "left",
                 color: isSelected ? "var(--accent-color)" : "var(--text-primary)",
                 fontSize: "13px",
-                borderRadius: "6px",
+                borderRadius: "11px",
                 transition: "all 0.1s",
                 fontWeight: isSelected ? 600 : 400,
                 outline: "none",
@@ -3044,72 +3044,30 @@ export function FileTree({
 
   return (
     <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-      <div style={{ position: "relative", height: "36px", padding: "0 3px", borderBottom: "1px solid var(--border-color)", display: "flex", justifyContent: "space-between", alignItems: "center", background: "var(--amgo-topbar-bg, transparent)", boxSizing: "border-box", flexShrink: 0, gap: 0, overflow: "visible" }}>
-        <div style={{ display: "flex", alignItems: "center", minWidth: 0, flex: "1 1 auto", maxWidth: "calc(100% - 56px)", marginRight: "6px" }}>
+      <div className="desk-tree-heading" style={{ flexShrink: 0, gap: 0, overflow: "visible" }}>
+        <div className="desk-tree-tabs" style={{ maxWidth: "calc(100% - 56px)", marginRight: "6px" }}>
           <div
             role="tablist"
             data-onboarding="project-tabs"
             aria-label={t("fileTree.projectTabs")}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 0,
-              padding: "2px",
-              borderRadius: "8px",
-              border: "1px solid rgba(100, 116, 139, 0.36)",
-              background: "rgba(148, 163, 184, 0.10)",
-              minWidth: 0,
-              width: "100%",
-            }}
           >
             {([
               ["files", t("fileTree.files")],
               ["git", "git"],
               ["worktrees", t("fileTree.worktrees")],
               ["related", t("fileTree.relatedFiles")],
-            ] as const).map(([value, label], index) => {
-              const active = projectTreeTab === value;
-              const flexGrow = value === "related" ? 1.45 : value === "worktrees" ? 1.15 : 0.85;
-              return (
-                <React.Fragment key={value}>
-                  {index > 0 ? (
-                    <span
-                      aria-hidden="true"
-                      style={{
-                        width: "1px",
-                        height: "16px",
-                        background: "rgba(100, 116, 139, 0.32)",
-                        margin: "0 1px",
-                        flexShrink: 0,
-                      }}
-                    />
-                  ) : null}
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setProjectTreeTab(value)}
-                    style={{
-                      border: "none",
-                      borderRadius: "6px",
-                      background: active ? "var(--accent-color)" : "transparent",
-                      color: active ? "#fff" : "var(--text-secondary)",
-                      padding: "3px 5px",
-                      fontSize: "11px",
-                      fontWeight: 700,
-                      lineHeight: "14px",
-                      cursor: "pointer",
-                      whiteSpace: "nowrap",
-                      minWidth: 0,
-                      flex: `${flexGrow} 1 auto`,
-                      boxShadow: active ? "0 1px 3px rgba(37, 99, 235, 0.28)" : "none",
-                    }}
-                  >
-                    {label}
-                  </button>
-                </React.Fragment>
-              );
-            })}
+            ] as const).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                title={label}
+                aria-selected={projectTreeTab === value}
+                onClick={() => setProjectTreeTab(value)}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </div>
         <button
@@ -4795,8 +4753,8 @@ export function FileTree({
             style={{
               width: "100%",
               border: "1px solid var(--border-color)",
-              background: "var(--text-primary)",
-              color: "var(--sidebar-bg)",
+              background: "var(--panel-bg)",
+              color: "var(--text-primary)",
               borderRadius: "10px",
               padding: "10px 12px",
               display: "flex",

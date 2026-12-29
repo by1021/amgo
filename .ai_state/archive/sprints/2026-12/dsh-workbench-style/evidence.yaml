@@ -1,0 +1,9 @@
+sprint: "dsh-workbench-style"
+shipped: "2026-12-29T14:07:30.160Z"
+tree_sha: "5f33f7dfee48753ec7e1150708b3445c09803484"
+review: {run: "36892647-6415-4b57-b4aa-681fa3b3865b", verdict: "PASS"}
+final: {id: "a408e683bd97", command: "node --test /tmp/amgo-style-check/tabs.test.mjs", kind: "test", exit: 0}
+acceptance:
+  - {id: AC1, text: "桌面三栏、移动双抽屉布局保持，浅深色下工作台、任务分组、输入栏及面板有清晰层次，项目标签不互相覆盖，发送键在可视区。验证: athena run --covers AC1 -- node --test web/tests/workbench.e2e.test.mjs", evidence: ["a87bf6daae9a","a408e683bd97"]}
+  - {id: AC2, text: "保留打开工作台、设备撤销、项目切换、新会话、发送、回答、重连和取消路径；侧栏可开合，移动端仍可用。验证: athena run --covers AC2 -- node --test web/tests/workbench.e2e.test.mjs", evidence: ["24de52704c72","a87bf6daae9a"]}
+  - {id: AC3, text: "Web 类型检查、生产构建通过，不改服务端、通信和持久化。验证: athena run --covers AC3 -- npm --prefix web run typecheck 及 npm --prefix web run build", evidence: ["2a7a4c66bcb7","824d0a5bef6c"]}

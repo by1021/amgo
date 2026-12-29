@@ -365,6 +365,15 @@ function Breadcrumbs({
               onClick={() => onPathClick?.(".")}
               style={{
                 ...rootBadgeStyle,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "7px",
+                padding: "6px 12px",
+                borderRadius: "20px",
+                background: "var(--panel-bg)",
+                color: "var(--text-primary)",
+                boxShadow: "var(--desk-elevation)",
+                maxWidth: "100%",
                 cursor: "pointer",
               }}
               onMouseEnter={(e) => {
@@ -374,7 +383,11 @@ function Breadcrumbs({
                 e.currentTarget.style.textDecoration = "none";
               }}
             >
-              {root}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+                <path d="M3 7V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+                <path d="M3 10h18" />
+              </svg>
+              <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{root}</span>
             </span>
           )}
           {parts.length > 0 && (
@@ -556,12 +569,12 @@ export function DefaultListView({
     >
       <header
         style={{
-          height: "36px",
-          padding: "0 3px 0 16px",
+          height: "var(--desk-heading-height, 36px)",
+          padding: "0 12px 0 16px",
           borderBottom: "1px solid var(--border-color)",
           display: "flex",
           alignItems: "center",
-          background: "var(--amgo-topbar-bg, transparent)",
+          background: "transparent",
           boxSizing: "border-box",
           zIndex: 10,
           flexShrink: 0,

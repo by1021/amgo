@@ -496,6 +496,7 @@ export const zhCN = {
   "sessionList.flat": "平铺",
   "sessionList.off": "关闭",
   "sessionList.back": "返回会话列表",
+  "sessionList.heading": "会话",
   "sessionList.search": "搜索会话",
   "sessionList.closeSearch": "关闭会话搜索",
   "sessionList.searching": "搜索中",

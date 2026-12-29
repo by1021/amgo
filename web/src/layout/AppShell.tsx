@@ -50,9 +50,8 @@ function useResponsive() {
 
 const sidebarStyle: React.CSSProperties = {
   gridArea: "sidebar",
-  borderRight: "1px solid var(--border-color)",
   overflow: "auto",
-  background: "var(--amgo-topbar-bg, var(--sidebar-bg))",
+  background: "var(--desk-rail)",
   display: "flex",
   flexDirection: "column",
   position: "relative",
@@ -64,7 +63,7 @@ const mainStyle: React.CSSProperties = {
   gridArea: "main",
   overflow: "hidden",
   padding: "0",
-  background: "var(--amgo-topbar-bg, var(--mobile-overlay-bg, var(--content-bg)))",
+  background: "transparent",
   display: "flex",
   flexDirection: "column",
   minHeight: 0,
@@ -75,9 +74,8 @@ const mainStyle: React.CSSProperties = {
 
 const rightStyle: React.CSSProperties = {
   gridArea: "right",
-  borderLeft: "1px solid var(--border-color)",
   overflow: "auto",
-  background: "var(--amgo-topbar-bg, var(--sidebar-bg))",
+  background: "var(--desk-rail)",
   display: "flex",
   flexDirection: "column",
   position: "relative",
@@ -92,7 +90,7 @@ const footerStyle: React.CSSProperties = {
   display: "flex",
   alignItems: "flex-end",
   justifyContent: "center",
-  background: "var(--amgo-topbar-bg, var(--mobile-overlay-bg, var(--content-bg)))",
+  background: "transparent",
   zIndex: 100,
   minWidth: 0,
 };
@@ -150,8 +148,8 @@ export function AppShell({
     setDragPreview(null);
   }, [isMobile]);
 
-  const sidebarWidth = isMobile ? "0px" : (isTablet ? "200px" : "260px");
-  const rightWidth = isMobile ? "0px" : (rightSidebar ? (isTablet ? "240px" : "280px") : "0px");
+  const sidebarWidth = isMobile ? "0px" : (isTablet ? "200px" : "clamp(278px, 22vw, 316px)");
+  const rightWidth = isMobile ? "0px" : (rightSidebar ? (isTablet ? "240px" : "clamp(252px, 21vw, 304px)") : "0px");
   const mobileHeight = "var(--amgo-viewport-height, 100dvh)";
   const physicalLeftOpen = sidebarsSwapped ? rightOpen : leftOpen;
   const physicalRightOpen = sidebarsSwapped ? leftOpen : rightOpen;
@@ -195,9 +193,7 @@ export function AppShell({
     gridTemplateAreas: isMobile ? undefined : `"sidebar main right" "sidebar footer right"`,
     minHeight: isMobile ? mobileHeight : "100vh",
     height: isMobile ? mobileHeight : "100dvh",
-    background: isMobile
-      ? "var(--amgo-topbar-bg, var(--amgo-system-bar-bg, var(--mobile-overlay-bg, var(--content-bg))))"
-      : "var(--bg-gradient-composite, var(--bg-gradient-start, #f3f4f6))",
+    background: "var(--desk-canvas)",
     color: "var(--text-primary)",
     position: "relative",
     width: isMobile ? "100%" : undefined,
@@ -208,7 +204,7 @@ export function AppShell({
     boxSizing: "border-box",
     transition: "grid-template-columns 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
     "--amgo-actionbar-bottom-padding": "calc(var(--amgo-safe-area-bottom) + 12px)",
-    "--amgo-file-menu-width": isMobile ? "min(240px, calc(100vw - 16px))" : "220px",
+    "--amgo-file-menu-width": isMobile ? "min(240px, calc(85vw - 16px))" : (isTablet ? "168px" : "220px"),
   };
 
   const mobileSidebarStyle = (side: SidebarSide): React.CSSProperties => {
@@ -221,7 +217,7 @@ export function AppShell({
       [side]: 0,
       width: MOBILE_SIDEBAR_WIDTH,
       zIndex: 2000,
-      background: "var(--amgo-topbar-bg, var(--mobile-sidebar-bg, var(--sidebar-bg)))",
+      background: "var(--desk-drawer)",
       boxShadow: side === "left" ? "4px 0 24px rgba(0,0,0,0.15)" : "-4px 0 24px rgba(0,0,0,0.15)",
       transition: dragging
         ? "none"
@@ -611,6 +607,7 @@ export function AppShell({
   return (
     <div
       ref={shellRef}
+      className="amgo-workspace"
       style={shellStyle}
       data-onboarding="shell"
       onPointerDown={isMobile ? (e) => {
@@ -666,6 +663,7 @@ export function AppShell({
               : {
                   ...sidebarStyle,
                   ...fontScaleStyle(physicalLeftFontScale),
+                  visibility: physicalLeftOpen ? "visible" : "hidden",
                   overflow: physicalLeftOpen ? "auto" : "hidden",
                   pointerEvents: physicalLeftOpen ? "auto" : "none",
                 }
@@ -718,6 +716,7 @@ export function AppShell({
               : {
                   ...rightStyle,
                   ...fontScaleStyle(physicalRightFontScale),
+                  visibility: physicalRightOpen ? "visible" : "hidden",
                   overflow: physicalRightOpen ? "auto" : "hidden",
                   pointerEvents: physicalRightOpen ? "auto" : "none",
                 }

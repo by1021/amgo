@@ -71,6 +71,60 @@ async function checkWorkbench(t, android) {
   const panel = page.getByRole("dialog", {name: "Workbench"});
   try {
     await page.goto(server.resolvedUrls.local[0]);
+    const shell = page.locator('[data-onboarding="shell"]');
+    const tabs = shell.locator('[data-onboarding="project-tabs"] [role=tab]');
+    await shell.locator('[data-onboarding="message-input"]').waitFor();
+    if (android) {
+      await page.getByRole("button", {name: "Open file sidebar"}).click();
+    }
+    await tabs.first().waitFor();
+    assert.equal(await tabs.count(), 4);
+    assert.ok(await shell.locator('[data-onboarding="project-tabs"]').evaluate(el => {
+      const refresh = el.closest("aside").querySelector('[data-onboarding="sidebar-refresh"]');
+      return refresh.getBoundingClientRect().left - el.getBoundingClientRect().right >= 6;
+    }), "leave space between project tabs and refresh");
+    assert.ok(await tabs.evaluateAll(items => items.every(tab =>
+      tab.scrollWidth <= tab.clientWidth + 1 || getComputedStyle(tab).textOverflow === "ellipsis"
+    )), "file tabs must not paint over adjacent labels");
+    if (android) {
+      await shell.locator('aside[data-drawer-touch=left]').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+      await page.mouse.click(380, 240);
+      await tabs.first().waitFor({state: "hidden"});
+      await page.getByRole("button", {name: "Open session sidebar"}).click();
+      const sessionDrawer = shell.locator('aside[data-drawer-touch=right]');
+      await sessionDrawer.getByText("Sessions", {exact: true}).waitFor();
+      await page.mouse.click(10, 240);
+      await sessionDrawer.waitFor({state: "hidden"});
+    } else {
+      await page.getByRole("button", {name: "Collapse File sidebar"}).click();
+      await tabs.first().waitFor({state: "hidden"});
+      await page.getByRole("button", {name: "Expand File sidebar"}).click();
+      await tabs.first().waitFor();
+      const desktop = page.viewportSize();
+      await page.setViewportSize({width: 800, height: 680});
+      const menuButton = shell.locator('[data-onboarding="sidebar-menu"]');
+      await menuButton.click();
+      const menu = shell.locator('[role="group"]:has([data-menu-action="add-project"])').first();
+      await menu.waitFor();
+      assert.ok(await menu.evaluate(el => {
+        const panel = el.getBoundingClientRect();
+        const rail = el.closest("aside").getBoundingClientRect();
+        return panel.left >= rail.left && panel.right <= rail.right;
+      }), "tablet settings panel must fit its sidebar");
+      await menuButton.click();
+      await page.setViewportSize(desktop);
+    }
+    const canvas = () => shell.evaluate(el => getComputedStyle(el).background);
+    await page.emulateMedia({colorScheme: "light"});
+    const light = await canvas();
+    assert.match(light, /gradient/);
+    await page.emulateMedia({colorScheme: "dark"});
+    assert.notEqual(await canvas(), light);
+    assert.ok(await shell.locator('[data-onboarding="send-action"]').evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.right <= innerWidth && r.bottom <= innerHeight;
+    }));
+    await page.emulateMedia({colorScheme: "light"});
     await page.getByRole("button", {name: "Workbench", exact: true}).click();
     await panel.getByText("This device").waitFor();
     assert.equal(await panel.getByText("Revoke").count(), 1);

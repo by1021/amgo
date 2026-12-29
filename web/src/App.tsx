@@ -13119,8 +13119,8 @@ export function App({ onGoHome }: AppProps) {
               gap: "2px",
               overflowX: "auto",
               padding: "3px",
-              borderRadius: "10px",
-              border: "1px solid rgba(100, 116, 139, 0.36)",
+              borderRadius: "18px",
+              border: "1px solid var(--border-color)",
               background: "rgba(148, 163, 184, 0.10)",
               minWidth: 0,
               scrollbarWidth: "none",
@@ -13139,10 +13139,10 @@ export function App({ onGoHome }: AppProps) {
                   }}
                   style={{
                     border: "none",
-                    borderRadius: "6px",
+                    borderRadius: "14px",
                     background: active ? "var(--accent-color)" : "transparent",
                     color: active ? "#fff" : "var(--text-secondary)",
-                    padding: "3px 7px",
+                    padding: "5px 10px",
                     fontSize: "11px",
                     fontWeight: 700,
                     lineHeight: "14px",
@@ -13194,10 +13194,10 @@ export function App({ onGoHome }: AppProps) {
                     }}
                     style={{
                       border: "none",
-                      borderRadius: "6px",
+                      borderRadius: "14px",
                       background: active ? "var(--accent-color)" : "transparent",
                       color: active ? "#fff" : "var(--text-secondary)",
-                      padding: "3px 7px",
+                      padding: "5px 10px",
                       fontSize: "11px",
                       fontWeight: 700,
                       lineHeight: "14px",
@@ -13477,8 +13477,8 @@ export function App({ onGoHome }: AppProps) {
 	            style={{
 	              display: "grid",
 	              gridAutoFlow: "column",
-	              gridAutoColumns: isMobile ? "calc((100% - 6px) / 2)" : "minmax(220px, 1fr)",
-	              gap: "6px",
+	              gridAutoColumns: isMobile ? "calc((100% - 10px) / 2)" : "minmax(220px, 1fr)",
+	              gap: "10px",
 	              minWidth: isMobile ? undefined : `${Math.max(kanbanStageColumns.length, 1) * 220}px`,
 	              alignItems: "start",
 	            }}
@@ -13490,11 +13490,8 @@ export function App({ onGoHome }: AppProps) {
 	              return (
 	              <section
 	                key={column.index}
-                style={{
-		                  border: "1px solid var(--border-color)",
-	                  borderRadius: "8px",
-	                  background: "rgba(148, 163, 184, 0.06)",
-	                  overflow: "hidden",
+	                className="desk-lane"
+	                style={{
 	                  display: "flex",
 	                  flexDirection: "column",
 	                  minHeight: 0,
@@ -13518,7 +13515,7 @@ export function App({ onGoHome }: AppProps) {
                       {column.name}
                     </span>
                   </div>
-                  <span style={{ fontSize: "11px", fontWeight: 800, color: "var(--text-secondary)" }}>{column.tasks.length}</span>
+                  <span className="desk-count">{column.tasks.length}</span>
                 </div>
 	                <div style={{ padding: "8px", display: "flex", flexDirection: "column", gap: "8px", overflowY: "auto", minHeight: 0 }}>
 	                  {column.tasks.length === 0 ? (
@@ -14836,7 +14833,6 @@ export function App({ onGoHome }: AppProps) {
               display: "flex",
               flexDirection: "column",
               alignItems: "stretch",
-              background: "var(--content-bg)",
             }}
           >
             {currentRootSlashCommandResult ? (

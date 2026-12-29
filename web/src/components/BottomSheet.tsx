@@ -62,7 +62,7 @@ export function BottomSheet({
         style={{
           position: "fixed",
           inset: 0,
-          background: isMobile ? "rgba(0,0,0,0.3)" : "transparent",
+          background: isMobile ? "rgba(22,32,58,0.28)" : "transparent",
           zIndex: 1000,
           opacity: isOpen ? 1 : 0,
           transition: "opacity 0.3s ease-out",
@@ -74,9 +74,9 @@ export function BottomSheet({
       {/* Drawer Panel */}
       <div
         style={{
-          background: "var(--panel-bg, #ffffff)",
+          background: "var(--desk-sheet, var(--panel-bg))",
           color: "var(--text-primary)",
-          boxShadow: "0 -4px 24px rgba(0,0,0,0.08)",
+          boxShadow: "0 -8px 32px rgba(38,55,100,0.12)",
           borderTop: "1px solid rgba(148, 163, 184, 0.22)",
           zIndex: 1001,
           display: "flex",
@@ -103,7 +103,7 @@ export function BottomSheet({
           }}
           onClick={onExpand}
         >
-          <div style={{ width: "64px", height: "3px", background: "#2563eb", borderRadius: "999px" }} />
+          <div style={{ width: "64px", height: "3px", background: "var(--accent-color)", borderRadius: "999px" }} />
         </div>
 
         {/* Content */}

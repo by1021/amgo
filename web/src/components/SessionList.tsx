@@ -289,6 +289,18 @@ function isSessionSyncing(
   );
 }
 
+function SessionEmpty({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="desk-sessions-empty">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M6 18H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8l-5 4v-4Z" />
+        <path d="M7 9h10M7 13h6" />
+      </svg>
+      {children}
+    </div>
+  );
+}
+
 export function SessionList({
   sessions,
   selectedKey = "",
@@ -463,13 +475,13 @@ export function SessionList({
       <div
         data-onboarding="session-actions"
         style={{
-          height: "36px",
+          height: "var(--desk-heading-height, 36px)",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
           padding: searchResultsMode ? "0 10px 0 4px" : "0 10px 0 2px",
           borderBottom: "1px solid var(--border-color)",
-          background: "var(--amgo-topbar-bg, transparent)",
+          background: "transparent",
           flexShrink: 0,
           boxSizing: "border-box",
         }}
@@ -514,6 +526,7 @@ export function SessionList({
             ) : null}
           </div>
         )}
+        <strong className="desk-session-title">{t("sessionList.heading")}</strong>
         {headerAction ? (
           <div style={{ display: "inline-flex", alignItems: "center" }}>
             {headerAction}
@@ -628,21 +641,7 @@ export function SessionList({
       <div style={{ flex: 1, minHeight: 0, overflow: "auto", padding: "8px" }}>
         {!sessions.length ? (
           emptyText ? (
-            <div
-              style={{
-                fontSize: "12px",
-                color: "var(--text-secondary)",
-                minHeight: "100%",
-                padding: "12px 18px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                textAlign: "center",
-                lineHeight: 1.6,
-              }}
-            >
-              {effectiveEmptyText}
-            </div>
+            <SessionEmpty>{effectiveEmptyText}</SessionEmpty>
           ) : null
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
@@ -1001,13 +1000,13 @@ export function MultiProjectSessionList({
       <div
         data-onboarding="session-actions"
         style={{
-          height: "36px",
+          height: "var(--desk-heading-height, 36px)",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
           padding: "0 10px 0 2px",
           borderBottom: "1px solid var(--border-color)",
-          background: "var(--amgo-topbar-bg, transparent)",
+          background: "transparent",
           flexShrink: 0,
           boxSizing: "border-box",
         }}
@@ -1041,15 +1040,14 @@ export function MultiProjectSessionList({
             </button>
           ) : null}
         </div>
+        <strong className="desk-session-title">{t("sessionList.heading")}</strong>
         {headerAction ? <div style={{ display: "inline-flex", alignItems: "center" }}>{headerAction}</div> : null}
       </div>
       <div style={{ flex: 1, minHeight: 0, overflow: "auto", padding: "8px" }}>
         {loading && groups.length === 0 ? (
           <div style={{ fontSize: "12px", color: "var(--text-secondary)", padding: "18px", textAlign: "center" }}>{t("sessionList.loading")}</div>
         ) : groups.length === 0 ? (
-          <div style={{ fontSize: "12px", color: "var(--text-secondary)", minHeight: "100%", padding: "12px 18px", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", lineHeight: 1.6 }}>
-            {effectiveEmptyText}
-          </div>
+          <SessionEmpty>{effectiveEmptyText}</SessionEmpty>
         ) : viewMode === "flat" ? (
           <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
             {flatSessions.map(({ session }) => (
@@ -1332,7 +1330,7 @@ function SessionCard({
   const [draftName, setDraftName] = useState(storedName);
   const [saving, setSaving] = useState(false);
   const rowBackground = selected
-    ? "rgba(59, 130, 246, 0.1)"
+    ? "var(--selection-bg)"
     : parentHighlighted
       ? "rgba(0,0,0,0.03)"
       : "transparent";

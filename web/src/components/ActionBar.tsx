@@ -1352,14 +1352,14 @@ export function ActionBar({
   ) : null;
 
   return (
-    <div data-onboarding="action-bar" style={{ width: "100%", minWidth: 0, padding: isMobile ? "0 0 var(--amgo-actionbar-bottom-padding, calc(env(safe-area-inset-bottom, 0px) + 2px))" : "0 16px 12px", display: "flex", justifyContent: "center", boxSizing: "border-box", background: "var(--content-bg)" }}>
-      <div style={{ position: "relative", width: "100%", minWidth: 0, display: "flex", flexDirection: "column", gap: 0 }}>
+    <div data-onboarding="action-bar" style={{ width: "100%", minWidth: 0, padding: isMobile ? "0 0 var(--amgo-actionbar-bottom-padding, calc(env(safe-area-inset-bottom, 0px) + 2px))" : "0 16px 16px", display: "flex", justifyContent: "center", boxSizing: "border-box" }}>
+      <div style={{ position: "relative", width: "100%", maxWidth: "1040px", minWidth: 0, display: "flex", flexDirection: "column", gap: 0 }}>
         <div
             style={{
               position: "absolute",
               left: "2px",
               right: isMobile ? "2px" : "8px",
-              bottom: "100%",
+              bottom: "calc(100% + 4px)",
               zIndex: 7,
               minWidth: 0,
               display: "flex",
@@ -1589,10 +1589,8 @@ export function ActionBar({
                 border: isFocused
                   ? "1px solid var(--accent-color)"
                   : "1px solid var(--panel-border)",
-                borderRadius: isMobile ? "10px" : "12px",
-                boxShadow: isMobile
-                  ? "none"
-                  : (isFocused ? "var(--panel-focus-shadow)" : "var(--panel-shadow)"),
+                borderRadius: isMultiLine ? "18px" : "24px",
+                boxShadow: isFocused ? "var(--panel-focus-shadow)" : "var(--panel-shadow)",
                 display: "flex",
                 alignItems: "center",
                 position: "relative",
@@ -1967,7 +1965,7 @@ export function ActionBar({
                 type="button"
                 onClick={showCancel ? handleCancel : handleSend}
                 disabled={showCancel ? cancelling : !canSend}
-                style={{ width: "28px", height: "28px", borderRadius: "8px", border: "none", background: showCancel ? "rgba(239,68,68,0.14)" : (canSend ? "var(--accent-color)" : "transparent"), color: showCancel ? "#ef4444" : (canSend ? "#fff" : "var(--text-secondary)"), display: "flex", alignItems: "center", justifyContent: "center", cursor: showCancel ? (cancelling ? "wait" : "pointer") : (canSend ? "pointer" : "not-allowed"), transition: "all 0.2s", opacity: showCancel ? 1 : (canSend ? 1 : 0.3) }}
+                style={{ width: "28px", height: "28px", borderRadius: "50%", border: "none", background: showCancel ? "rgba(239,68,68,0.14)" : (canSend ? "var(--accent-color)" : "var(--selection-bg)"), color: showCancel ? "#ef4444" : (canSend ? "#fff" : "var(--text-secondary)"), display: "flex", alignItems: "center", justifyContent: "center", cursor: showCancel ? (cancelling ? "wait" : "pointer") : (canSend ? "pointer" : "not-allowed"), transition: "all 0.2s", opacity: showCancel ? 1 : (canSend ? 1 : 0.65) }}
               >
                 {sending || cancelling ? (
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ animation: "spin 1s linear infinite" }}><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>

@@ -1,0 +1,144 @@
+/* Keep palette changes local to the workspace, not the launcher or other roots. */
+.amgo-workspace {
+  --desk-heading-height: 54px;
+  --desk-elevation: 0 2px 4px #273e7010, 0 6px 16px #243c6e0a;
+  --desk-canvas: var(--bg-gradient-composite, linear-gradient(155deg, var(--bg-gradient-start), var(--bg-gradient-end)));
+  --desk-rail: color-mix(in srgb, var(--panel-bg) 62%, transparent);
+  --desk-drawer: var(--mobile-sidebar-bg);
+  --desk-sheet: var(--panel-bg);
+  --desk-bubble: color-mix(in srgb, var(--accent-color) 19%, var(--panel-bg));
+  --desk-card: color-mix(in srgb, var(--panel-bg) 72%, transparent);
+}
+
+:root:not([data-theme="meadow"]):not([data-theme="moss"]) .amgo-workspace {
+  --desk-canvas: radial-gradient(ellipse at 12% 0%, #729bff21, transparent 68%),
+    radial-gradient(ellipse at 90% 100%, #bca5fb24, transparent 64%), var(--desk-base, #f1f5ff);
+  --desk-sheet: linear-gradient(165deg, color-mix(in srgb, var(--panel-bg) 88%, #729bff), var(--desk-base, #f5f6ff) 72%);
+  --desk-drawer: color-mix(in srgb, var(--panel-bg) 96%, #729bff);
+  --accent-color: var(--desk-accent, #4867be);
+  --selection-bg: #6388ed26;
+  --root-badge-bg: transparent;
+  --root-badge-text: var(--text-primary);
+  --panel-shadow: 0 3px 8px #273e7010, 0 10px 25px #273e700c;
+  --panel-border: color-mix(in srgb, var(--text-primary) 10%, transparent);
+}
+:root[data-theme="dark"] .amgo-workspace { --desk-base: #0e1424; --desk-accent: #5677ce; --desk-ink: #bdd1ff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .amgo-workspace { --desk-base: #0e1424; --desk-accent: #5677ce; --desk-ink: #bdd1ff; }
+}
+
+/* The desktop sidebar can collapse to zero width. Keep the rail at the grid edge. */
+.amgo-workspace > aside:not([data-drawer-touch]) {
+  margin: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  box-shadow: var(--desk-elevation);
+}
+.amgo-workspace > aside:not([data-drawer-touch]):first-of-type { margin-right: 6px; }
+.amgo-workspace > aside:not([data-drawer-touch]):last-of-type { margin-left: 6px; }
+.amgo-workspace > .amgo-sidebar-resize-rail::before {
+  width: 3px;
+  top: 20px;
+  bottom: 20px;
+  background: color-mix(in srgb, var(--text-secondary) 36%, transparent);
+}
+.amgo-workspace > .amgo-sidebar-resize-rail:is(:hover, :focus-visible)::before { background: var(--accent-color); }
+
+.desk-tree-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 6px;
+  box-sizing: border-box;
+  min-height: var(--desk-heading-height, 44px);
+  border-bottom: 1px solid var(--border-color);
+}
+.desk-tree-tabs {
+  container-type: inline-size;
+  flex: 1;
+  min-width: 0;
+}
+.desk-tree-tabs [role=tablist] {
+  display: flex;
+  padding: 3px;
+  border-radius: 16px;
+  background: #8093b91a;
+}
+.desk-tree-tabs button {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 3px;
+  border: 0;
+  border-radius: 14px;
+  font-family: inherit;
+  line-height: 1.3;
+  font-size: calc(11px * var(--amgo-font-scale, 1));
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-secondary);
+  background: transparent;
+  cursor: pointer;
+}
+.desk-tree-tabs [aria-selected=true] {
+  background: var(--panel-bg);
+  color: var(--text-primary);
+  box-shadow: var(--desk-elevation);
+}
+@container (max-width: 180px) {
+  .desk-tree-tabs [role=tablist] { display: grid; grid-template-columns: 1fr 1fr; }
+}
+@container (max-width: 232px) {
+  .desk-tree-tabs:lang(en) [role=tablist] { display: grid; grid-template-columns: 1fr 1fr; }
+}
+.desk-session-title { font-size: calc(13px * var(--amgo-font-scale, 1)); }
+.desk-sessions-empty {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100%;
+  padding: 12px 20px;
+  gap: 14px;
+  font-size: calc(12px * var(--amgo-font-scale, 1));
+  line-height: 1.65;
+  text-align: center;
+  color: var(--text-secondary);
+  box-sizing: border-box;
+}
+.desk-sessions-empty svg {
+  box-sizing: content-box;
+  padding: 12px;
+  border-radius: 18px;
+  color: var(--desk-ink, var(--accent-color));
+  background: var(--desk-card);
+  box-shadow: var(--desk-elevation);
+}
+
+.desk-lane {
+  --stage-color: #8192ac;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--desk-card);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 3px 8px #273e7008;
+}
+.desk-lane:nth-child(3n + 2) { --stage-color: #6584ed; }
+.desk-lane:nth-child(3n) { --stage-color: #38a888; }
+.desk-lane > :first-child > div::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--stage-color);
+}
+.desk-count {
+  border-radius: 12px;
+  padding: 2px 7px;
+  font-size: calc(11px * var(--amgo-font-scale, 1));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--stage-color) 14%, transparent);
+}
