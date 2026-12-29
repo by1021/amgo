@@ -5,12 +5,18 @@ import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright-core";
 import { createServer } from "vite";
 
-test("workbench project starts a real composer, receives a streamed reply and cancels the accepted key", async t => {
+for (const android of [false, true]) {
+  test(`${android ? "Android Host" : "Web"}: stream, answer, recover and cancel an accepted session`,
+    t => checkWorkbench(t, android));
+}
+
+async function checkWorkbench(t, android) {
   const server = await createServer({ root: fileURLToPath(new URL("../", import.meta.url)), server: { host: "127.0.0.1", port: 0 } });
   await server.listen();
   const launch = () => chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
-  let browser = await launch();
-  t.after(async () => { await browser.close(); await server.close(); });
+  let browser;
+  t.after(async () => { await browser?.close(); await server.close(); });
+  browser = await launch();
   let page;
   const projects = [{ id: "alpha", display_name: "Alpha" }, { id: "beta", display_name: "Beta" }];
   const agents = [{ name: "codex", available: true, launchable: true, version: "fixture-1" }];
@@ -29,6 +35,10 @@ test("workbench project starts a real composer, receives a streamed reply and ca
   async function openPage(storageState) {
     page = await browser.newPage({ locale: "en-US", storageState });
     page.setDefaultTimeout(30000);
+    if (android) {
+      await page.setViewportSize({ width: 390, height: 820 });
+      await page.addInitScript(() => { window.amgoAppInfo = { getInfo: () => "{}" }; });
+    }
     await page.addInitScript(() => localStorage.setItem("amgo-onboarding-state", JSON.stringify({version: 2, completedAt: "done"})));
     await page.route("**/api/**", route => {
       const path = new URL(route.request().url()).pathname;
@@ -98,6 +108,19 @@ test("workbench project starts a real composer, receives a streamed reply and ca
     assert.equal((await waitForMessage("session.ready", offset)).payload.session_key, key.session_key);
     socket.send(JSON.stringify({type: "session.stream", payload: {...key, event: {type: "message_chunk", data: {content: "After reload"}}}}));
     await page.getByText("After reload", {exact: false}).first().waitFor();
+    if (android) {
+      const beforeResume = sent.length;
+      await page.evaluate(() => {
+        let resumed = false;
+        document.addEventListener("resume", () => { resumed = true; }, { once: true });
+        window.Capacitor.triggerEvent("resume", "document");
+        if (!resumed) throw new Error("missing native resume");
+        window.dispatchEvent(new Event("amgo:android-check-connection"));
+      });
+      const ping = await waitForMessage("ping", beforeResume);
+      socket.send(JSON.stringify({ type: "pong", id: ping.id }));
+      assert.equal(sent.slice(beforeResume).some(m => m.type === "session.cancel"), false);
+    }
     const reconnectOffset = sent.length;
     await socket.close({code: 1001, reason: "network interrupted"});
     assert.equal((await waitForMessage("session.ready", reconnectOffset)).payload.session_key, key.session_key);
@@ -120,4 +143,4 @@ test("workbench project starts a real composer, receives a streamed reply and ca
     console.error(page.url(), "UI:", (await page.locator("body").innerText()).slice(-900), sent.map(m => m.type));
     throw err;
   }
-});
+}

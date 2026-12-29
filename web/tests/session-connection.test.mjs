@@ -11,6 +11,7 @@ const { outputText } = ts.transpileModule(source, {
 
 function setup({ proof, encode, onError } = {}) {
   const sockets = [];
+  const listeners = new Map();
   const timers = new Map();
   let timerId = 0;
   class MockWebSocket {
@@ -58,7 +59,7 @@ function setup({ proof, encode, onError } = {}) {
       throw new Error(`Unexpected import: ${name}`);
     },
     window: {
-      addEventListener() {},
+      addEventListener(name, fn) { listeners.set(name, fn); },
       setInterval() {},
       setTimeout(callback) {
         timers.set(++timerId, callback);
@@ -73,7 +74,7 @@ function setup({ proof, encode, onError } = {}) {
   const service = exports.sessionService;
   const events = [];
   service.subscribeEvents((event) => events.push(event.type));
-  return { service, sockets, timers, events };
+  return { service, sockets, timers, events, listeners };
 }
 
 test("connects and reconnects before any project has loaded, reusing the socket", async () => {
@@ -231,4 +232,37 @@ test("a late decrypted completion from a replaced socket cannot clear the new st
   assert.equal(service.getEventCursor("root", "s"), "10:3");
   assert.equal(service.isSessionStreaming("s"), true);
   service.disconnect();
+});
+
+test("Android resume and network hints coalesce, probe a live socket and recover a dead one once", async () => {
+  const { service, sockets, timers, listeners } = setup();
+  const recover = listeners.get("amgo:android-check-connection");
+  const nextTimer = () => {
+    const [id, callback] = timers.entries().next().value;
+    timers.delete(id);
+    callback();
+  };
+  service.connect();
+  await Promise.resolve();
+  sockets[0].open();
+  await service.sendMessage("root", "s", "pending", "chat", "codex");
+  recover();
+  recover();
+  assert.equal(timers.size, 1);
+  nextTimer();
+  await Promise.resolve();
+  assert.deepEqual(sockets[0].sent.map(m => m.type), ["session.message", "ping"]);
+  sockets[0].readyState = 3; // Android suspended the process before onclose.
+  recover();
+  const [id, check] = Array.from(timers).at(-1);
+  timers.delete(id);
+  check();
+  await Promise.resolve();
+  assert.equal(sockets.length, 2);
+  sockets[1].open();
+  assert.deepEqual(sockets[1].sent, []);
+  assert.ok(service.isRequestPending(sockets[0].sent[0].id));
+  service.disconnect();
+  recover();
+  assert.equal(timers.size, 0);
 });

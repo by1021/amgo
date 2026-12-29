@@ -8,6 +8,19 @@
     <meta name="theme-color" content="#f3f4f6" />
     <script>
       (function () {
+        // Capacitor injects its runtime on the bundled origin only. A remote
+        // Host still receives Activity events and late replies to launcher calls.
+        if (window.amgoAppInfo && location.origin !== "http://localhost") {
+          var cap = window.Capacitor || (window.Capacitor = {});
+          if (!cap.triggerEvent) {
+            cap.triggerEvent = function (name, target, data) {
+              var receiver = target === "document" ? document : window;
+              return receiver.dispatchEvent(new CustomEvent(name, { detail: data }));
+            };
+          }
+          // This document owns no callbacks from the previous origin.
+          if (!cap.fromNative && !cap.nativeCallback) cap.fromNative = function () {};
+        }
         var key = "amgo-appearance-mode";
         var mode = "system";
         try {

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { isNodePage, ownNodePageURL, validNodePageURL, rememberNodePage, returnNodePageURL, nodeDestinationURL } from "../src/services/nodePage.ts";
+import { isAndroidLauncher, isNodePage, ownNodePageURL, validNodePageURL, rememberNodePage, returnNodePageURL, nodeDestinationURL } from "../src/services/nodePage.ts";
 
 const data = new Map();
 globalThis.localStorage = { getItem: (key) => data.get(key), setItem: (key, value) => data.set(key, value) };
@@ -31,4 +31,9 @@ globalThis.localStorage = { getItem() { throw Error("blocked"); }, setItem() { t
 rememberNodePage(target);
 assert.equal(returnNodePageURL(target), a);
 assert.equal(returnNodePageURL(b), "https://b.example/nodes");
+
+assert.equal(isAndroidLauncher(new URL("http://localhost/index.html")), true);
+for (const host of ["http://localhost:9881", "http://127.0.0.1:9881", "http://[::1]:9881", "https://localhost", "https://amgo.local"]) {
+  assert.equal(isAndroidLauncher(new URL(host)), false, host);
+}
 console.log("node page navigation checks passed");

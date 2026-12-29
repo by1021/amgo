@@ -15103,6 +15103,11 @@ export function App({ onGoHome }: AppProps) {
               >
                 {t("e2ee.clear")}
               </button>
+              {isNativeShellRuntime() && onGoHome && (
+                <button type="button" disabled={e2eePromptBusy} onClick={onGoHome}>
+                  {t("fileTree.goHome")}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => void submitE2EESecret()}

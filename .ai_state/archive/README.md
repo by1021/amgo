@@ -18,3 +18,5 @@
 | sprints/amgo-meta-only/ | archive/sprints/2026-12/amgo-meta-only/ |
 | sprints/host-agent-connectors/ | archive/sprints/2026-12/host-agent-connectors/ |
 | sprints/web-remote-workbench/ | archive/sprints/2026-12/web-remote-workbench/ |
+| sprints/2026-12-29-provider-profiles/ | archive/sprints/2026-12/2026-12-29-provider-profiles/ |
+| sprints/2026-12-29-android-client/ | archive/sprints/2026-12/2026-12-29-android-client/ |

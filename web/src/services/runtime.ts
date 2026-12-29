@@ -12,6 +12,7 @@ type NativeRuntimeWindow = Window & {
     platform?: string;
   };
   amgoHarmony?: unknown;
+  amgoAppInfo?: { getInfo?: () => string };
 };
 
 export function isBrowserRuntime(): boolean {
@@ -52,6 +53,11 @@ export function getNativePlatform(): NativePlatform {
   }
   if (win.amgoHarmony) {
     return "harmony";
+  }
+  // Remote documents can load without Capacitor JS injection. The Activity
+  // installs this bridge before navigation, including on loopback tunnels.
+  if (typeof win.amgoAppInfo?.getInfo === "function") {
+    return "android";
   }
   if (isCapacitorRuntime()) {
     const capacitorPlatform = String(win.Capacitor?.getPlatform?.() || "").toLowerCase();

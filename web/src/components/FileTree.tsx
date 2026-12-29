@@ -40,6 +40,7 @@ import {
   switchAgentAPIProvider,
   switchAgentConfig,
   syncAllAgentAPIProviders,
+  updateAgentAPIProvider,
   testAgentAPIProviderModel,
   type AgentAPIProvider,
   type AgentAPIProviderTestResult,
@@ -653,6 +654,7 @@ function AgentConfigPopover({
   apiProviderName,
   apiProviderBaseURL,
   apiProviderAPIKey,
+  apiProviderEditing,
   backups,
   apiProviders,
   selectedBackupID,
@@ -682,6 +684,7 @@ function AgentConfigPopover({
   onSelectedAPIProviderChange,
   onDeleteBackup,
   onDeleteAPIProvider,
+  onEditAPIProvider,
   onSave,
   onSwitch,
   onRestartAgent,
@@ -700,6 +703,7 @@ function AgentConfigPopover({
   apiProviderName: string;
   apiProviderBaseURL: string;
   apiProviderAPIKey: string;
+  apiProviderEditing: boolean;
   backups: AgentConfigBackup[];
   apiProviders: AgentAPIProvider[];
   selectedBackupID: string;
@@ -729,6 +733,7 @@ function AgentConfigPopover({
   onSelectedAPIProviderChange: (value: string) => void;
   onDeleteBackup: (id: string) => void;
   onDeleteAPIProvider: (id: string) => void;
+  onEditAPIProvider: (provider: AgentAPIProvider, duplicate: boolean) => void;
   onSave: () => void;
   onSwitch: () => void;
   onRestartAgent?: (agentName: string) => void | Promise<void>;
@@ -742,6 +747,7 @@ function AgentConfigPopover({
   const confirmButtonLabel = flow === "backup" ? t("agentConfig.continueBackup") : t("agentConfig.continueSwitch");
   const selectedAgentStatus = agents.find((item) => item.name === selectedAgent);
   const supportsAPIProvider = Boolean(selectedAgentStatus?.supports_api_provider_switch);
+  const selectedProvider = apiProviders.find((item) => item.id === selectedAPIProviderID);
   const addTabs: AgentConfigAddTab[] = supportsAPIProvider ? ["backup", "api"] : ["backup"];
   const switchTabs: AgentConfigSwitchTab[] = supportsAPIProvider ? ["backup", "api_provider"] : ["backup"];
   const effectiveAddTab: AgentConfigAddTab = supportsAPIProvider ? addTab : "backup";
@@ -942,7 +948,7 @@ function AgentConfigPopover({
                   value={apiProviderAPIKey}
                   type="password"
                   onChange={(event) => onAPIProviderAPIKeyChange(event.target.value)}
-                  placeholder="sk-..."
+                  placeholder={apiProviderEditing ? t("agentConfig.apiKeyKeepHint") : "sk-..."}
                   style={agentConfigInputStyle}
                 />
               </div>
@@ -1010,6 +1016,16 @@ function AgentConfigPopover({
               </span>
             </div>
           ) : null}
+          {!supportsAPIProvider ? (
+            <div style={agentConfigHintStyle}>{t("agentConfig.providerUnsupported")}</div>
+          ) : (
+            <div style={agentConfigHintStyle}>
+              {t(selectedAgentStatus?.api_provider_mode === "coexist" ? "agentConfig.providerCoexist" : "agentConfig.providerSwitchMode")}
+              {selectedAgentStatus?.supported_api_provider_protocols?.length
+                ? ` · ${t("agentConfig.providerProtocols", { protocols: selectedAgentStatus.supported_api_provider_protocols.join(", ") })}`
+                : ""}
+            </div>
+          )}
           <div style={{ display: "flex", flexDirection: "column", gap: "8px", maxHeight: "260px", overflow: "auto" }}>
             {busy ? (
               <div style={agentConfigHintStyle}>{t("agentConfig.loading")}</div>
@@ -1077,6 +1093,8 @@ function AgentConfigPopover({
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                       <div title={item.name} style={{ minWidth: 0, flex: 1, fontSize: "12px", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.name}</div>
+                      <button type="button" aria-label={t("agentConfig.editAPIProvider", { name: item.name })} title={t("agentConfig.editAPIProvider", { name: item.name })} disabled={busy} onClick={(event) => { event.stopPropagation(); onEditAPIProvider(item, false); }} style={agentConfigIconButtonStyle(busy)}><span aria-hidden="true">✎</span></button>
+                      <button type="button" aria-label={t("agentConfig.copyAPIProvider", { name: item.name })} title={t("agentConfig.copyAPIProvider", { name: item.name })} disabled={busy} onClick={(event) => { event.stopPropagation(); onEditAPIProvider(item, true); }} style={agentConfigIconButtonStyle(busy)}><span aria-hidden="true">⧉</span></button>
                       <button
                         type="button"
                         aria-label={t("agentConfig.deleteAPIProvider", { name: item.name })}
@@ -1124,6 +1142,15 @@ function AgentConfigPopover({
               })
             )}
           </div>
+          {effectiveSwitchTab === "api_provider" && selectedProvider ? (
+            <div style={{ ...agentConfigHintStyle, overflowWrap: "anywhere" }}>
+              {t("agentConfig.providerPreview", { name: selectedProvider.name, endpoint: selectedProvider.baseUrl, protocols: selectedProvider.protocols.join(", "), models: (selectedProvider.models || []).length })}
+              {selectedAgentStatus?.last_config_selection?.type === "api_provider"
+                ? ` ${t("agentConfig.providerCurrentSelection", { name: selectedAgentStatus.last_config_selection.name || selectedAgentStatus.last_config_selection.id || "" })}`
+                : ""}
+              {` ${t("agentConfig.providerSessionNote")}`}
+            </div>
+          ) : null}
           <div style={agentConfigActionRowStyle}>
             <button type="button" disabled={busy} onClick={onCancel} style={agentConfigSecondaryButtonStyle(busy)}>
               {t("common.cancel")}
@@ -1565,6 +1592,7 @@ export function FileTree({
   const [agentAPIProviderName, setAgentAPIProviderName] = React.useState("");
   const [agentAPIProviderBaseURL, setAgentAPIProviderBaseURL] = React.useState("");
   const [agentAPIProviderAPIKey, setAgentAPIProviderAPIKey] = React.useState("");
+  const [editingAgentAPIProviderID, setEditingAgentAPIProviderID] = React.useState("");
   const [agentConfigBackups, setAgentConfigBackups] = React.useState<AgentConfigBackup[]>([]);
   const [agentAPIProviders, setAgentAPIProviders] = React.useState<AgentAPIProvider[]>([]);
   const [selectedAgentConfigID, setSelectedAgentConfigID] = React.useState("");
@@ -2109,6 +2137,7 @@ export function FileTree({
     setAgentAPIProviderName("");
     setAgentAPIProviderBaseURL("");
     setAgentAPIProviderAPIKey("");
+    setEditingAgentAPIProviderID("");
     setAgentConfigBackups([]);
     setAgentAPIProviders([]);
     setSelectedAgentConfigID("");
@@ -2302,6 +2331,7 @@ export function FileTree({
     setAgentAPIProviderName("");
     setAgentAPIProviderBaseURL("");
     setAgentAPIProviderAPIKey("");
+    setEditingAgentAPIProviderID("");
     setAgentConfigBackups([]);
     setAgentAPIProviders([]);
     setSelectedAgentConfigID("");
@@ -2521,25 +2551,36 @@ export function FileTree({
       setAgentConfigError(t("agentConfig.baseURLRequired"));
       return;
     }
-    if (!agentAPIProviderAPIKey.trim()) {
+    if (!agentAPIProviderAPIKey.trim() && !editingAgentAPIProviderID) {
       setAgentConfigError(t("agentConfig.apiKeyRequired"));
       return;
     }
     setAgentConfigBusy(true);
     setAgentConfigError("");
     try {
-      await createAgentAPIProvider({
-        name: agentAPIProviderName.trim(),
-        baseUrl: agentAPIProviderBaseURL.trim(),
-        apiKey: agentAPIProviderAPIKey.trim(),
-      });
+      if (editingAgentAPIProviderID) {
+        await updateAgentAPIProvider({ id: editingAgentAPIProviderID, name: agentAPIProviderName.trim(), baseUrl: agentAPIProviderBaseURL.trim(), apiKey: agentAPIProviderAPIKey.trim() });
+      } else {
+        await createAgentAPIProvider({ name: agentAPIProviderName.trim(), baseUrl: agentAPIProviderBaseURL.trim(), apiKey: agentAPIProviderAPIKey.trim() });
+      }
       closeAgentConfigFlow();
     } catch (error) {
       setAgentConfigError(error instanceof Error ? error.message : t("agentConfig.saveProviderFailed"));
     } finally {
       setAgentConfigBusy(false);
     }
-  }, [agentAPIProviderAPIKey, agentAPIProviderBaseURL, agentAPIProviderName, closeAgentConfigFlow, t]);
+  }, [agentAPIProviderAPIKey, agentAPIProviderBaseURL, agentAPIProviderName, editingAgentAPIProviderID, closeAgentConfigFlow, t]);
+
+  const editAgentAPIProvider = React.useCallback((provider: AgentAPIProvider, duplicate: boolean) => {
+    setEditingAgentAPIProviderID(duplicate ? "" : provider.id);
+    setAgentAPIProviderName(duplicate ? `${provider.name}${t("agentConfig.copySuffix")}` : provider.name);
+    setAgentAPIProviderBaseURL(provider.baseUrl);
+    setAgentAPIProviderAPIKey("");
+    setAgentConfigFlow("backup");
+    setAgentConfigAddTab("api");
+    setAgentConfigStep("details");
+    setAgentConfigError("");
+  }, [t]);
 
   const runAgentConfigSwitch = React.useCallback(async (confirmOverwrite = false) => {
     if (!agentConfigSwitchSelection) {
@@ -3880,6 +3921,7 @@ export function FileTree({
               apiProviderName={agentAPIProviderName}
               apiProviderBaseURL={agentAPIProviderBaseURL}
               apiProviderAPIKey={agentAPIProviderAPIKey}
+              apiProviderEditing={Boolean(editingAgentAPIProviderID)}
               backups={agentConfigBackups}
               apiProviders={agentAPIProviders}
               selectedBackupID={selectedAgentConfigID}
@@ -3919,6 +3961,7 @@ export function FileTree({
               onDeleteAPIProvider={(id) => {
                 void deleteSelectedAgentAPIProvider(id);
               }}
+              onEditAPIProvider={editAgentAPIProvider}
               onSave={() => {
                 if (agentConfigAddTab === "api") {
                   void saveAgentAPIProvider();

@@ -39,6 +39,8 @@ type Status struct {
 	LastConfigSelection           any                      `json:"last_config_selection,omitempty"`
 	SupportsAPIProviderSwitch     bool                     `json:"supports_api_provider_switch"`
 	SupportedAPIProviderProtocols []string                 `json:"supported_api_provider_protocols,omitempty"`
+	APIProviderMode               string                   `json:"api_provider_mode"`
+	APIProviderReason             string                   `json:"api_provider_reason,omitempty"`
 	SupportsFastService           bool                     `json:"supports_fast_service"`
 	Models                        []agenttypes.ModelInfo   `json:"models,omitempty"`
 	Modes                         []agenttypes.ModeInfo    `json:"modes"`

@@ -216,6 +216,7 @@ func (h *HTTPHandler) exportConfig(categories []string) (configArchive, error) {
 			} else {
 				for i := range providers {
 					providers[i].APIKey = ""
+					providers[i].EncryptedAPIKey = nil
 				}
 				a.Sections[category] = transferJSON(providers)
 			}
@@ -567,7 +568,11 @@ func (h *HTTPHandler) importConfig(a configArchive, categories []string) (bool, 
 				}
 			}
 		}
-		put("api-providers.json", next)
+		payload, err := marshalAgentAPIProvidersForDisk(next)
+		if err != nil {
+			return false, err
+		}
+		files[filepath.Join(dir, "api-providers.json")] = payload
 	}
 	if err := preferences.ValidateTransfer(fields); err != nil {
 		return false, err

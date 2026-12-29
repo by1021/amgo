@@ -113,6 +113,14 @@ export async function createAgentAPIProvider(input: {
   });
 }
 
+export async function updateAgentAPIProvider(input: { id: string; name: string; baseUrl: string; apiKey?: string }): Promise<AgentAPIProvider> {
+  return protectedJSON<AgentAPIProvider>(appPath("/api/agent-api-providers"), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: input.id, name: input.name, baseUrl: input.baseUrl, apiKey: input.apiKey || "" }),
+  });
+}
+
 export async function syncAgentAPIProviders(input: Array<{
   name: string;
   baseUrl: string;

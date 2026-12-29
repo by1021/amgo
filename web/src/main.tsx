@@ -7,7 +7,7 @@ import { applyAppearanceMode, getAppearanceMode } from "./services/appearance";
 import { isHarmonyRuntime, isNativeShellRuntime } from "./services/runtime";
 import { Login } from "./components/Login";
 import { NodesPage } from "./components/NodesPage";
-import { isNodePage, rememberNodePage, returnNodePageURL } from "./services/nodePage";
+import { isAndroidLauncher, isNodePage, rememberNodePage, returnNodePageURL } from "./services/nodePage";
 import { I18nProvider, translateNow } from "./i18n";
 
 applyAppearanceMode();
@@ -158,7 +158,7 @@ function isNativeLauncherOrigin(): boolean {
   if (isHarmonyRuntime()) {
     return hostname === "amgo.local";
   }
-  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "amgo.local";
+  return isAndroidLauncher(window.location);
 }
 
 function nativeLauncherURL(): string {
@@ -166,10 +166,6 @@ function nativeLauncherURL(): string {
     return "http://localhost";
   }
   if (isHarmonyRuntime()) {
-    return "https://amgo.local/index.html";
-  }
-  const hostname = window.location.hostname.toLowerCase();
-  if (hostname === "amgo.local") {
     return "https://amgo.local/index.html";
   }
   return "http://localhost";

@@ -23,6 +23,8 @@ export type AgentStatus = {
   last_config_selection?: AgentLastConfigSelection;
   supports_api_provider_switch?: boolean;
   supported_api_provider_protocols?: string[];
+  api_provider_mode?: "switch" | "coexist" | "unsupported";
+  api_provider_reason?: string;
   supports_fast_service?: boolean;
   efforts?: string[];
   models?: AgentModelInfo[];

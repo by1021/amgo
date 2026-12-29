@@ -8,6 +8,8 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.net.ConnectivityManager;
+import android.net.Network;
 import android.net.Uri;
 import android.net.http.SslError;
 import android.os.Build;
@@ -18,6 +20,8 @@ import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.SslErrorHandler;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import androidx.core.app.ActivityCompat;
@@ -46,7 +50,9 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ReplyPollerPlugin.class);
         super.onCreate(savedInstanceState);
         getBridge().setWebViewClient(new amgoWebViewClient(getBridge()));
-        WebView.setWebContentsDebuggingEnabled(true);
+        WebView.setWebContentsDebuggingEnabled(
+            (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        );
         CookieManager.getInstance().setAcceptCookie(true);
         getBridge().getWebView().getSettings().setMixedContentMode(
             WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
@@ -87,9 +93,49 @@ public class MainActivity extends BridgeActivity {
         dispatchReplySessionIntent(intent);
     }
 
+    private ConnectivityManager.NetworkCallback networkCallback;
+
+    private void checkSessionConnection() {
+        if (getBridge() == null || getBridge().getWebView() == null) return;
+        getBridge().getWebView().evaluateJavascript(
+            "window.dispatchEvent(new Event('amgo:android-check-connection'))", null
+        );
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        ConnectivityManager manager = getSystemService(ConnectivityManager.class);
+        if (manager == null || networkCallback != null) return;
+        ConnectivityManager.NetworkCallback callback = new ConnectivityManager.NetworkCallback() {
+            @Override
+            public void onAvailable(Network network) {
+                runOnUiThread(() -> {
+                    if (networkCallback == this) checkSessionConnection();
+                });
+            }
+        };
+        try {
+            manager.registerDefaultNetworkCallback(callback);
+            networkCallback = callback;
+        } catch (RuntimeException ex) {
+            Log.w(TAG, "Network callback unavailable; using WebView lifecycle checks", ex);
+        }
+    }
+
+    @Override
+    public void onStop() {
+        if (networkCallback != null) {
+            getSystemService(ConnectivityManager.class).unregisterNetworkCallback(networkCallback);
+            networkCallback = null;
+        }
+        super.onStop();
+    }
+
     @Override
     public void onResume() {
         super.onResume();
+        checkSessionConnection();
         requestPostNotificationsIfNeeded();
         pauseReplyPoller();
         clearCompletedReplyNotifications();
@@ -412,6 +458,19 @@ public class MainActivity extends BridgeActivity {
     private static class amgoWebViewClient extends BridgeWebViewClient {
         amgoWebViewClient(Bridge bridge) {
             super(bridge);
+        }
+
+        @Override
+        public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+            // Capacitor matches the local asset server by hostname, ignoring
+            // scheme and port. Let WebView load actual localhost tunnels.
+            Uri uri = request.getUrl();
+            if ("localhost".equalsIgnoreCase(uri.getHost()) &&
+                ("https".equals(uri.getScheme()) ||
+                 ("http".equals(uri.getScheme()) && uri.getPort() != -1 && uri.getPort() != 80))) {
+                return null;
+            }
+            return super.shouldInterceptRequest(view, request);
         }
 
         @Override

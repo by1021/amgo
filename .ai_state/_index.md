@@ -6,7 +6,7 @@ stage: ""
 sprint: ""
 roadmap: "amgo-platform"
 next_action: ""
-route: ["2026-12-29 shipped web-remote-workbench","2026-12-28 System amgo-platform/web-remote-workbench","2026-12-28 shipped host-agent-connectors"]
+route: ["2026-12-29 shipped 2026-12-29-android-client","2026-12-29 shipped 2026-12-29-provider-profiles","2026-12-29 System amgo-platform/provider-profiles"]
 parallel_writers: 1
 exemptions: []
 flags: {}

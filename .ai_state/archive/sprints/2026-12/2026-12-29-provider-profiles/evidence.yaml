@@ -1,0 +1,10 @@
+sprint: "2026-12-29-provider-profiles"
+shipped: "2026-12-29T09:36:26.323Z"
+tree_sha: "e0db600cac7a2872c84ee6972f79c679cf594dc0"
+review: {run: "39410e0c-2a08-4b38-8cdc-d6b461abe1ba", verdict: "PASS"}
+final: {id: "44c0c90da2e2", command: "npm run typecheck", kind: "typecheck", exit: 0}
+acceptance:
+  - {id: AC1, text: "用户能创建、查看、编辑、复制、删除多个 Provider 档案；API 列表/错误/日志不泄露 Key，磁盘档案不含明文 Key，旧明文档案可安全迁移且迁移后功能不丢失。验证: `athena run --covers AC1 -- go test ./server/internal/api -run 'Test(Ag", evidence: ["835031398b05","caffb3f1a82f","5fe3014c76bc"]}
+  - {id: AC2, text: "对支持的 Codex、Claude Code、Pi 适配器，切换 Provider 只更改 Adapter 拥有字段、保留未知字段；应用失败时原配置可恢复，备份/原子写入可由测试观察。验证: `athena run --covers AC2 -- go test ./server/internal/api -run '", evidence: ["835031398b05","caffb3f1a82f"]}
+  - {id: AC3, text: "UI/API 按 Agent 能力明确呈现切换式、共存式和不支持协议；DSH 适配只写入其原生配置明确支持的字段，冲突/不支持操作返回可操作错误且不修改配置。验证: `athena run --covers AC3 -- go test ./server/internal/api -run 'Test.*(Provid", evidence: ["a77aee83348d","caffb3f1a82f","5fe3014c76bc"]}
+  - {id: AC4, text: "Provider 新建/切换/回滚与模型探测可由本地 fixture 完成端到端验证；失败的模型同步保留旧模型列表，错误展示不包含密钥。验证: `athena run --covers AC4 -- go test ./server/internal/api -run 'Test.*(Provider|APIProvi", evidence: ["835031398b05","5f26d86eb2e3","caffb3f1a82f","44c0c90da2e2"]}

@@ -10,32 +10,12 @@ import (
 	"strings"
 	"testing"
 
-	configpkg "amgo/server/internal/config"
 	"amgo/server/internal/e2ee"
 	"amgo/server/internal/fs"
 	"amgo/server/internal/kanban"
 	"amgo/server/internal/preferences"
 	"amgo/server/internal/relay"
-	"amgo/server/internal/testutil"
 )
-
-func newConfigTransferTestHandler(t *testing.T) (*HTTPHandler, string) {
-	t.Helper()
-	testutil.IsolateUserDirs(t, t.TempDir())
-	t.Setenv("amgo_AGENTS_CONFIG", "")
-	dir, err := configpkg.AmgoConfigDir()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		t.Fatal(err)
-	}
-	prefs, err := preferences.NewStore()
-	if err != nil {
-		t.Fatal(err)
-	}
-	return &HTTPHandler{AppContext: &AppContext{Prefs: prefs, Kanban: kanban.NewService(kanban.NewTemplateStoreAt(dir), nil)}}, dir
-}
 
 func TestConfigTransferRoundTripAcrossDevices(t *testing.T) {
 	source, dir := newConfigTransferTestHandler(t)

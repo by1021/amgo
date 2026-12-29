@@ -1,6 +1,12 @@
 const MEMORY_KEY = "amgo.nodePageURL";
 export const NODE_PAGE_PARAM = "node_page";
 
+// Only Capacitor's bundled origin is the launcher. Port-forwarded Hosts
+// have their own origins and must bootstrap pairing just like LAN Hosts.
+export function isAndroidLauncher(url: Pick<URL, "origin">): boolean {
+  return url.origin === "http://localhost";
+}
+
 export function validNodePageURL(raw: string): string {
   try {
     const url = new URL(raw);

@@ -1,6 +1,7 @@
 package api
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -8,6 +9,22 @@ import (
 	"amgo/server/internal/agent"
 	"amgo/server/internal/testutil"
 )
+
+func TestAPIProviderCapabilityModesAreExplicit(t *testing.T) {
+	if got := apiProviderMode("codex"); got != "switch" {
+		t.Fatalf("codex mode=%q", got)
+	}
+	if got := apiProviderMode("pi"); got != "coexist" {
+		t.Fatalf("pi mode=%q", got)
+	}
+	if got := apiProviderMode("dsh"); got != "unsupported" {
+		t.Fatalf("dsh mode=%q", got)
+	}
+	statuses := applyAgentAPIProviderCapabilities([]agent.Status{{Name: "dsh"}})
+	if statuses[0].APIProviderReason == "" || statuses[0].SupportsAPIProviderSwitch {
+		t.Fatalf("missing actionable unsupported capability: %+v", statuses[0])
+	}
+}
 
 func TestApplyClaudeAPIProviderReplacesConfiguredEnv(t *testing.T) {
 	home := t.TempDir()
@@ -39,6 +56,9 @@ func TestApplyClaudeAPIProviderReplacesConfiguredEnv(t *testing.T) {
 			},
 		},
 	})
+	if err := os.Chmod(configPath, 0o600); err != nil {
+		t.Fatal(err)
+	}
 
 	err := applyAgentAPIProvider("claude", agentAPIProvider{
 		BaseURL: "https://new.example.com",
@@ -63,6 +83,13 @@ func TestApplyClaudeAPIProviderReplacesConfiguredEnv(t *testing.T) {
 	}
 	if !stringMapsEqual(def.Env, want) {
 		t.Fatalf("claude env = %#v, want %#v", def.Env, want)
+	}
+	info, err := os.Stat(configPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Mode().Perm() != 0o600 {
+		t.Fatalf("Claude config mode = %o, want preserved 600", info.Mode().Perm())
 	}
 }
 
@@ -170,6 +197,53 @@ base_url = "https://old.example.com/v1"
 	}
 	if strings.Contains(got, `base_url = "https://old.example.com/v1"`) {
 		t.Fatalf("old provider settings were retained: %s", got)
+	}
+}
+
+func TestMergeCodexAPIProviderConfigKeepsUnownedFields(t *testing.T) {
+	existing := `model_provider = "custom"
+model = "new-model"
+base_url = "https://top-level-unknown.example"
+
+[other]
+base_url = "https://other.example"
+wire_api = "keep-me"
+
+[model_providers.custom]
+name = "old"
+base_url = "https://old.example/v1"
+wire_api = "old-wire"
+experimental_bearer_token = "old-key"
+custom_option = "keep-me"
+`
+	got := mergeCodexAPIProviderConfig(existing, agentAPIProvider{Name: "new", BaseURL: "https://new.example/v1", APIKey: "new-key", Models: []string{"new-model"}})
+	for _, want := range []string{`base_url = "https://top-level-unknown.example"`, `base_url = "https://other.example"`, `wire_api = "keep-me"`, `custom_option = "keep-me"`} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("unowned field %q was removed: %s", want, got)
+		}
+	}
+	if strings.Contains(got, `base_url = "https://old.example/v1"`) || strings.Contains(got, `experimental_bearer_token = "old-key"`) {
+		t.Fatalf("owned fields were not replaced: %s", got)
+	}
+}
+
+func TestApplyPiAPIProviderPreservesUnknownProviderFields(t *testing.T) {
+	home := t.TempDir()
+	testutil.IsolateUserDirs(t, home)
+	path := filepath.Join(home, ".pi", "agent", "models.json")
+	if err := writeJSONObject(path, map[string]any{"providers": map[string]any{"fixture": map[string]any{"customOption": "keep-me", "baseUrl": "https://old.example"}}}, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := applyPiAPIProvider(agentAPIProvider{Name: "fixture", BaseURL: "https://new.example/v1", APIKey: "test-key", Protocols: []string{apiProviderProtocolOpenAICompatible}, Models: []string{"model-a"}}); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := readJSONObject(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	provider := ensureJSONObject(ensureJSONObject(cfg, "providers"), "fixture")
+	if provider["customOption"] != "keep-me" || provider["apiKey"] != "test-key" {
+		t.Fatalf("unexpected provider fields: %#v", provider)
 	}
 }
 

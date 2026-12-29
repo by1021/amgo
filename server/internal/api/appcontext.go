@@ -830,6 +830,8 @@ func (s *AppContext) BroadcastAgentStatusChanged(agentName string) {
 			"last_used":                        status.LastUsed,
 			"supports_api_provider_switch":     status.SupportsAPIProviderSwitch,
 			"supported_api_provider_protocols": status.SupportedAPIProviderProtocols,
+			"api_provider_mode":                status.APIProviderMode,
+			"api_provider_reason":              status.APIProviderReason,
 			"supports_fast_service":            status.SupportsFastService,
 			"efforts":                          status.Efforts,
 			"models":                           status.Models,

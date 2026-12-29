@@ -428,7 +428,7 @@ service worker 主要面向浏览器/PWA 的缓存与离线场景，在 App 壳�
 - `android/`
   - 独立存放 Android 原生工程与 Capacitor 配置（`capacitor.config.ts/json`）
   - 当前 `webDir` 直接指向 `android/app/src/main/assets/public`，该目录作为 App 加载入口
-- `web/package.json` 提供 `npm run build:android`，用于将 Android 壳版静态资源直接构建到该目录
+- `web/package.json` 提供 `npm run build:android`，用于将 Android 壳版静态资源同步到该目录
   - 网络策略、返回键、原生插件接入均在该目录下演进
 
 为了避免平台判断散落在各个组件中，建议新增以下适配层：
@@ -463,8 +463,8 @@ service worker 主要面向浏览器/PWA 的缓存与离线场景，在 App 壳�
 
 **Capacitor / Android 容器侧工作项**
 
-- 初始化 Capacitor Android 工程，并采用与 `web/` 同级的 `android/` 目录布局；当前 `webDir` 指向 `android/app/src/main/assets/public`
-- `web/package.json` 已提供 `build:android` 脚本，用于直接生成 Android 壳版资源并写入 `android/app/src/main/assets/public`
+- 初始化 Capacitor Android 工程，并采用与 `web/` 同级的 `android/` 目录布局；壳资源经 Capacitor 同步到 `android/app/src/main/assets/public`
+- `web/package.json` 已提供 `build:android` 脚本，用于生成 Android 壳版资源并同步到 `android/app/src/main/assets/public`
 - 梳理 Android 网络访问策略，包括 cleartext traffic 与 network security config
 - 确定首期是否引入 Browser、App、Keyboard 等 Capacitor 插件
 - 建立基础调试链路，包括真机查看 WebView console、网络请求与容器日志
@@ -621,8 +621,8 @@ amgo/
 ```
 
 - `web/` 与 `android/` 同级，边界清晰
-- `android/capacitor.config.ts` 中 `webDir` 指向 `app/src/main/assets/public`
-- `androidScheme` 设置为 `https`
+- 从 `web/capacitor.config.ts` 读取 `android/capacitor.config.json`，指定原生工程为 `../android`，暂存目录为 `web/build/android`。
+- `http://localhost` 是内置启动页；`http://localhost:9881` 和 `http://127.0.0.1:9881` 是独立 Host，不能按 hostname 判断。
 
 ### 13.2 构建链路（已完成）
 
@@ -631,7 +631,34 @@ amgo/
 | `npm --prefix web run build` | `web/dist/` | 浏览器版，含 SW、PWA meta、manifest |
 | `npm --prefix web run build:android` | `android/app/src/main/assets/public/` | Android 壳版，去除 SW、PWA meta，清空目标目录后重建 |
 
-`build:android` 通过 `rimraf` 清空目标目录后重建，避免历史残留文件（旧 `service-worker.js`、`cordova.js` 等）污染构建结果。
+`build:android` 先清空暂存目录并用 Vite 构建，再执行 `cap sync android` 生成插件清单、运行配置和 Cordova Gradle 脚本。干净检出时不要跳过同步。使用 JDK 21、Android SDK 36、Node 24：
+
+```sh
+npm --prefix web ci
+npm --prefix web run build:android
+android/gradlew -p android :app:assembleDebug
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+### Android 远程工作台验收
+
+1. Host 端也要部署同一版本的 Web 资源。启动页点 + 添加可信 Host，使用 HTTPS 或通过 `adb reverse tcp:9881 tcp:9881` 访问测试机 `http://127.0.0.1:9881`。不要把内置页当作 Host。
+2. 启用 E2EE 时输入 Host 配对码。选错设备可从配对框返回节点页。每个 Host 由自己的 Web origin 保存状态；进入工作台查看 Agent、选择项目、新建会话、发送消息、回答和停止。
+3. 流式回复时按 Home，断开测试链路，恢复后回到同一会话。Activity 在前台监听默认网络，恢复时通知 Web 层合并探活；连接失效时复用重连与 `session.ready`，不发送取消或重试未确认消息。核对离线分片、后续分片及 Agent 调用次数。回环隧道不启动原有后台通知轮询。
+4. `node --test web/tests/session-connection.test.mjs web/tests/workbench.e2e.test.mjs` 覆盖探活、手机视口和桌面会话操作（需要 Playwright Chromium）。浏览器模拟桥不能代替 APK 安装及配对测试。
+
+在中文 Android 测试设备上安装上述 debug APK 后，在仓库根目录执行（需要 Go，端口 19885 和 19222 留给测试用）。同一个 WebView 的测试串行运行：
+
+```sh
+adb shell am start -W -n com.amgo.app/.MainActivity
+adb forward tcp:19222 localabstract:webview_devtools_remote_$(adb shell pidof com.amgo.app)
+adb reverse tcp:19885 tcp:19885
+ANDROID_PAIRING_FIXTURE=1 node --test --test-concurrency=1 web/tests/android-host.smoke.test.mjs web/tests/android-lifecycle.smoke.test.mjs
+adb reverse --remove tcp:19885
+adb forward --remove tcp:19222
+```
+
+配对模式用临时目录启动本地 Go Host、随机节点和配对码，复用 Go 重连测试的 ACP 子进程，不调用厂商模型。检查未配对返回 401、配对后加密工作台可见当前设备、项目新会话分片回复、Home 后原会话恢复且仅收到一次提问。只验证已有非加密测试 Host 时，改用 `ANDROID_HOST_URL` 指定启动页里显示的完整地址；未指定任何模式时 Host 用例跳过。
 
 ### 13.3 已完成的核心改造
 

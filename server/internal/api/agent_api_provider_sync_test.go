@@ -3,38 +3,91 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
 
+	"amgo/server/internal/agent"
 	"amgo/server/internal/preferences"
 	"amgo/server/internal/testutil"
 )
 
-func writeAPIProvidersFile(t *testing.T, providers []agentAPIProvider) string {
-	t.Helper()
-	root := t.TempDir()
-	testutil.IsolateUserDirs(t, root)
-	path, err := agentAPIProvidersPath()
+func TestSwitchPiProviderRestoresConfigWhenLaterWriteFails(t *testing.T) {
+	home := t.TempDir()
+	testutil.IsolateUserDirs(t, home)
+	configPath := filepath.Join(home, "agents.json")
+	t.Setenv("amgo_AGENTS_CONFIG", configPath)
+	writeJSON(t, configPath, agent.Config{Agents: []agent.Definition{{Name: "pi", Command: "pi"}}})
+	modelsPath := filepath.Join(home, ".pi", "agent", "models.json")
+	originalModels := "{\"providers\":{\"keep\":{\"api\":\"openai\",\"baseUrl\":\"https://keep.example/v1\"}}}\n"
+	if err := os.MkdirAll(filepath.Dir(modelsPath), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(modelsPath, []byte(originalModels), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	settingsPath := filepath.Join(home, ".pi", "agent", "settings.json")
+	if err := os.WriteFile(settingsPath, []byte("{invalid"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeAgentAPIProviders([]agentAPIProvider{{ID: "api-test", Name: "fixture", BaseURL: "https://provider.example/v1", APIKey: "test-fake-key", Protocols: []string{apiProviderProtocolOpenAICompatible}, Models: []string{"fixture-model"}}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := switchAgentAPIProvider(agentAPIProviderSwitchRequest{Agent: "pi", ProviderID: "api-test"}, nil); err == nil {
+		t.Fatal("expected settings parse error")
+	}
+	after, err := os.ReadFile(modelsPath)
 	if err != nil {
-		t.Fatalf("agentAPIProvidersPath: %v", err)
+		t.Fatal(err)
 	}
-	data, err := json.Marshal(providers)
+	if string(after) != originalModels {
+		t.Fatalf("partial provider update was not rolled back: %s", after)
+	}
+}
+
+func TestReapplySyncedPiProviderRestoresEarlierFileWhenSettingsFail(t *testing.T) {
+	home := t.TempDir()
+	testutil.IsolateUserDirs(t, home)
+	t.Setenv("amgo_AGENTS_CONFIG", filepath.Join(home, "agents.json"))
+	writeJSON(t, filepath.Join(home, "agents.json"), agent.Config{Agents: []agent.Definition{{Name: "pi", Command: "pi"}}})
+	modelsPath := filepath.Join(home, ".pi", "agent", "models.json")
+	settingsPath := filepath.Join(home, ".pi", "agent", "settings.json")
+	if err := os.MkdirAll(filepath.Dir(modelsPath), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	const before = `{"providers":{"keep":{"api":"openai","baseUrl":"https://keep.example/v1"}}}`
+	if err := os.WriteFile(modelsPath, []byte(before), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(settingsPath, []byte("{invalid"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	store, err := preferences.NewStore()
 	if err != nil {
-		t.Fatalf("marshal providers: %v", err)
+		t.Fatal(err)
 	}
-	testutil.RequireWithin(t, root, path)
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		t.Fatalf("mkdir config dir: %v", err)
+	if err := store.UpdateAgentLastConfigSelection("pi", preferences.LastConfigSelection{Type: "api_provider", ID: "api-pi", Name: "fixture"}); err != nil {
+		t.Fatal(err)
 	}
-	if err := os.WriteFile(path, data, 0o600); err != nil {
-		t.Fatalf("write providers: %v", err)
+	provider := agentAPIProvider{ID: "api-pi", Name: "fixture", BaseURL: "https://provider.example/v1", APIKey: "fixture-key", Protocols: []string{apiProviderProtocolOpenAICompatible}, Models: []string{"new-model"}}
+	result := reapplySyncedProvider(store, provider)
+	if len(result) != 1 || result[0].Success {
+		t.Fatalf("expected failed reapply result: %+v", result)
 	}
-	return root
+	after, err := os.ReadFile(modelsPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(after) != before {
+		t.Fatalf("partial synced provider update was not rolled back: %s", after)
+	}
 }
 
 func TestProviderFixturesDoNotOverwriteExistingConfig(t *testing.T) {
@@ -163,6 +216,59 @@ func TestSyncAllAgentAPIProvidersKeepsModelsOnFailure(t *testing.T) {
 	}
 	if len(byProvider["api-good"].Models) != 2 {
 		t.Fatalf("good provider models should update, got %v", byProvider["api-good"].Models)
+	}
+}
+
+func TestSyncPersistenceFailureDoesNotChangeNativeAgentConfig(t *testing.T) {
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"data": []map[string]any{{"id": "fresh-model"}}})
+	}))
+	defer upstream.Close()
+	home := writeAPIProvidersFile(t, []agentAPIProvider{{
+		ID: "api-pi", Name: "fixture", BaseURL: upstream.URL + "/v1",
+		APIKey: "secret", Protocols: []string{apiProviderProtocolOpenAICompatible}, Models: []string{"old-model"},
+	}})
+	t.Setenv("amgo_AGENTS_CONFIG", filepath.Join(home, "agents.json"))
+	writeJSON(t, filepath.Join(home, "agents.json"), agent.Config{Agents: []agent.Definition{{Name: "pi", Command: "pi"}}})
+	store, err := preferences.NewStore()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.UpdateAgentLastConfigSelection("pi", preferences.LastConfigSelection{Type: "api_provider", ID: "api-pi"}); err != nil {
+		t.Fatal(err)
+	}
+	modelsPath := filepath.Join(home, ".pi", "agent", "models.json")
+	if err := os.MkdirAll(filepath.Dir(modelsPath), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	const original = `{"providers":{"fixture":{"models":[{"id":"old-model"}]}}}`
+	if err := os.WriteFile(modelsPath, []byte(original), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_, _, err = syncAllAgentAPIProvidersWithWriter(context.Background(), store, func([]agentAPIProvider) error {
+		return errors.New("simulated provider store failure")
+	})
+	if err == nil {
+		t.Fatal("expected persistence failure")
+	}
+	got, err := os.ReadFile(modelsPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != original {
+		t.Fatalf("native config changed before persistence succeeded: %s", got)
+	}
+}
+
+func TestProviderProbeFailureDoesNotExposeGeminiQueryKey(t *testing.T) {
+	const canary = "fixture-secret-query-canary"
+	_, err := probeAgentAPIProvider(context.Background(), "http://127.0.0.1:1", canary)
+	if err == nil {
+		t.Fatal("expected local connection failure")
+	}
+	if strings.Contains(err.Error(), canary) || strings.Contains(err.Error(), url.QueryEscape(canary)) {
+		t.Fatalf("probe error leaked provider key: %s", err)
 	}
 }
 

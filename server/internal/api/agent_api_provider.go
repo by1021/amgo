@@ -32,16 +32,17 @@ const (
 )
 
 type agentAPIProvider struct {
-	ID             string   `json:"id"`
-	Name           string   `json:"name"`
-	BaseURL        string   `json:"baseUrl"`
-	APIKey         string   `json:"apiKey,omitempty"`
-	Protocols      []string `json:"protocols,omitempty"`
-	ModelFamilies  []string `json:"modelFamilies"`
-	Models         []string `json:"models"`
-	CreatedAt      string   `json:"createdAt"`
-	UpdatedAt      string   `json:"updatedAt"`
-	activeProtocol string
+	ID              string                  `json:"id"`
+	Name            string                  `json:"name"`
+	BaseURL         string                  `json:"baseUrl"`
+	APIKey          string                  `json:"apiKey,omitempty"`
+	EncryptedAPIKey *providerSecretEnvelope `json:"apiKeyEncrypted,omitempty"`
+	Protocols       []string                `json:"protocols,omitempty"`
+	ModelFamilies   []string                `json:"modelFamilies"`
+	Models          []string                `json:"models"`
+	CreatedAt       string                  `json:"createdAt"`
+	UpdatedAt       string                  `json:"updatedAt"`
+	activeProtocol  string
 }
 
 type agentAPIProviderPublic struct {
@@ -130,6 +131,29 @@ func (h *HTTPHandler) handleAgentAPIProviderCreate(w http.ResponseWriter, r *htt
 		return
 	}
 	provider, err := createAgentAPIProvider(r.Context(), req)
+	if err != nil {
+		status := http.StatusBadRequest
+		if errors.Is(err, errAgentConfigConflict) {
+			status = http.StatusConflict
+		}
+		respondError(w, status, err)
+		return
+	}
+	respondJSON(w, http.StatusOK, publicAgentAPIProvider(provider))
+}
+
+func (h *HTTPHandler) handleAgentAPIProviderUpdate(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		ID      string `json:"id"`
+		Name    string `json:"name"`
+		BaseURL string `json:"baseUrl"`
+		APIKey  string `json:"apiKey"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, maxJSONRequestBytes)).Decode(&req); err != nil {
+		respondError(w, http.StatusBadRequest, errInvalidRequest("invalid request body"))
+		return
+	}
+	provider, err := updateAgentAPIProvider(r.Context(), req.ID, agentAPIProviderCreateRequest{Name: req.Name, BaseURL: req.BaseURL, APIKey: req.APIKey})
 	if err != nil {
 		status := http.StatusBadRequest
 		if errors.Is(err, errAgentConfigConflict) {
@@ -272,6 +296,70 @@ func createAgentAPIProvider(ctx context.Context, req agentAPIProviderCreateReque
 	return provider, nil
 }
 
+func updateAgentAPIProvider(ctx context.Context, id string, req agentAPIProviderCreateRequest) (agentAPIProvider, error) {
+	id = strings.TrimSpace(id)
+	if id == "" {
+		return agentAPIProvider{}, errors.New("provider id required")
+	}
+	name := strings.TrimSpace(req.Name)
+	if name == "" {
+		return agentAPIProvider{}, errors.New("provider name required")
+	}
+	if strings.Contains(name, "..") || strings.ContainsAny(name, `/\`) {
+		return agentAPIProvider{}, errors.New("provider name must not contain path separators")
+	}
+	baseURL, err := normalizeAPIProviderBaseURL(req.BaseURL)
+	if err != nil {
+		return agentAPIProvider{}, err
+	}
+	providers, err := readAgentAPIProviders()
+	if err != nil {
+		return agentAPIProvider{}, err
+	}
+	index := -1
+	for i := range providers {
+		if providers[i].ID == id {
+			index = i
+			break
+		}
+	}
+	if index < 0 {
+		return agentAPIProvider{}, errors.New("provider not found")
+	}
+	for i, item := range providers {
+		if i != index && item.ID == "api-"+slugifyAPIProviderName(name) {
+			return agentAPIProvider{}, errAgentConfigConflict
+		}
+	}
+	provider := providers[index]
+	apiKey := strings.TrimSpace(req.APIKey)
+	if apiKey == "" {
+		if baseURL != provider.BaseURL {
+			return agentAPIProvider{}, errors.New("api key required when changing provider endpoint")
+		}
+		apiKey = provider.APIKey
+	}
+	if apiKey == "" {
+		return agentAPIProvider{}, errors.New("api key required")
+	}
+	probe, err := probeAgentAPIProvider(ctx, baseURL, apiKey)
+	if err != nil {
+		return agentAPIProvider{}, err
+	}
+	provider.Name = name
+	provider.BaseURL = baseURL
+	provider.APIKey = apiKey
+	provider.Protocols = probe.Protocols
+	provider.ModelFamilies = probe.ModelFamilies
+	provider.Models = probe.Models
+	provider.UpdatedAt = time.Now().Format(time.RFC3339)
+	providers[index] = provider
+	if err := writeAgentAPIProviders(providers); err != nil {
+		return agentAPIProvider{}, err
+	}
+	return provider, nil
+}
+
 func syncAgentAPIProviders(ctx context.Context, requests []agentAPIProviderCreateRequest) ([]agentAPIProvider, error) {
 	if len(requests) == 0 {
 		return nil, errors.New("providers required")
@@ -367,6 +455,10 @@ func providerIDExists(providers []agentAPIProvider, id string) bool {
 // syncAllAgentAPIProviders 一键同步：使用已保存的 API Key 逐个重新拉取模型目录。
 // 单个供应商同步失败时保留旧模型列表并记录错误，不影响其他供应商。
 func syncAllAgentAPIProviders(ctx context.Context, prefs *preferences.Store) ([]agentAPIProvider, []agentAPIProviderSyncAllResult, error) {
+	return syncAllAgentAPIProvidersWithWriter(ctx, prefs, writeAgentAPIProviders)
+}
+
+func syncAllAgentAPIProvidersWithWriter(ctx context.Context, prefs *preferences.Store, persist func([]agentAPIProvider) error) ([]agentAPIProvider, []agentAPIProviderSyncAllResult, error) {
 	providers, err := readAgentAPIProviders()
 	if err != nil {
 		return nil, nil, err
@@ -401,12 +493,26 @@ func syncAllAgentAPIProviders(ctx context.Context, prefs *preferences.Store) ([]
 			Name:       provider.Name,
 			Success:    true,
 			ModelCount: len(provider.Models),
-			Applied:    reapplySyncedProvider(prefs, provider),
 		})
 	}
 	if changed {
-		if err := writeAgentAPIProviders(providers); err != nil {
+		if err := persist(providers); err != nil {
 			return nil, nil, err
+		}
+		// Persist refreshed catalogs before changing native Agent configs. A
+		// persistence failure therefore leaves all native configs untouched.
+		if prefs != nil {
+			for i := range results {
+				if !results[i].Success {
+					continue
+				}
+				for _, provider := range providers {
+					if provider.ID == results[i].ID {
+						results[i].Applied = reapplySyncedProvider(prefs, provider)
+						break
+					}
+				}
+			}
 		}
 	}
 	return providers, results, nil
@@ -434,10 +540,20 @@ func reapplySyncedProvider(prefs *preferences.Store, provider agentAPIProvider) 
 		if selection.Type != "api_provider" || selection.ID != provider.ID {
 			continue
 		}
-		err := applyAgentAPIProvider(name, provider, nil)
-		result := agentAPIProviderSyncAgentResult{Agent: name, Success: err == nil}
-		if err != nil {
-			result.Error = sanitizeAPIProviderError(err.Error(), provider.APIKey)
+		cfg, cfgErr := agent.LoadConfig("")
+		var rollback func(*AppContext, string, agent.Config) error
+		if cfgErr == nil {
+			rollback, cfgErr = captureProviderConfigSnapshot(name)
+		}
+		if cfgErr == nil {
+			cfgErr = applyAgentAPIProvider(name, provider, nil)
+			if cfgErr != nil && rollback != nil {
+				cfgErr = errors.Join(cfgErr, rollback(nil, name, cfg))
+			}
+		}
+		result := agentAPIProviderSyncAgentResult{Agent: name, Success: cfgErr == nil}
+		if cfgErr != nil {
+			result.Error = sanitizeAPIProviderError(cfgErr.Error(), provider.APIKey)
 		}
 		results = append(results, result)
 	}
@@ -786,8 +902,12 @@ func switchAgentAPIProvider(req agentAPIProviderSwitchRequest, app *AppContext) 
 		return agentAPIProvider{}, fmt.Errorf("provider protocols %s are not compatible with agent %s", strings.Join(agentAPIProviderProtocols(provider), ", "), agentName)
 	}
 	provider.activeProtocol = selectedProtocol
-	if err := applyAgentAPIProvider(agentName, provider, app); err != nil {
+	rollback, err := captureProviderConfigSnapshot(agentName)
+	if err != nil {
 		return agentAPIProvider{}, err
+	}
+	if err := applyAgentAPIProvider(agentName, provider, app); err != nil {
+		return agentAPIProvider{}, errors.Join(err, rollback(app, agentName, cfg))
 	}
 	if app != nil && app.GetPreferences() != nil {
 		if err := app.GetPreferences().UpdateAgentLastConfigSelection(agentName, preferences.LastConfigSelection{
@@ -795,7 +915,7 @@ func switchAgentAPIProvider(req agentAPIProviderSwitchRequest, app *AppContext) 
 			ID:   provider.ID,
 			Name: provider.Name,
 		}); err != nil {
-			return agentAPIProvider{}, err
+			return agentAPIProvider{}, errors.Join(err, rollback(app, agentName, cfg))
 		}
 	}
 	if app != nil && app.GetAgentPool() != nil {
@@ -803,6 +923,109 @@ func switchAgentAPIProvider(req agentAPIProviderSwitchRequest, app *AppContext) 
 	}
 	triggerAgentConfigSwitchProbe(app, agentName)
 	return provider, nil
+}
+
+type providerConfigFileSnapshot struct {
+	path    string
+	data    []byte
+	mode    os.FileMode
+	existed bool
+}
+
+func captureProviderConfigSnapshot(agentName string) (func(*AppContext, string, agent.Config) error, error) {
+	paths, err := providerConfigPaths(agentName)
+	if err != nil {
+		return nil, err
+	}
+	snapshots := make([]providerConfigFileSnapshot, 0, len(paths))
+	for _, path := range paths {
+		info, statErr := os.Stat(path)
+		if os.IsNotExist(statErr) {
+			snapshots = append(snapshots, providerConfigFileSnapshot{path: path})
+			continue
+		}
+		if statErr != nil {
+			return nil, statErr
+		}
+		data, readErr := os.ReadFile(path)
+		if readErr != nil {
+			return nil, readErr
+		}
+		snapshots = append(snapshots, providerConfigFileSnapshot{path: path, data: data, mode: info.Mode().Perm(), existed: true})
+	}
+	return func(app *AppContext, name string, cfg agent.Config) error {
+		var rollbackErr error
+		for i := len(snapshots) - 1; i >= 0; i-- {
+			snapshot := snapshots[i]
+			if snapshot.existed {
+				if err := writeFileAtomic(snapshot.path, snapshot.data, snapshot.mode); err != nil {
+					rollbackErr = errors.Join(rollbackErr, fmt.Errorf("restore %s: %w", snapshot.path, err))
+				}
+			} else if err := os.Remove(snapshot.path); err != nil && !os.IsNotExist(err) {
+				rollbackErr = errors.Join(rollbackErr, fmt.Errorf("remove %s: %w", snapshot.path, err))
+			}
+		}
+		if app != nil {
+			if def, ok := cfg.GetAgent(name); ok && (normalizedAPIProviderAgent(name) == "claude" || normalizedAPIProviderAgent(name) == "copilot" || normalizedAPIProviderAgent(name) == "default") {
+				if pool := app.GetAgentPool(); pool != nil {
+					rollbackErr = errors.Join(rollbackErr, pool.SetAgentEnv(name, def.Env))
+				}
+				if prober := app.GetProber(); prober != nil {
+					rollbackErr = errors.Join(rollbackErr, prober.SetAgentEnv(name, def.Env))
+				}
+			}
+		}
+		return rollbackErr
+	}, nil
+}
+
+func providerConfigPaths(agentName string) ([]string, error) {
+	var parts []string
+	switch normalizedAPIProviderAgent(agentName) {
+	case "claude", "copilot", "default":
+		path, err := agent.ResolveConfigPath()
+		if err != nil {
+			return nil, err
+		}
+		return []string{path}, nil
+	case "codex":
+		parts = []string{".codex", "config.toml"}
+	case "gemini":
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return nil, err
+		}
+		return []string{filepath.Join(home, ".gemini", ".env"), filepath.Join(home, ".gemini", "settings.json")}, nil
+	case "qwen":
+		parts = []string{".qwen", "settings.json"}
+	case "kimi":
+		parts = []string{".kimi", "config.toml"}
+	case "opencode":
+		parts = []string{".config", "opencode", "opencode.json"}
+	case "openclaw":
+		parts = []string{".openclaw", "openclaw.json"}
+	case "omp":
+		parts = []string{".omp", "agent", "models.yml"}
+	case "pi":
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return nil, err
+		}
+		return []string{filepath.Join(home, ".pi", "agent", "models.json"), filepath.Join(home, ".pi", "agent", "settings.json")}, nil
+	case "hermes":
+		parts = []string{".hermes", "config.yaml"}
+	default:
+		path, err := agent.ResolveConfigPath()
+		if err != nil {
+			return nil, err
+		}
+		return []string{path}, nil
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return nil, err
+	}
+	return []string{filepath.Join(append([]string{home}, parts...)...)}, nil
 }
 
 func applyAgentAPIProvider(agentName string, provider agentAPIProvider, app *AppContext) error {
@@ -921,7 +1144,7 @@ func applyCodexAPIProvider(provider agentAPIProvider) error {
 	}
 	existing, _ := os.ReadFile(configPath)
 	configText := mergeCodexAPIProviderConfig(string(existing), provider)
-	return apperr.Wrap("write", configPath, os.WriteFile(configPath, []byte(configText), 0o600))
+	return writeFileAtomic(configPath, []byte(configText), 0o600)
 }
 
 func mergeCodexAPIProviderConfig(existing string, provider agentAPIProvider) string {
@@ -935,6 +1158,7 @@ func mergeCodexAPIProviderConfig(existing string, provider agentAPIProvider) str
 	filtered := make([]string, 0, len(lines))
 	skipTable := false
 	currentTable := ""
+	preservedProviderLines := make([]string, 0)
 	for _, line := range lines {
 		trimmed := strings.TrimSpace(line)
 		header := tomlTableHeader(line)
@@ -947,9 +1171,14 @@ func mergeCodexAPIProviderConfig(existing string, provider agentAPIProvider) str
 			}
 		}
 		if skipTable {
+			key, _, hasValue := strings.Cut(strings.TrimSpace(tomlLineWithoutComment(line)), "=")
+			key = strings.TrimSpace(key)
+			if !hasValue || (key != "name" && key != "base_url" && key != "wire_api" && key != "experimental_bearer_token") {
+				preservedProviderLines = append(preservedProviderLines, line)
+			}
 			continue
 		}
-		if strings.HasPrefix(trimmed, "model_provider") || strings.HasPrefix(trimmed, "base_url") || strings.HasPrefix(trimmed, "wire_api") || strings.HasPrefix(trimmed, "experimental_bearer_token") {
+		if key, _, hasValue := strings.Cut(strings.TrimSpace(tomlLineWithoutComment(line)), "="); currentTable == "" && hasValue && strings.TrimSpace(key) == "model_provider" {
 			continue
 		}
 		if currentTable == "[tui.model_availability_nux]" && strings.HasPrefix(trimmed, "model =") {
@@ -961,11 +1190,12 @@ func mergeCodexAPIProviderConfig(existing string, provider agentAPIProvider) str
 	model := codexModelForProvider(existing, provider.Models)
 	base := insertCodexTopLevelProviderConfig(strings.Join(filtered, "\n"), model, providerName)
 	addition := fmt.Sprintf(`%s
+%s
 name = %q
 base_url = %q
 wire_api = "responses"
 experimental_bearer_token = %q
-`, providerTable, provider.Name, openAIModelsBaseURL(provider.BaseURL), provider.APIKey)
+`, providerTable, strings.TrimSpace(strings.Join(preservedProviderLines, "\n")), provider.Name, openAIModelsBaseURL(provider.BaseURL), provider.APIKey)
 	if base == "" {
 		return addition
 	}
@@ -1145,7 +1375,7 @@ func applyGeminiAPIProvider(provider agentAPIProvider) error {
 	if len(provider.Models) > 0 {
 		env["GEMINI_MODEL"] = provider.Models[0]
 	}
-	if err := os.WriteFile(envPath, []byte(formatSimpleEnv(env)), 0o600); err != nil {
+	if err := writeFileAtomic(envPath, []byte(formatSimpleEnv(env)), 0o600); err != nil {
 		return apperr.Wrap("write", envPath, err)
 	}
 	settings := map[string]any{}
@@ -1167,7 +1397,7 @@ func applyGeminiAPIProvider(provider agentAPIProvider) error {
 	if err != nil {
 		return err
 	}
-	return apperr.Wrap("write", settingsPath, os.WriteFile(settingsPath, append(payload, '\n'), 0o600))
+	return writeFileAtomic(settingsPath, append(payload, '\n'), 0o600)
 }
 
 func applyQwenAPIProvider(provider agentAPIProvider) error {
@@ -1284,12 +1514,11 @@ func applyOpenClawAPIProvider(provider agentAPIProvider) error {
 	}
 	providerName := agentAPIProviderConfigName(provider)
 	providers := ensureJSONObject(models, "providers")
-	providers[providerName] = map[string]any{
-		"baseUrl": baseURL,
-		"apiKey":  provider.APIKey,
-		"api":     apiMode,
-		"models":  modelArray(provider.Models),
-	}
+	providerConfig := ensureJSONObject(providers, providerName)
+	providerConfig["baseUrl"] = baseURL
+	providerConfig["apiKey"] = provider.APIKey
+	providerConfig["api"] = apiMode
+	providerConfig["models"] = modelArray(provider.Models)
 	agents := ensureJSONObject(cfg, "agents")
 	defaults := ensureJSONObject(agents, "defaults")
 	if model := firstModelOrDefault(provider.Models, ""); model != "" {
@@ -1355,12 +1584,11 @@ func applyPiAPIProvider(provider agentAPIProvider) error {
 	apiMode := piAgentAPI(agentAPIProviderActiveProtocol(provider))
 	baseURL := piAgentBaseURL(provider)
 	providers := ensureJSONObject(cfg, "providers")
-	providers[providerName] = map[string]any{
-		"baseUrl": baseURL,
-		"apiKey":  provider.APIKey,
-		"api":     apiMode,
-		"models":  modelArray(provider.Models),
-	}
+	providerConfig := ensureJSONObject(providers, providerName)
+	providerConfig["baseUrl"] = baseURL
+	providerConfig["apiKey"] = provider.APIKey
+	providerConfig["api"] = apiMode
+	providerConfig["models"] = modelArray(provider.Models)
 	if err := writeJSONObject(modelsPath, cfg, 0o600); err != nil {
 		return err
 	}
@@ -1468,7 +1696,13 @@ func writeAgentEnvConfig(agentName string, updates map[string]string, clearConfi
 		return nil, err
 	}
 	payload = append(payload, '\n')
-	if err := os.WriteFile(path, payload, 0o644); err != nil {
+	perm := os.FileMode(0o644)
+	if info, statErr := os.Stat(path); statErr == nil {
+		perm = info.Mode().Perm()
+	} else if !os.IsNotExist(statErr) {
+		return nil, apperr.Wrap("stat", path, statErr)
+	}
+	if err := writeFileAtomic(path, payload, perm); err != nil {
 		return nil, apperr.Wrap("write", path, err)
 	}
 	return merged, nil
@@ -1522,7 +1756,8 @@ func probeAgentAPIProvider(ctx context.Context, baseURL, apiKey string) (agentAP
 			ModelFamilies: families,
 		}, nil
 	}
-	return agentAPIProviderProbeResult{}, fmt.Errorf("unable to identify API protocol: %s", strings.Join(failures, "; "))
+	return agentAPIProviderProbeResult{}, errors.New(sanitizeAPIProviderError(
+		fmt.Sprintf("unable to identify API protocol: %s", strings.Join(failures, "; ")), apiKey))
 }
 
 func probeOpenAICompatibleModels(ctx context.Context, baseURL, apiKey string) ([]string, error) {
@@ -1642,8 +1877,24 @@ func readAgentAPIProviders() ([]agentAPIProvider, error) {
 	if err := json.Unmarshal(payload, &providers); err != nil {
 		return nil, err
 	}
+	needsMigration := false
 	for i := range providers {
+		if providers[i].EncryptedAPIKey != nil {
+			secret, decryptErr := decryptProviderAPIKey(providers[i].ID, providers[i].EncryptedAPIKey)
+			if decryptErr != nil {
+				return nil, fmt.Errorf("decrypt provider API key for %q: %w", providers[i].ID, decryptErr)
+			}
+			providers[i].APIKey = secret
+		} else if providers[i].APIKey != "" {
+			needsMigration = true
+		}
+
 		providers[i].Protocols = agentAPIProviderProtocols(providers[i])
+	}
+	if needsMigration {
+		if err := writeAgentAPIProviders(providers); err != nil {
+			return nil, fmt.Errorf("migrate legacy provider secrets: %w", err)
+		}
 	}
 	return providers, nil
 }
@@ -1653,25 +1904,32 @@ func writeAgentAPIProviders(providers []agentAPIProvider) error {
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return apperr.Wrap("mkdir", filepath.Dir(path), err)
-	}
-	payload, err := json.MarshalIndent(providers, "", "  ")
+	payload, err := marshalAgentAPIProvidersForDisk(providers)
 	if err != nil {
 		return err
 	}
-	payload = append(payload, '\n')
-	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, payload, 0o600); err != nil {
-		return apperr.Wrap("write", tmp, err)
-	}
-	if err := os.Rename(tmp, path); err != nil {
-		_ = os.Remove(path)
-		if retryErr := os.Rename(tmp, path); retryErr != nil {
-			return apperr.Wrap("rename", path, err)
+	return writeFileAtomic(path, payload, 0o600)
+}
+
+func marshalAgentAPIProvidersForDisk(providers []agentAPIProvider) ([]byte, error) {
+	diskProviders := make([]agentAPIProvider, len(providers))
+	for i, provider := range providers {
+		diskProviders[i] = provider
+		diskProviders[i].APIKey = ""
+		diskProviders[i].EncryptedAPIKey = nil
+		if provider.APIKey != "" {
+			envelope, err := encryptProviderAPIKey(provider.ID, provider.APIKey)
+			if err != nil {
+				return nil, err
+			}
+			diskProviders[i].EncryptedAPIKey = envelope
 		}
 	}
-	return nil
+	payload, err := json.MarshalIndent(diskProviders, "", "  ")
+	if err != nil {
+		return nil, err
+	}
+	return append(payload, '\n'), nil
 }
 
 func agentAPIProvidersPath() (string, error) {
@@ -1782,9 +2040,23 @@ func applyAgentAPIProviderCapabilities(statuses []agent.Status) []agent.Status {
 		protocols := agentSupportedAPIProtocols(status.Name)
 		status.SupportedAPIProviderProtocols = append([]string(nil), protocols...)
 		status.SupportsAPIProviderSwitch = len(protocols) > 0
+		status.APIProviderMode = apiProviderMode(status.Name)
+		if status.APIProviderMode == "unsupported" {
+			status.APIProviderReason = "no_declared_native_provider_configuration"
+		}
 		out[i] = status
 	}
 	return out
+}
+
+func apiProviderMode(agentName string) string {
+	if len(agentSupportedAPIProtocols(agentName)) == 0 {
+		return "unsupported"
+	}
+	if normalizedAPIProviderAgent(agentName) == "pi" {
+		return "coexist"
+	}
+	return "switch"
 }
 
 func agentSupportedAPIProtocols(agentName string) []string {
@@ -1980,10 +2252,7 @@ func homePath(parts ...string) (string, error) {
 }
 
 func writeTextFile(path, text string, perm os.FileMode) error {
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return apperr.Wrap("mkdir", filepath.Dir(path), err)
-	}
-	return apperr.Wrap("write", path, os.WriteFile(path, []byte(text), perm))
+	return writeFileAtomic(path, []byte(text), perm)
 }
 
 func readJSONObject(path string) (map[string]any, error) {
@@ -2014,14 +2283,47 @@ func readJSONObject(path string) (map[string]any, error) {
 }
 
 func writeJSONObject(path string, value map[string]any, perm os.FileMode) error {
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return apperr.Wrap("mkdir", filepath.Dir(path), err)
-	}
 	payload, err := json.MarshalIndent(value, "", "  ")
 	if err != nil {
 		return err
 	}
-	return apperr.Wrap("write", path, os.WriteFile(path, append(payload, '\n'), perm))
+	return writeFileAtomic(path, append(payload, '\n'), perm)
+}
+
+func writeFileAtomic(path string, payload []byte, perm os.FileMode) error {
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return apperr.Wrap("mkdir", dir, err)
+	}
+	tmp, err := os.CreateTemp(dir, ".amgo-config-*")
+	if err != nil {
+		return apperr.Wrap("create temp", dir, err)
+	}
+	tmpPath := tmp.Name()
+	defer os.Remove(tmpPath)
+	if err := tmp.Chmod(perm); err != nil {
+		_ = tmp.Close()
+		return apperr.Wrap("chmod", tmpPath, err)
+	}
+	if _, err := tmp.Write(payload); err != nil {
+		_ = tmp.Close()
+		return apperr.Wrap("write", tmpPath, err)
+	}
+	if err := tmp.Sync(); err != nil {
+		_ = tmp.Close()
+		return apperr.Wrap("sync", tmpPath, err)
+	}
+	if err := tmp.Close(); err != nil {
+		return apperr.Wrap("close", tmpPath, err)
+	}
+	if err := os.Rename(tmpPath, path); err != nil {
+		return apperr.Wrap("rename", path, err)
+	}
+	if d, err := os.Open(dir); err == nil {
+		_ = d.Sync()
+		_ = d.Close()
+	}
+	return nil
 }
 
 func normalizeJSONLikeConfig(input string) string {
@@ -2199,14 +2501,11 @@ func readYAMLMap(path string) (map[string]any, error) {
 }
 
 func writeYAMLMap(path string, value map[string]any, perm os.FileMode) error {
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return apperr.Wrap("mkdir", filepath.Dir(path), err)
-	}
 	payload, err := yaml.Marshal(value)
 	if err != nil {
 		return err
 	}
-	return apperr.Wrap("write", path, os.WriteFile(path, payload, perm))
+	return writeFileAtomic(path, payload, perm)
 }
 
 func ensureYAMLMap(parent map[string]any, key string) map[string]any {

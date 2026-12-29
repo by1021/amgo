@@ -43,8 +43,8 @@ items:
     done: {"after":"f198c8f","review":"ef862a27-ebdf-4a41-9c9d-bf12d0981b98"}
   - slug: provider-profiles
     title: "Provider 档案、Agent 原生配置适配与安全回滚"
-    status: pending
-    sprint: ""
+    status: "done"
+    sprint: "2026-12-29-provider-profiles"
     path: System
     depends_on: [platform-host-contract, host-agent-connectors]
     write_set: ["Provider 数据模型", "各 Agent Adapter", "供应商管理 UI/API"]
@@ -54,6 +54,7 @@ items:
       - "AC3：配置写入原子化且生成备份；探测失败可回滚到原配置。"
       - "AC4：明确支持切换式与共存式语义；既有会话的 Provider 绑定状态表达准确。"
       - "AC5：覆盖 Codex、Claude Code、Pi；DSH Adapter 仅修改 DSH 原生配置支持的字段。"
+    done: {"after":"2ac4b10","review":"39410e0c-2a08-4b38-8cdc-d6b461abe1ba"}
   - slug: relay-and-deployment
     title: "可选 Relay、升级回滚与远程部署加固"
     status: pending
@@ -68,12 +69,13 @@ items:
       - "AC4：Host 升级具备版本检查、失败回滚和会话中升级保护。"
   - slug: android-client
     title: "Android 原生客户端（PWA 闭环后评估实施）"
-    status: deferred
-    deferred: {reason: "先验证 Web/PWA 与 Host 会话闭环", resume_when: "after web-remote-workbench"}
-    sprint: ""
+    status: "done"
+    deferred: {"reason":"paused","resume_when":"after amgo-platform/provider-profiles"}
+    sprint: "2026-12-29-android-client"
     path: Feature
     depends_on: [web-remote-workbench]
     write_set: ["Android 客户端", "推送/深链与移动系统集成"]
     ac:
       - "AC1：Android 可配对、切换 Host、列出 Agent 并完成与 PWA 一致的基本会话操作。"
       - "AC2：应用后台/网络变化不导致服务器 Host 终止；重连后同步当前会话状态。"
+    done: {"after":"2ac4b10","review":"fdb5c26b-dd43-44f3-9da5-3b1cfcb2bab3"}

@@ -329,6 +329,7 @@ class SessionService {
   constructor() {
     e2eeService.setClientId(this.clientId);
     if (typeof window !== "undefined") {
+      window.addEventListener("amgo:android-check-connection", () => this.scheduleLifecycleCheck());
       window.addEventListener("online", () => this.scheduleLifecycleCheck());
       window.addEventListener("pageshow", () => this.scheduleLifecycleCheck());
       window.addEventListener("focus", () => this.scheduleLifecycleCheck());

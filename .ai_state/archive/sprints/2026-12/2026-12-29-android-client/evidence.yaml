@@ -1,0 +1,8 @@
+sprint: "2026-12-29-android-client"
+shipped: "2026-12-29T11:07:34.760Z"
+tree_sha: "21fce1d365bd4ac5627ddc34c0e50fbda9a3fc77"
+review: {run: "fdb5c26b-dd43-44f3-9da5-3b1cfcb2bab3", verdict: "PASS"}
+final: {id: "97a348b71b5a", command: "npm run typecheck", kind: "typecheck", exit: 0}
+acceptance:
+  - {id: AC1, text: "干净源码安装依赖后能构建 Android debug APK；Android 启动页可切换 Host（含回环隧道），进入配对与 Agent 工作台，新建会话、流式回复、回答和取消沿用 PWA。验证: `athena run --covers AC1 -- npm --prefix web run build:andro", evidence: ["540ee687b65a","bcb29ca66472","ff9661b7f69f","75780465a8a8","97a348b71b5a"]}
+  - {id: AC2, text: "切到后台不发取消、不终止 Host；恢复时触发连接探测。连接协议在断线后由 `session.ready` 同步当前会话，未确认消息不重发。验证: `athena run --covers AC2 -- node --test web/tests/session-connection.test.mjs web/test", evidence: ["bcb29ca66472","ff9661b7f69f","75780465a8a8","97a348b71b5a"]}
