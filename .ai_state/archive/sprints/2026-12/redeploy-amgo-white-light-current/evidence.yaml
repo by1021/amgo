@@ -1,0 +1,7 @@
+sprint: "redeploy-amgo-white-light-current"
+shipped: "2026-12-30T03:54:08.052Z"
+tree_sha: "e04c75be0c31d5ef187fcee243792e79a9893738"
+review: {run: "", verdict: ""}
+final: {id: "51f136409957", command: "node --test .ai_state/.runtime/redeploy-amgo-web-default-theme.test.cjs", kind: "test", exit: 0}
+acceptance:
+  - {id: AC1, text: "已安装资源包含白色浅色默认与旧 `mist` 值一次迁移逻辑，服务 active/enabled，HTTPS 首页及 CSS/JS 均返回 200；验证: `athena run --covers AC1 -- node --test .ai_state/.runtime/redeploy-amgo-web-defau", evidence: ["51f136409957"]}

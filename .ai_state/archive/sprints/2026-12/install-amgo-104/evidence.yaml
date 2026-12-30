@@ -1,0 +1,8 @@
+sprint: "install-amgo-104"
+shipped: "2026-12-29T16:57:03.345Z"
+tree_sha: "5f33f7dfee48753ec7e1150708b3445c09803484"
+review: {run: "", verdict: ""}
+final: {id: "709f9648c240", command: "node --test .ai_state/.runtime/install-amgo-104.test.cjs", kind: "test", exit: 0}
+acceptance:
+  - {id: AC1, text: "com.amgo.app 新 APK 签名有效，版本与 e1ff57b 一致。", evidence: ["1c13c68917cd","709f9648c240"]}
+  - {id: AC2, text: "指定设备覆盖安装成功，APK 哈希匹配，首次安装时间不变，主界面可启动。", evidence: ["709f9648c240"]}

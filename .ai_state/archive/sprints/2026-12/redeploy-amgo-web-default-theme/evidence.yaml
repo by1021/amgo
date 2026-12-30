@@ -1,0 +1,7 @@
+sprint: "redeploy-amgo-web-default-theme"
+shipped: "2026-12-30T02:57:12.727Z"
+tree_sha: "c1fe6f68ecc5b6183f88cf2f8b8d6c36d4e36ff3"
+review: {run: "", verdict: ""}
+final: {id: "d4ce8db4c438", command: "node --test .ai_state/.runtime/redeploy-amgo-web-default-theme.test.cjs", kind: "test", exit: 0}
+acceptance:
+  - {id: AC2, text: "`amgo.service` 重启后 active/enabled，HTTPS `https://192.168.10.104:9881/?root=amgo` 返回 200，入口 CSS/JS 可加载；验证: `athena run --covers AC2 -- node --test .ai_state/.run", evidence: ["63bb3095b170","d4ce8db4c438"]}

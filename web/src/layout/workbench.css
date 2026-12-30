@@ -10,11 +10,12 @@
   --desk-card: color-mix(in srgb, var(--panel-bg) 72%, transparent);
 }
 
-:root:not([data-theme="meadow"]):not([data-theme="moss"]) .amgo-workspace {
-  --desk-canvas: radial-gradient(ellipse at 12% 0%, #729bff21, transparent 68%),
-    radial-gradient(ellipse at 90% 100%, #bca5fb24, transparent 64%), var(--desk-base, #f1f5ff);
-  --desk-sheet: linear-gradient(165deg, color-mix(in srgb, var(--panel-bg) 88%, #729bff), var(--desk-base, #f5f6ff) 72%);
-  --desk-drawer: color-mix(in srgb, var(--panel-bg) 96%, #729bff);
+:root[data-theme="light"] .amgo-workspace,
+:root:not([data-theme]) .amgo-workspace {
+  --desk-canvas: #ffffff;
+  --desk-base: #ffffff;
+  --desk-sheet: var(--panel-bg);
+  --desk-drawer: var(--panel-bg);
   --accent-color: var(--desk-accent, #4867be);
   --selection-bg: #6388ed26;
   --root-badge-bg: transparent;
@@ -22,9 +23,9 @@
   --panel-shadow: 0 3px 8px #273e7010, 0 10px 25px #273e700c;
   --panel-border: color-mix(in srgb, var(--text-primary) 10%, transparent);
 }
-:root[data-theme="dark"] .amgo-workspace { --desk-base: #0e1424; --desk-accent: #5677ce; --desk-ink: #bdd1ff; }
+:root[data-theme="dark"] .amgo-workspace { --desk-canvas: linear-gradient(155deg, var(--bg-gradient-start), var(--bg-gradient-end)); --desk-base: #0e1424; --desk-accent: #5677ce; --desk-ink: #bdd1ff; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .amgo-workspace { --desk-base: #0e1424; --desk-accent: #5677ce; --desk-ink: #bdd1ff; }
+  :root:not([data-theme]) .amgo-workspace { --desk-canvas: linear-gradient(155deg, var(--bg-gradient-start), var(--bg-gradient-end)); --desk-base: #0e1424; --desk-accent: #5677ce; --desk-ink: #bdd1ff; }
 }
 
 /* The desktop sidebar can collapse to zero width. Keep the rail at the grid edge. */

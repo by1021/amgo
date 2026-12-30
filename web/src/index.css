@@ -26,8 +26,8 @@
   --amgo-launcher-shadow: 0 16px 44px rgba(15, 23, 42, 0.08);
   --amgo-launcher-error-bg: #fef2f2;
   --amgo-launcher-error-text: #c2410c;
-  --bg-gradient-start: #f3f4f6;
-  --bg-gradient-end: #e5e7eb;
+  --bg-gradient-start: #ffffff;
+  --bg-gradient-end: #ffffff;
   --text-primary: #0F172A; /* Better contrast */
   --text-secondary: #475569; /* Better contrast */
   --border-color: rgba(0, 0, 0, 0.06);

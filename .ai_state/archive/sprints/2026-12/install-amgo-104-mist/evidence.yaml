@@ -1,0 +1,8 @@
+sprint: "install-amgo-104-mist"
+shipped: "2026-12-30T02:15:41.320Z"
+tree_sha: "6b417be3e7498b4d626e80e33e784c7cdf2e34ef"
+review: {run: "", verdict: ""}
+final: {id: "0b77ce4264f6", command: "node --test .ai_state/.runtime/install-amgo-104-mist.test.cjs", kind: "test", exit: 0}
+acceptance:
+  - {id: AC1, text: "当前工作树 Android APK 构建成功，`com.amgo.app` 签名有效，版本号为 10008；验证: `athena run --covers AC1 -- node --test .ai_state/.runtime/install-amgo-104-mist.test.cjs`。", evidence: ["0b77ce4264f6"]}
+  - {id: AC2, text: "`192.168.10.104:5555` 覆盖安装成功且未卸载，设备上的 APK 哈希与本地构建一致，主 Activity 在前台运行；验证: `athena run --covers AC2 -- node --test .ai_state/.runtime/install-amgo-104-mist.test.c", evidence: ["0b77ce4264f6"]}

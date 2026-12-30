@@ -1,0 +1,10 @@
+sprint: "appearance-default-mist-blue"
+shipped: "2026-12-30T01:53:09.520Z"
+tree_sha: "7e8ff3a73c3d4f079bd47af76edd565801f9ea1f"
+review: {run: "", verdict: ""}
+final: {id: "002598fb22d3", command: "npm run build", kind: "build", exit: 0}
+acceptance:
+  - {id: AC1, text: "未设置 `amgo-appearance-mode` 时，`getAppearanceMode()` 返回 `light`，且不因系统深色偏好切换；验证: `athena run --covers AC1 -- sh -c 'cd web && npm run typecheck'`。", evidence: []}
+  - {id: AC2, text: "外观菜单提供“雾蓝色”选项，选择后写入 `mist` 并应用 `data-theme=\"mist\"`；验证: `athena run --covers AC2 -- sh -c 'cd web && npm run typecheck'`。", evidence: []}
+  - {id: AC3, text: "`data-theme=\"mist\"` 定义工作台、顶栏、面板、内容区、菜单和代码区的雾蓝色变量，既有主题变量保持不变；验证: `athena run --covers AC3 -- sh -c 'cd web && npm run build'`。", evidence: []}
+  - {id: AC4, text: "Web 类型检查与生产构建通过；验证: `athena run --covers AC4 -- sh -c 'cd web && npm run typecheck && npm run build'`。", evidence: []}

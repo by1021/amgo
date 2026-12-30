@@ -22,3 +22,14 @@
 | sprints/2026-12-29-android-client/ | archive/sprints/2026-12/2026-12-29-android-client/ |
 | sprints/dsh-workbench-style/ | archive/sprints/2026-12/dsh-workbench-style/ |
 | sprints/uninstall-local-amgo/ | archive/sprints/2026-12/uninstall-local-amgo/ |
+| sprints/deploy-local-amgo/ | archive/sprints/2026-12/deploy-local-amgo/ |
+| sprints/install-amgo-104/ | archive/sprints/2026-12/install-amgo-104/ |
+| sprints/amgo-lan/ | archive/sprints/2026-12/amgo-lan/ |
+| sprints/appearance-default-mist-blue/ | archive/sprints/2026-12/appearance-default-mist-blue/ |
+| sprints/install-amgo-104-mist/ | archive/sprints/2026-12/install-amgo-104-mist/ |
+| sprints/redeploy-amgo-web-default-theme/ | archive/sprints/2026-12/redeploy-amgo-web-default-theme/ |
+| sprints/redeploy-amgo-web-default-theme-light-preload/ | archive/sprints/2026-12/redeploy-amgo-web-default-theme-light-preload/ |
+| sprints/redeploy-amgo-white-light-current/ | archive/sprints/2026-12/redeploy-amgo-white-light-current/ |
+| sprints/restore-white-light-remove-mist/ | archive/sprints/2026-12/restore-white-light-remove-mist/ |
+| sprints/remove-sidebar-topup/ | archive/sprints/2026-12/remove-sidebar-topup/ |
+| sprints/dsh-auto-detect/ | archive/sprints/2026-12/dsh-auto-detect/ |

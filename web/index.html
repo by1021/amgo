@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!--APP_SHELL_PWA_LINKS-->
-    <meta name="theme-color" content="#f3f4f6" />
+    <meta name="theme-color" content="#ffffff" />
     <script>
       (function () {
         // Capacitor injects its runtime on the bundled origin only. A remote
@@ -22,9 +22,19 @@
           if (!cap.fromNative && !cap.nativeCallback) cap.fromNative = function () {};
         }
         var key = "amgo-appearance-mode";
-        var mode = "system";
+        var migrationKey = "amgo-appearance-default-mist-migrated-v1";
+        var mode = "light";
         try {
           var stored = window.localStorage && window.localStorage.getItem(key);
+          // Mist used to be the implicit pale-light default. Move that legacy
+          // default to the original light theme once; later explicit choices persist.
+          if (stored === "mist") {
+            window.localStorage.setItem(key, "light");
+            stored = "light";
+          }
+          if (window.localStorage && window.localStorage.getItem(migrationKey) !== "1") {
+            window.localStorage.setItem(migrationKey, "1");
+          }
           if (stored === "dark" || stored === "light" || stored === "system" || stored === "meadow" || stored === "moss") {
             mode = stored;
           }
@@ -42,7 +52,7 @@
             ? "dark"
             : "light";
         }
-        var color = effective === "dark" ? "#0f172a" : effective === "meadow" ? "#f4efe6" : effective === "moss" ? "#dfe5d4" : "#f3f4f6";
+        var color = effective === "dark" ? "#0f172a" : effective === "meadow" ? "#f4efe6" : effective === "moss" ? "#dfe5d4" : "#ffffff";
         var metas = document.querySelectorAll('meta[name="theme-color"]');
         for (var i = 0; i < metas.length; i += 1) {
           metas[i].setAttribute("content", color);

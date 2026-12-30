@@ -44,6 +44,20 @@ func TestDSHDiagnosticsIncludesProfileAndRepairFields(t *testing.T) {
 	}
 }
 
+func TestDSHDiagnosticsUsesStandaloneBridgeWithoutProfile(t *testing.T) {
+	t.Setenv("DSH_HOME", t.TempDir())
+	binDir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(binDir, "dsh-acp"), []byte("#!/bin/sh\nif [ \"$1\" = \"--version\" ]; then echo dsh-acp-fixture; fi\nexit 0\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", binDir)
+	cfg := Config{Agents: []Definition{{Name: "dsh", Command: "dsh-acp", Protocol: ProtocolACP}}}
+	got := DiagnoseConnectors(context.Background(), cfg, nil, nil)
+	if len(got) != 1 || got[0].ProfilePath != "" || got[0].LaunchCommand != "dsh-acp" || got[0].Version != "dsh-acp-fixture" || !got[0].Launchable || got[0].ErrorCode != "" || !strings.Contains(got[0].RepairHint, "deepseek-harness-acp") {
+		t.Fatalf("standalone dsh diagnostics = %#v", got)
+	}
+}
+
 func TestConnectorDiagnosticsUsesProbeStatus(t *testing.T) {
 	cfg := Config{Agents: []Definition{{Name: "sh", Command: os.Args[0], Protocol: ProtocolACP}}}
 	p := &Prober{statuses: map[string]Status{"sh": {Name: "sh", Available: true, Installed: true, Version: "fixture-1"}}}
@@ -219,8 +233,8 @@ func TestDSHLifecycleDelegatesProfileToHost(t *testing.T) {
 	}
 	for phase, commands := range map[string]LifecycleCommands{"install": dsh.InstallCommands, "update": dsh.UpdateCommands} {
 		raw := strings.Join(commands, "\n")
-		if !strings.Contains(raw, "dsh plugin --profile amgo-acp add") || strings.Contains(raw, "cordis.patch.yml") {
-			t.Errorf("%s must install plugin and leave profile writes to the host", phase)
+		if !strings.Contains(raw, "@openma/deepseek-harness-acp@latest") || strings.Contains(raw, "cordis.patch.yml") {
+			t.Errorf("%s must install the standalone dsh ACP bridge", phase)
 		}
 	}
 }

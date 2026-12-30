@@ -6,7 +6,7 @@ stage: ""
 sprint: ""
 roadmap: "amgo-platform"
 next_action: ""
-route: ["2026-12-29 shipped uninstall-local-amgo","2026-12-29 Quick uninstall-local-amgo","2026-12-29 shipped dsh-workbench-style"]
+route: ["2026-12-30 shipped dsh-auto-detect","2026-12-30 Feature dsh-auto-detect","2026-12-30 System remove-local-deploy-install-debian"]
 parallel_writers: 1
 exemptions: []
 flags: {}

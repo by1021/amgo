@@ -6,24 +6,24 @@ export const APPEARANCE_CHANGE_EVENT = "amgo:appearance-changed";
 const appearanceModes = new Set<AppearanceMode>(["dark", "light", "system", "meadow", "moss"]);
 const themeColors: Record<AppearanceMode, string> = {
   dark: "#0f172a",
-  light: "#f3f4f6",
-  system: "#f3f4f6",
+  light: "#ffffff",
+  system: "#ffffff",
   meadow: "#f4efe6",
   moss: "#dfe5d4",
 };
 
 export function normalizeAppearanceMode(value: unknown): AppearanceMode {
-  return appearanceModes.has(value as AppearanceMode) ? (value as AppearanceMode) : "system";
+  return appearanceModes.has(value as AppearanceMode) ? (value as AppearanceMode) : "light";
 }
 
 export function getAppearanceMode(): AppearanceMode {
   if (typeof window === "undefined") {
-    return "system";
+    return "light";
   }
   try {
     return normalizeAppearanceMode(window.localStorage.getItem(APPEARANCE_STORAGE_KEY));
   } catch {
-    return "system";
+    return "light";
   }
 }
 

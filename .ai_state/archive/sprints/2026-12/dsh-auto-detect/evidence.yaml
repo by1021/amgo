@@ -1,0 +1,9 @@
+sprint: "dsh-auto-detect"
+shipped: "2026-12-30T08:03:51.012Z"
+tree_sha: "6fae15444aeea29dd61ce85619ea4c7a311de9de"
+review: {run: "a01fcc53-2278-4822-bf81-c51962edf592", verdict: "PASS"}
+final: {id: "06854a057682", command: "python3 -m unittest discover -s /tmp -p test_amgo_debian.py -q", kind: "test", exit: 0}
+acceptance:
+  - {id: AC1, text: "存在 dsh-acp 时，dsh 定义自动使用 dsh-acp 且不携带旧 profile 参数；不存在时保留 legacy dsh profile 行为。", evidence: ["eb57140ca0a3"]}
+  - {id: AC2, text: "自动选择的 dsh-acp 可通过 amgo ACP 探测并返回 available 或明确的运行时错误，不再出现 profile 不存在导致的 peer disconnected。", evidence: ["eb57140ca0a3"]}
+  - {id: AC3, text: "Web/Go 相关测试通过，Debian 部署后 amgo --agents 显示 dsh 已安装并可探测。", evidence: ["eb57140ca0a3","fbe672ceb9d2","6c8283794b93","06854a057682"]}

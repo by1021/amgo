@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -236,10 +237,26 @@ func normalizeConfig(cfg Config) (Config, error) {
 		if cfg.Agents[i].Protocol == "" {
 			cfg.Agents[i].Protocol = DefaultProtocol(name)
 		}
+		// Prefer the standalone ACP bridge when installed. It acquires and
+		// caches its own pinned dsh runtime and does not depend on a mutable
+		// dsh plugin profile. Keep legacy dsh profile mode as the fallback.
+		if strings.EqualFold(name, "dsh") && cfg.Agents[i].Protocol == ProtocolACP && strings.EqualFold(strings.TrimSpace(cfg.Agents[i].Command), "dsh") {
+			if _, err := exec.LookPath("dsh-acp"); err == nil {
+				cfg.Agents[i].Command = "dsh-acp"
+				cfg.Agents[i].Args = standaloneDSHArgs()
+			}
+		}
 		cfg.Agents[i].InstallCommands = normalizeCommandList(cfg.Agents[i].InstallCommands)
 		cfg.Agents[i].UpdateCommands = normalizeCommandList(cfg.Agents[i].UpdateCommands)
 	}
 	return cfg, nil
+}
+
+func standaloneDSHArgs() []string {
+	if path, err := exec.LookPath("dsh"); err == nil && strings.TrimSpace(path) != "" {
+		return []string{"--dsh-path", path}
+	}
+	return []string{"--dsh-path", "bundled"}
 }
 
 func normalizeCommandList(commands LifecycleCommands) LifecycleCommands {

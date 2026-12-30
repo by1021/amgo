@@ -1,0 +1,8 @@
+sprint: "remove-sidebar-topup"
+shipped: "2026-12-30T05:02:37.917Z"
+tree_sha: "edf3fc27916689f085019286423af73a124dcf8a"
+review: {run: "", verdict: ""}
+final: {id: "8f4c6b97452b", command: "npx tsc --noEmit -p tsconfig.json", kind: "typecheck", exit: 0}
+acceptance:
+  - {id: AC1, text: "App 不再渲染去加油横幅、传入底部占位或触发横幅余额请求，原有更新和配置切换回调保留。", evidence: ["8f4c6b97452b"]}
+  - {id: AC2, text: "Web TypeScript 类型检查通过。", evidence: ["8f4c6b97452b"]}

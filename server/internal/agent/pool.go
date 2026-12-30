@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"path/filepath"
 	"sort"
 	"strings"
 	"sync"
@@ -403,7 +404,7 @@ func (p *Pool) openCodexSession(ctx context.Context, def Definition, in agenttyp
 }
 
 func (p *Pool) openACPSession(ctx context.Context, def Definition, in agenttypes.OpenSessionInput) (agenttypes.Session, error) {
-	if strings.EqualFold(strings.TrimSpace(in.AgentName), "dsh") {
+	if strings.EqualFold(strings.TrimSpace(in.AgentName), "dsh") && !isStandaloneDSHCommand(def.Command) {
 		if _, err := ensureDSHACPProfile(def.Env); err != nil {
 			return nil, fmt.Errorf("dsh ACP profile initialization failed: %w", err)
 		}
@@ -421,6 +422,11 @@ func (p *Pool) openACPSession(ctx context.Context, def Definition, in agenttypes
 		Cwd:             def.ResolveCwd(in.RootPath),
 		ResumeSessionID: in.AgentSessionID,
 	})
+}
+
+func isStandaloneDSHCommand(command string) bool {
+	base := strings.ToLower(filepath.Base(strings.TrimSpace(command)))
+	return base == "dsh-acp" || base == "dsh-acp.exe"
 }
 
 func (p *Pool) KillAgentProcess(agentName string, wait time.Duration) (string, bool) {

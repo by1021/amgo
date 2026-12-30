@@ -1,0 +1,8 @@
+sprint: "deploy-local-amgo"
+shipped: "2026-12-29T16:48:08.542Z"
+tree_sha: "5f33f7dfee48753ec7e1150708b3445c09803484"
+review: {run: "", verdict: ""}
+final: {id: "d96c3100fad2", command: "node --test .ai_state/.runtime/deploy-local-amgo.test.cjs", kind: "test", exit: 0}
+acceptance:
+  - {id: AC1, text: "安装的 amgo 版本对应当前提交，Web 和配置资源与本次构建一致。", evidence: ["ed69cc7e7cf0"]}
+  - {id: AC2, text: "amgo.service 已启用且运行，CLI 可查状态，仅监听 127.0.0.1:9881，/health 返回 ok，首页与入口资源加载成功。", evidence: ["ed69cc7e7cf0","d96c3100fad2"]}

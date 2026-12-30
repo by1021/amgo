@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "run": "a01fcc53-2278-4822-bf81-c51962edf592",
+  "scope": "implementation",
+  "base_commit": "e1ff57b",
+  "tree_sha": "6fae15444aeea29dd61ce85619ea4c7a311de9de",
+  "ignore": [
+    "docs/requirements/amgo-appearance-default-mist-blue.md",
+    "web/index.html",
+    "web/src/App.tsx",
+    "web/src/index.css",
+    "web/src/layout/workbench.css",
+    "web/src/services/appearance.ts"
+  ],
+  "packet_sha": "9348c04cc296564ed17aabb689d7c4bb4129411eb62af18e63a998d772102716",
+  "ac_sha": "77aa924b2d498ebf771739f0f23e0989c66394e3aba6e4f24aea3b8af09c0176",
+  "output_sha": "d1d08b0e797584896e42bfad687934afae903d6c73abe0f874c39d4d0e6cad10",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "sev": "P3",
+      "loc": "evidence:06854a057682",
+      "text": "Debian runtime verification passed: amgo.service is active, dsh is installed, and dsh-acp completed ACP initialize; the remaining authentication-required response is explicit and expected without a credential."
+    }
+  ],
+  "reviewer": {
+    "platform": null,
+    "agent_id": null,
+    "family": "unknown"
+  },
+  "accepted_at": "2026-12-30T08:03:30.452Z"
+}

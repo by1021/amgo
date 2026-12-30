@@ -1,0 +1,8 @@
+sprint: "amgo-lan"
+shipped: "2026-12-30T01:29:10.755Z"
+tree_sha: "5f33f7dfee48753ec7e1150708b3445c09803484"
+review: {run: "", verdict: ""}
+final: {id: "cc7be2dab394", command: "node --test .ai_state/.runtime/amgo-lan-browser.cjs", kind: "test", exit: 0}
+acceptance:
+  - {id: AC1, text: "systemd 使用当前构建版本，enabled/active，同时监听 127.0.0.1:9881 与 LAN 接口 192.168.10.104:9881，TLS 和 E2EE 均启用。", evidence: ["37bb5811af58"]}
+  - {id: AC2, text: "宿主机及 Android 可经 HTTPS 获取健康页和 Web；Android 完成配对并访问受保护 workbench API。", evidence: ["d9b55d920bd3","fcc7f2abc4e6","81514cf06b3d","f6d9781fdc4c","cc7be2dab394"]}

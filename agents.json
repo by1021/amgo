@@ -437,14 +437,14 @@
     },
     {
       "name": "dsh",
-      "brief": "DeepSeek 官方的插件化 agent harness；通过完整 ACP 适配器接入 amgo，共用 DSH Web 的 provider、凭据和模型目录，支持会话内选择模型。",
+      "brief": "DeepSeek 官方 agent harness；amgo 优先使用独立 dsh-acp ACP 适配器，自动复用已安装 dsh runtime 并缓存运行时，支持会话内选择模型。",
       "installCommands": [
         { "os": ["darwin", "linux", "windows"], "command": "npm install -g @deepseek-ai/dsh@next" },
-        { "os": ["darwin", "linux", "windows"], "command": "dsh plugin --profile amgo-acp add -w @openma/deepseek-harness-acp@0.4.9" }
+        { "os": ["darwin", "linux", "windows"], "command": "npm install -g @openma/deepseek-harness-acp@latest" }
       ],
       "updateCommands": [
         { "os": ["darwin", "linux", "windows"], "command": "npm install -g @deepseek-ai/dsh@next" },
-        { "os": ["darwin", "linux", "windows"], "command": "dsh plugin --profile amgo-acp add -w @openma/deepseek-harness-acp@0.4.9" }
+        { "os": ["darwin", "linux", "windows"], "command": "npm install -g @openma/deepseek-harness-acp@latest" }
       ],
       "command": "dsh",
       "protocol": "acp",

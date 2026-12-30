@@ -1,0 +1,8 @@
+sprint: "restore-white-light-remove-mist"
+shipped: "2026-12-30T04:20:59.573Z"
+tree_sha: "ee94b57bab91a756d947b8c77d22fa34844ba517"
+review: {run: "09b24304-f118-4ab3-93f9-bc8f33f1d874", verdict: "PASS"}
+final: {id: "1669fdf72efb", command: "node --test .ai_state/.runtime/redeploy-amgo-web-default-theme.test.cjs", kind: "test", exit: 0}
+acceptance:
+  - {id: AC1, text: "源码构建的浅色模式主背景为纯白且无雾蓝色 palette、菜单选项或主题循环项；旧 `mist` 存储值迁移为 `light`，深色主题仍可用；验证：`athena run --covers AC1 -- node --test .ai_state/.runtime/redeploy-amgo-web-default-", evidence: ["1669fdf72efb"]}
+  - {id: AC2, text: "安装到 `/root/.local` 的资源来自当前构建，`amgo.service` active/enabled，HTTPS 首页及入口 CSS/JS 返回 200，浏览器实际渲染的浅色主界面背景为白色且主题选择中不含雾蓝色；验证：`athena run --covers AC2 -- node --test .a", evidence: ["1669fdf72efb"]}

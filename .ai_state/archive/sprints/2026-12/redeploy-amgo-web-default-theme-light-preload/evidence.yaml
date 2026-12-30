@@ -1,0 +1,7 @@
+sprint: "redeploy-amgo-web-default-theme-light-preload"
+shipped: "2026-12-30T03:21:22.406Z"
+tree_sha: "e04c75be0c31d5ef187fcee243792e79a9893738"
+review: {run: "", verdict: ""}
+final: {id: "9f67cb394f7e", command: "node --test .ai_state/.runtime/redeploy-amgo-web-default-theme.test.cjs", kind: "test", exit: 0}
+acceptance:
+  - {id: AC1, text: "安装 HTML 无保存偏好时同步初始化为 `light`；旧版遗留的 `mist` 默认值仅迁移一次为 `light`，迁移后用户仍可再次显式选择 `mist`；服务重启后首页与 CSS/JS 资源均为 200；验证: `athena run --covers AC1 -- node --test .ai_state/", evidence: ["9f67cb394f7e"]}

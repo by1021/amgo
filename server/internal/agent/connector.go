@@ -107,7 +107,7 @@ func diagnoseConnector(ctx context.Context, def Definition, prober *Prober) Conn
 			}
 		}
 	}
-	if name == "dsh" && protocol == ProtocolACP && d.ErrorCode == "" {
+	if name == "dsh" && protocol == ProtocolACP && d.ErrorCode == "" && !isStandaloneDSHCommand(def.Command) {
 		if err := validateDSHACPProfile(def.Env); err != nil {
 			d.Launchable = false
 			d.ErrorCode, d.Error = "dsh_profile_invalid", err.Error()
@@ -118,6 +118,11 @@ func diagnoseConnector(ctx context.Context, def Definition, prober *Prober) Conn
 
 func decorateConnectorDiagnostics(d *ConnectorDiagnostics, def Definition) {
 	if d == nil || def.Name != "dsh" || d.Protocol != ProtocolACP {
+		return
+	}
+	if isStandaloneDSHCommand(def.Command) {
+		d.LaunchCommand = strings.TrimSpace("dsh-acp " + strings.Join(def.Args, " "))
+		d.RepairHint = "Install the standalone bridge with npm install -g @openma/deepseek-harness-acp@latest; it fetches and caches its pinned runtime automatically."
 		return
 	}
 	d.LaunchCommand = "dsh --profile amgo-acp"
